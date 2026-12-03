@@ -4,13 +4,14 @@
     <meta charset="utf-8">
     <meta name="keywords" content="Blobigames 2: Unblocked, Blobigames, 73">
     <meta name="description" content="">
-    <meta name="robots" content="index">
-    <title>Home | Blobigames 2</title>
+    <meta name="robots" content="noindex">
+    <title>Blobigames 2</title>
     <link rel="stylesheet" href="nicepage.css" media="screen">
 <link rel="stylesheet" href="index.css" media="screen">
     <script class="u-script" type="text/javascript" src="jquery.js" defer=""></script>
     <script class="u-script" type="text/javascript" src="nicepage.js" defer=""></script>
-    <meta name="generator" content="Nicepage 8.8.2, nicepage.com">
+    <meta name="generator" content="Nicepage 9.0.5, nicepage.com">
+    
     <link rel="icon" href="images/Untitled_design__32_-removebg-preview.png">
     
     
@@ -27,10 +28,426 @@
 		"logo": "images/Untitled_design__32_-removebg-preview.png?rand=0c6e"
 }</script>
     <meta name="theme-color" content="#478ac9">
-    <meta property="og:title" content="Home | Blobigames 2">
+    <meta property="og:title" content="Blobigames 2">
     <meta property="og:description" content="">
     <meta property="og:type" content="website">
-  <meta name="0903e4ae667b930bdffd1d218ae1a78e9808a3a5" content="0903e4ae667b930bdffd1d218ae1a78e9808a3a5"><style>
+  <meta name="0903e4ae667b930bdffd1d218ae1a78e9808a3a5" content="0903e4ae667b930bdffd1d218ae1a78e9808a3a5">
+<script>
+/* Blobigames: game carousel only auto-slides while the page is scrolled to the top */
+(function () {
+  var TOP = 100;
+  function setup() {
+    var $ = window.jQuery;
+    if (!$ || !$.fn['u-carousel']) { setTimeout(setup, 300); return; }
+    var c = $('.u-carousel[data-u-ride=carousel]');
+    if (!c.length) return;
+    var atTop = null;
+    function apply(force) { if (window.blobiTour) return;
+      var top = (window.pageYOffset || document.documentElement.scrollTop) < TOP;
+      if (top === atTop && !force) return;
+      atTop = top;
+      c.each(function () { try { $(this)['u-carousel'](top ? 'cycle' : 'pause'); } catch (e) {} });
+    }
+    document.addEventListener('blobitourend', function () { atTop = null; apply(true); }); window.addEventListener('scroll', function () { apply(false); }, { passive: true });
+    setInterval(function () { apply(false); }, 500);
+    c.on('mouseleave touchend', function () { setTimeout(function () { if (!atTop) apply(true); }, 50); });
+    apply(true);
+  }
+  if (document.readyState === 'complete') setup(); else window.addEventListener('load', setup);
+})();
+</script>
+<style>
+/* Blobigames whats-new tour (source: tools/whatsnew.html). No double quotes or backslashes: this goes into site.json headHtml. */
+.bwn-dim{position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147482990;pointer-events:none;opacity:0;transition:opacity .4s}
+.bwn-dim.on{opacity:1}
+.bwn-ring{position:fixed;z-index:2147482991;pointer-events:none;border-radius:20px;box-shadow:0 0 0 3px #fff,0 0 0 6px #ff5a92,0 0 30px 8px rgba(255,90,146,.55);animation:bwn-pulse 1.8s ease-in-out infinite}
+.bwn-ring.flash{animation:bwn-flash .45s ease-in-out 4}
+@keyframes bwn-pulse{50%{box-shadow:0 0 0 3px #fff,0 0 0 8px #ff5a92,0 0 46px 16px rgba(255,90,146,.3)}}
+@keyframes bwn-flash{50%{box-shadow:0 0 0 4px #fff,0 0 0 12px #0080ff,0 0 60px 24px rgba(0,128,255,.5)}}
+.bwn-panel{position:fixed;left:50%;bottom:22px;width:460px;max-width:calc(100% - 24px);box-sizing:border-box;z-index:2147482995;background:#fff;border-radius:22px;padding:20px 22px 18px;color:#1d1530;font-family:inherit;box-shadow:0 18px 50px rgba(30,10,60,.35);transform:translate(-50%,30px);opacity:0;transition:transform .45s cubic-bezier(.2,1.35,.4,1),opacity .3s;overflow:hidden}
+.bwn-panel.on{transform:translate(-50%,0);opacity:1}
+.bwn-panel:before{content:'';position:absolute;left:0;top:0;right:0;height:5px;background:linear-gradient(90deg,#ff5a92,#ffb3c7,#0080ff)}
+.bwn-body{transition:opacity .2s,transform .2s}
+.bwn-body.out{opacity:0;transform:translateY(6px)}
+.bwn-top{display:flex;align-items:center;gap:12px;margin:0 30px 10px 0}
+.bwn-count{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ff3d7f;white-space:nowrap}
+.bwn-bar{flex:1;height:6px;border-radius:6px;background:#f3e6ee;overflow:hidden}
+.bwn-bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ff5a92,#0080ff);transition:width .5s ease}
+.bwn-panel h3{margin:0 0 6px;font-size:21px;line-height:1.25;font-weight:800;color:#1d1530}
+.bwn-panel p{margin:0 0 12px;font-size:15px;line-height:1.5;color:#4a3f5c}
+.bwn-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.bwn-chip{border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:#ffe3ea;color:#b0124c;transition:background .2s,transform .15s}
+.bwn-chip:hover,.bwn-chip:focus-visible{background:#ffc5d3;transform:translateY(-1px)}
+.bwn-nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bwn-btn{border:0;cursor:pointer;font:inherit;font-size:15px;font-weight:700;padding:11px 20px;border-radius:14px;transition:transform .15s,box-shadow .2s,background .2s}
+.bwn-btn:active{transform:scale(.96)}
+.bwn-pri{color:#fff;background:linear-gradient(135deg,#1a8cff,#0062d6);box-shadow:0 6px 16px rgba(0,110,230,.35)}
+.bwn-pri:hover{box-shadow:0 8px 22px rgba(0,110,230,.5)}
+.bwn-sec{color:#6b5f7d;background:#f4f0f7}
+.bwn-sec:hover{background:#ebe4f0}
+.bwn-sec[disabled]{visibility:hidden}
+.bwn-x{position:absolute;right:12px;top:14px;width:32px;height:32px;border:0;border-radius:50%;background:#f4f0f7;color:#6b5f7d;font-size:20px;line-height:32px;padding:0;cursor:pointer}
+.bwn-x:hover{background:#ffe3ea;color:#b0124c}
+.bwn-btn:focus-visible,.bwn-x:focus-visible,.bwn-fab:focus-visible{outline:3px solid #ff5a92;outline-offset:2px}
+.bwn-bg{position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147482996;background:rgba(25,12,45,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;opacity:0;transition:opacity .35s}
+.bwn-bg.on{opacity:1}
+.bwn-modal{position:relative;background:linear-gradient(180deg,#ffdbe5 0,#fff 48%);border-radius:28px;width:100%;max-width:470px;max-height:100%;overflow:auto;box-sizing:border-box;padding:28px 26px 24px;text-align:center;color:#1d1530;font-family:inherit;box-shadow:0 30px 80px rgba(30,10,60,.45);transform:scale(.88) translateY(24px);transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.bwn-bg.on .bwn-modal{transform:none}
+.bwn-fish{display:block;width:130px;height:auto;margin:0 auto 6px;animation:bwn-bob 3s ease-in-out infinite;filter:drop-shadow(0 10px 12px rgba(255,90,146,.35))}
+@keyframes bwn-bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.bwn-tag{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius:999px;background:#ff3d7f;color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.bwn-modal h2{margin:0 0 8px;font-size:27px;line-height:1.2;font-weight:800;color:#1d1530}
+.bwn-modal p{margin:0 auto 18px;max-width:380px;font-size:16px;line-height:1.5;color:#4a3f5c}
+.bwn-stats{display:flex;gap:10px;margin:0 0 22px}
+.bwn-stat{flex:1;background:#fff;border-radius:16px;padding:12px 6px;box-shadow:0 4px 14px rgba(120,40,90,.12)}
+.bwn-stat b{display:block;font-size:30px;line-height:1.1;font-weight:800;background:linear-gradient(135deg,#ff3d7f,#0080ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bwn-stat span{display:block;margin-top:3px;font-size:12px;line-height:1.3;font-weight:600;color:#6b5f7d}
+.bwn-mnav{display:flex;flex-direction:column;gap:8px}
+.bwn-mnav .bwn-btn{width:100%;padding:14px 20px;font-size:17px}
+.bwn-mnav .bwn-sec{background:transparent}
+.bwn-fab{position:fixed;left:18px;bottom:18px;z-index:2147482980;border:0;cursor:pointer;font:inherit;font-size:14px;font-weight:700;color:#fff;padding:10px 16px 10px 14px;border-radius:999px;background:linear-gradient(135deg,#ff5a92,#ff3d7f);box-shadow:0 8px 22px rgba(255,61,127,.45);transform:translateY(90px);transition:transform .5s cubic-bezier(.2,1.4,.4,1),box-shadow .2s}
+.bwn-fab.on{transform:none}
+.bwn-fab:hover{box-shadow:0 10px 28px rgba(255,61,127,.6)}
+.bwn-confetti{position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147482999;pointer-events:none}
+body.bwn-busy .formkit-slide-in{display:none !important}
+@media (max-width:575px){
+.bwn-panel{bottom:10px;padding:16px 16px 14px;border-radius:18px}
+.bwn-panel h3{font-size:18px}
+.bwn-panel p{font-size:14px;margin-bottom:10px}
+.bwn-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 2px;scrollbar-width:none}
+.bwn-chip{flex:none}
+.bwn-btn{padding:10px 16px}
+.bwn-modal{padding:22px 18px 18px}
+.bwn-modal h2{font-size:23px}
+.bwn-fish{width:100px}
+.bwn-stat b{font-size:25px}
+.bwn-fab{left:12px;bottom:12px;padding:9px 13px 9px 11px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.bwn-ring,.bwn-fish{animation:none}.bwn-panel,.bwn-modal,.bwn-fab,.bwn-body{transition:none}}
+</style>
+<script>
+/* Blobigames whats-new tour. For the next update: change UPDATE (shows the tour again to everyone) and the STEPS. */
+(function () {
+  var UPDATE = '2026-11';
+  var KEY = 'bwn-seen';
+  var STEPS = [
+    { title: 'Neue Blobfisch-Spiele', slide: 0,
+      text: '{n} frische Spiele direkt aus dem Blobfisch-Studio: vom Roboter-Bauen in Destructor bis zur Rutschpartie in Slope. Alles, was leuchtet, ist neu!',
+      slugs: ['blobfish-survivors-lite', 'blobfisch-destructor', 'blobfish-slope', 'blobfisch-wanderung-2', 'blobfish-surivors'] },
+    { title: 'Neue Spiele von anderen', slide: 1,
+      text: '{n} neue Hits: Shooter, Rennen, Fussball, Bauen und vieles mehr. Tippe auf einen Namen, um direkt hinzuspringen.',
+      slugs: ['gio', '1v1', 'coa', 'fp', 'p', 'fz', 'bs', 'dq', 'mm', 'dti', 'ft', 'rs', 'mp'] },
+    { title: 'Blobcraft 26.2', slide: 1,
+      text: 'Blobcraft ist jetzt auf Version 26.2! Spiel Minecraft direkt im Browser, ganz ohne Download.',
+      slugs: ['blobcraft'] },
+    { title: 'Neue Apps', slide: 2,
+      text: 'Blobcraft Servers: dein eigener Minecraft-Server, gratis und ohne Download. Blobersetzer: übersetze Texte in die Blob-Sprache und zurück.',
+      slugs: ['blobcraft-servers', 'blobersetzer'] },
+    { title: 'Alles sofort finden', search: true,
+      text: 'Weisst du schon, was du spielen willst? Tippe den Namen hier ein und die Suche bringt dich direkt hin.' }
+  ];
+
+  function store(v) { try { if (v === undefined) return localStorage.getItem(KEY); localStorage.setItem(KEY, v); } catch (e) { return null; } }
+  function el(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function vis(e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
+  function endsWith(s, end) { return s.length >= end.length && s.slice(-end.length) === end; }
+  function reduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+  var allLinks = [];
+  function linksFor(slug) {
+    var end = '/' + slug;
+    return allLinks.filter(function (e) { return endsWith(e.getAttribute('data-href') || e.getAttribute('href') || '', end); });
+  }
+  // A card = its image + the box under it (title, text, button). Returns the visible copy.
+  function card(slug) {
+    var els = linksFor(slug).filter(vis);
+    if (!els.length) return null;
+    var img = els.filter(function (e) { return e.tagName === 'IMG'; })[0];
+    var btn = els.filter(function (e) { return e.tagName === 'A'; })[0];
+    var box = btn && btn.closest('.u-group');
+    var parts = [img, box].filter(Boolean);
+    var h = box && box.querySelector('h4');
+    return { parts: parts, name: h ? h.textContent.replace(String.fromCharCode(8203), '').trim() : slug };
+  }
+  function exists(slug) { return linksFor(slug).length > 0; }
+  function rectOf(parts) {
+    var l = 1e9, t = 1e9, r = -1e9, b = -1e9;
+    parts.forEach(function (p) { var q = p.getBoundingClientRect(); l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); });
+    return { x: l, y: t, w: r - l, h: b - t };
+  }
+
+  // ---- page control: PC carousel or phone tabs
+  function carousel() { var $ = window.jQuery; var c = $ && $('.u-carousel[data-u-ride=carousel]'); return c && c.length && vis(c[0]) ? c : null; }
+  function tabLinks() {
+    var lists = [].slice.call(document.querySelectorAll('.u-tab-list')).filter(vis);
+    return lists.length ? [].slice.call(lists[0].querySelectorAll('.u-tab-link')) : [];
+  }
+  function pause() { var c = carousel(); if (c) { try { c['u-carousel']('pause'); } catch (e) {} } }
+  // switches to section n; calls done when the move is finished
+  function show(n, done) {
+    var c = carousel();
+    if (c) {
+      var cur = c.find('.u-carousel-item').index(c.find('.u-carousel-item.u-active'));
+      if (cur === n) { pause(); return done(); }
+      try { c['u-carousel'](n); } catch (e) {}
+      return setTimeout(function () { pause(); done(); }, 750);
+    }
+    var t = tabLinks()[n];
+    if (t && t.getAttribute('aria-selected') !== 'true') { t.click(); return setTimeout(done, 350); }
+    done();
+  }
+  function available() { return !!carousel() || tabLinks().length > 0; }
+
+  // ---- overlay pieces
+  var dim, holes, panel, body, rings = [], targets = [], idx = -1, raf = 0, fab, keyOn = false;
+  var NS = 'http://www.w3.org/2000/svg';
+  function buildDim() {
+    dim = document.createElementNS(NS, 'svg');
+    dim.setAttribute('class', 'bwn-dim');
+    var defs = document.createElementNS(NS, 'defs'), mask = document.createElementNS(NS, 'mask');
+    mask.setAttribute('id', 'bwn-mask');
+    var full = document.createElementNS(NS, 'rect');
+    full.setAttribute('width', '100%'); full.setAttribute('height', '100%'); full.setAttribute('fill', '#fff');
+    holes = document.createElementNS(NS, 'g');
+    mask.appendChild(full); mask.appendChild(holes); defs.appendChild(mask); dim.appendChild(defs);
+    var shade = document.createElementNS(NS, 'rect');
+    shade.setAttribute('width', '100%'); shade.setAttribute('height', '100%');
+    shade.setAttribute('fill', 'rgba(22,10,40,0.62)'); shade.setAttribute('mask', 'url(#bwn-mask)');
+    dim.appendChild(shade);
+    document.body.appendChild(dim);
+  }
+  function frame() {
+    var pad = window.innerWidth < 576 ? 4 : 8;
+    while (holes.childNodes.length > targets.length) holes.removeChild(holes.lastChild);
+    while (holes.childNodes.length < targets.length) { var h = document.createElementNS(NS, 'rect'); h.setAttribute('rx', 20); h.setAttribute('fill', '#000'); holes.appendChild(h); }
+    targets.forEach(function (t, i) {
+      var r = rectOf(t.parts), x = r.x - pad, y = r.y - pad, w = r.w + 2 * pad, hh = r.h + 2 * pad, hole = holes.childNodes[i];
+      hole.setAttribute('x', x); hole.setAttribute('y', y); hole.setAttribute('width', Math.max(w, 0)); hole.setAttribute('height', Math.max(hh, 0));
+      var s = rings[i].style; s.left = x + 'px'; s.top = y + 'px'; s.width = w + 'px'; s.height = hh + 'px';
+    });
+    raf = requestAnimationFrame(frame);
+  }
+  function setTargets(list) {
+    rings.forEach(function (r) { r.remove(); });
+    targets = list;
+    rings = list.map(function () { return el('div', 'bwn-ring', null, document.body); });
+  }
+  function scrollTo(t) {
+    var r = rectOf(t.parts), top = window.pageYOffset + r.y - (window.innerWidth < 576 ? 24 : 90);
+    window.scrollTo({ top: Math.max(0, top), behavior: reduced() ? 'auto' : 'smooth' });
+  }
+  function flash(i) {
+    var r = rings[i]; if (!r) return;
+    r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash');
+  }
+
+  function buildPanel() {
+    panel = el('div', 'bwn-panel', null, document.body);
+    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-live', 'polite'); panel.setAttribute('aria-label', 'Neu auf Blobigames');
+    var x = el('button', 'bwn-x', '×', panel); x.setAttribute('aria-label', 'Tour schliessen'); x.onclick = function () { end(false); };
+    body = el('div', 'bwn-body', null, panel);
+  }
+  function fill(step, n, total, found) {
+    body.innerHTML = '';
+    var top = el('div', 'bwn-top', null, body);
+    el('span', 'bwn-count', 'Schritt ' + n + ' von ' + total, top);
+    var bar = el('div', 'bwn-bar', null, top), fillEl = el('i', null, null, bar);
+    el('h3', null, step.title, body);
+    el('p', null, step.text.replace('{n}', found.length), body);
+    if (found.length > 1) {
+      var chips = el('div', 'bwn-chips', null, body);
+      found.forEach(function (t, i) {
+        var c = el('button', 'bwn-chip', t.name, chips);
+        c.onclick = function () { scrollTo(t); flash(i); };
+      });
+    }
+    var nav = el('div', 'bwn-nav', null, body);
+    var back = el('button', 'bwn-btn bwn-sec', 'Zurück', nav); back.onclick = function () { go(idx - 1, -1); };
+    if (n === 1) back.disabled = true;
+    var next = el('button', 'bwn-btn bwn-pri', n === total ? 'Fertig ✓' : 'Weiter →', nav); next.onclick = function () { go(idx + 1, 1); };
+    setTimeout(function () { fillEl.style.width = (n / total * 100) + '%'; }, 30);
+    body.classList.remove('out');
+    next.focus({ preventScroll: true });
+  }
+  function stepTargets(step) {
+    if (step.search) {
+      var s = [].slice.call(document.querySelectorAll('.bs-input')).filter(vis)[0];
+      if (!s) return [];
+      var wrap = s.closest('form') || s.parentNode;
+      return [{ parts: [vis(wrap) ? wrap : s], name: 'Suche' }];
+    }
+    return step.slugs.map(card).filter(Boolean);
+  }
+  var busy = false;
+  function go(i, dir) {
+    if (busy) return;
+    if (i < 0) return;
+    if (i >= STEPS.length) return outro();
+    busy = true;
+    var step = STEPS[i];
+    body.classList.add('out');
+    setTargets([]);
+    var after = function () {
+      busy = false;
+      if (!panel) return;
+      var found = stepTargets(step);
+      if (!found.length) return go(i + dir, dir); // nothing to show here (e.g. on phone): skip
+      idx = i;
+      setTargets(found);
+      fill(step, i + 1, STEPS.length, found);
+      scrollTo(found.reduce(function (a, b) { return rectOf(b.parts).y < rectOf(a.parts).y ? b : a; }));
+    };
+    if (step.slide != null) show(step.slide, after); else setTimeout(after, 200);
+  }
+  function onKey(e) {
+    if (!panel) return;
+    if (e.key === 'Escape') end(false);
+    else if (e.key === 'ArrowRight') go(idx + 1, 1);
+    else if (e.key === 'ArrowLeft') go(idx - 1, -1);
+  }
+  function startTour() {
+    window.blobiTour = true;
+    document.body.classList.add('bwn-busy');
+    pause();
+    buildDim(); buildPanel();
+    raf = requestAnimationFrame(frame);
+    requestAnimationFrame(function () { dim.classList.add('on'); panel.classList.add('on'); });
+    if (!keyOn) { document.addEventListener('keydown', onKey); keyOn = true; }
+    idx = -1; go(0, 1);
+  }
+  function teardown() {
+    cancelAnimationFrame(raf);
+    setTargets([]);
+    if (dim) dim.remove(); if (panel) panel.remove();
+    dim = panel = null;
+    document.body.classList.remove('bwn-busy');
+    window.blobiTour = false;
+    try { document.dispatchEvent(new Event('blobitourend')); } catch (e) {}
+  }
+  function end(done) {
+    store(UPDATE);
+    teardown();
+    showFab();
+  }
+  function outro() {
+    teardown();
+    store(UPDATE);
+    modal({
+      tag: 'Geschafft', title: 'Viel Spass beim Spielen!',
+      text: 'Das waren alle Neuheiten. Über den Knopf ✨ Neu unten links kannst du die Tour jederzeit wieder starten.',
+      primary: 'Los geht’s!', onPrimary: function () { show(0, function () {}); window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); showFab(); },
+      confetti: true
+    });
+  }
+
+  // ---- intro / outro window
+  function modal(o) {
+    document.body.classList.add('bwn-busy');
+    var bg = el('div', 'bwn-bg', null, document.body);
+    var m = el('div', 'bwn-modal', null, bg);
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', o.title);
+    var x = el('button', 'bwn-x', '×', m); x.setAttribute('aria-label', 'Schliessen');
+    var src = document.querySelector('header img');
+    if (src) { var f = el('img', 'bwn-fish', null, m); f.src = src.src; f.alt = ''; }
+    el('div', 'bwn-tag', o.tag, m);
+    el('h2', null, o.title, m);
+    el('p', null, o.text, m);
+    if (o.stats) {
+      var st = el('div', 'bwn-stats', null, m);
+      o.stats.forEach(function (s) { if (!s[0]) return; var d = el('div', 'bwn-stat', null, st); var b = el('b', null, '0', d); el('span', null, s[1], d); countUp(b, s[0]); });
+    }
+    var nav = el('div', 'bwn-mnav', null, m);
+    var p = el('button', 'bwn-btn bwn-pri', o.primary, nav);
+    function close(cb) {
+      bg.classList.remove('on');
+      document.removeEventListener('keydown', esc);
+      setTimeout(function () { bg.remove(); if (!panel) document.body.classList.remove('bwn-busy'); if (cb) cb(); }, 300);
+    }
+    function esc(e) { if (e.key === 'Escape') close(o.onSecondary || o.onPrimary); }
+    document.addEventListener('keydown', esc);
+    p.onclick = function () { close(o.onPrimary); };
+    x.onclick = function () { close(o.onSecondary || o.onPrimary); };
+    bg.onclick = function (e) { if (e.target === bg) close(o.onSecondary || o.onPrimary); };
+    if (o.secondary) { var s2 = el('button', 'bwn-btn bwn-sec', o.secondary, nav); s2.onclick = function () { close(o.onSecondary); }; }
+    requestAnimationFrame(function () { bg.classList.add('on'); p.focus({ preventScroll: true }); });
+    if (o.confetti) confetti();
+  }
+  function countUp(b, n) {
+    if (reduced()) { b.textContent = n; return; }
+    var t0 = 0;
+    function tick(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 900); b.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); }
+    setTimeout(function () { requestAnimationFrame(tick); }, 250);
+  }
+  function confetti() {
+    if (reduced()) return;
+    var cv = el('canvas', 'bwn-confetti', null, document.body), ctx = cv.getContext('2d'), W = cv.width = innerWidth, H = cv.height = innerHeight;
+    var cols = ['#ff5a92', '#0080ff', '#ffd23f', '#3ddc97', '#b36bff', '#ffb3c7'], ps = [], t0 = 0;
+    for (var i = 0; i < 170; i++) {
+      var a = -Math.PI / 2 + (Math.random() - 0.5) * 1.6, v = 9 + Math.random() * 11;
+      ps.push({ x: W / 2 + (Math.random() - 0.5) * 120, y: H * 0.55, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, c: cols[i % cols.length] });
+    }
+    function draw(t) {
+      if (!t0) t0 = t;
+      var age = t - t0;
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalAlpha = Math.max(0, 1 - Math.max(0, age - 1800) / 900);
+      ps.forEach(function (p) {
+        p.vy += 0.32; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.cos(p.r * 2)); ctx.restore();
+      });
+      if (age < 2700) requestAnimationFrame(draw); else cv.remove();
+    }
+    requestAnimationFrame(draw);
+  }
+  function intro() {
+    var count = function (list) { return list.filter(exists).length; };
+    modal({
+      tag: '✨ Neu', title: 'Das grosse Blobi-Update ist da!',
+      text: 'Neue Spiele, neue Apps und ein frisches Blobcraft. In 30 Sekunden zeigen wir dir alles, was neu ist.',
+      stats: [[count(STEPS[0].slugs), 'neue Blobfisch-Spiele'], [count(STEPS[1].slugs) + count(STEPS[2].slugs), 'neue Spiele'], [count(STEPS[3].slugs), 'neue Apps']],
+      primary: 'Zeig mir alles!', onPrimary: startTour,
+      secondary: 'Später', onSecondary: function () { store(UPDATE); showFab(); }
+    });
+  }
+  function showFab() {
+    if (!fab) {
+      fab = el('button', 'bwn-fab', '✨ Neu', document.body);
+      fab.setAttribute('aria-label', 'Was ist neu? Tour starten');
+      fab.onclick = function () { fab.classList.remove('on'); intro(); };
+    }
+    requestAnimationFrame(function () { requestAnimationFrame(function () { fab.classList.add('on'); }); });
+  }
+
+  function init() {
+    allLinks = [].slice.call(document.querySelectorAll('[data-href],a[href]'));
+    if (!available()) return; // tablet widths / embedded copies: nothing to point at
+    if (store() === UPDATE) showFab();
+    else setTimeout(intro, 1200);
+  }
+  // start after the page is built (not after every ad has loaded)
+  if (document.readyState !== 'loading') setTimeout(init, 300); else document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 300); });
+})();
+</script>
+<style>
+/* Blobigames phone header (max 575px) */
+@media (max-width: 575px) {
+ #header .u-sheet-1 {min-height: 0 !important}
+ #header .u-group-1 {width: 150px !important; min-height: 48px !important; margin: 16px auto 0 62px !important}
+ #header .u-text-1 {font-size: 1.3rem !important; line-height: 28px !important; text-align: left !important; margin: 0 !important}
+ #header .u-text-2 {font-size: 0.95rem !important; line-height: 22px !important; text-align: left !important; margin: -2px 0 0 1px !important}
+ #header .u-image-1 {width: 52px !important; height: 52px !important; margin: -50px auto 0 0 !important}
+ #header .u-btn-1 {font-size: 0.8125rem !important; padding: 8px 12px !important; margin: -43px 0 0 auto !important}
+ #header .u-custom-html-1 {margin: 0 !important; min-height: 0 !important}
+ #header .bs-row {width: auto !important; max-width: none !important; margin: 18px 0 16px !important}
+}
+</style>
+<style>
 @media (max-width: 995px) {
   .hide-on-mobile {
     display: none !important;
@@ -48,7 +465,7 @@
 if (window.self === window.top) {
     document.addEventListener("DOMContentLoaded", function () {
         const popupId = "popup-569d";
-        const interval = 60000;
+        const interval = 600000;
 
         setInterval(function () {
             const popup = document.getElementById(popupId);
@@ -148,7 +565,7 @@ if (window.self !== window.top) {
     // Extra search words, keyed by the end of the game's link (\u2026short.gy/KEY)
     keywords: {
       'c': 'schach',
-      'ec': 'minecraft',
+      'blobcraft': 'minecraft',
       'dm': 'auto fahren',
       'fnab': 'fnaf horror',
       'blob-chat.html': 'chat',
@@ -724,11 +1141,11 @@ if (window.self !== window.top) {
           <div class="blobi-search"></div>
         </div>
       </div></header>
-    <section class="u-carousel u-slide u-valign-middle-xl u-block-c3b8-1" id="carousel-f86d" data-interval="5000" data-u-ride="carousel">
+    <section class="u-carousel u-slide u-valign-middle-xl u-block-c3b8-1" id="carousel-0556" data-interval="5000" data-u-ride="carousel">
       <ol class="u-absolute-hcenter u-carousel-indicators u-hidden u-block-c3b8-2">
-        <li data-u-target="#carousel-f86d" class="u-active u-grey-30 u-shape-circle" style="width: 10px; height: 10px;" data-u-slide-to="0"></li>
-        <li data-u-target="#carousel-f86d" class="u-grey-30 u-shape-circle" style="width: 10px; height: 10px;" data-u-slide-to="1"></li>
-        <li data-u-target="#carousel-f86d" class="u-grey-30 u-shape-circle" style="width: 10px; height: 10px;" data-u-slide-to="2"></li>
+        <li data-u-target="#carousel-0556" class="u-active u-grey-30 u-shape-circle" style="width: 10px; height: 10px;" data-u-slide-to="0"></li>
+        <li data-u-target="#carousel-0556" class="u-grey-30 u-shape-circle" style="width: 10px; height: 10px;" data-u-slide-to="1"></li>
+        <li data-u-target="#carousel-0556" class="u-grey-30 u-shape-circle" style="width: 10px; height: 10px;" data-u-slide-to="2"></li>
       </ol>
       <div class="u-carousel-inner" role="listbox">
         <div class="hide-on-mobile u-active u-align-center u-carousel-item u-clearfix u-hidden-lg u-hidden-md u-hidden-sm u-hidden-xs u-image u-section-1-1" data-image-width="496" data-image-height="668">
@@ -737,16 +1154,19 @@ if (window.self !== window.top) {
             <p class="u-align-center u-hidden-xl u-text u-text-default u-text-2">Spielen Sie bitte auf PC</p>
             <a href="#popup-569d" class="u-border-none u-btn u-button-style u-dialog-link u-none u-payment-button u-btn-1"> ㅤ</a>
             <h1 class="u-align-center u-custom-font u-font-lato u-text u-text-default u-title u-text-3">Spiele von Blobigames</h1>
+            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-image u-radius u-shape-round u-image-1" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/scootit" data-target="_blank">
+              <div class="u-container-layout u-container-layout-1"></div>
+            </div>
             <div class="custom-expanded u-align-center u-list u-list-1">
               <div class="u-repeater u-repeater-1">
                 <div class="u-container-style u-list-item u-repeater-item u-list-item-1">
-                  <div class="u-container-layout u-similar-container u-container-layout-1">
-                    <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-1" data-image-width="1155" data-image-height="652" src="images/image10.png" data-href="https://blobigames.short.gy/blobs-fischen" data-target="_blank">
+                  <div class="u-container-layout u-similar-container u-container-layout-2">
+                    <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-2" data-image-width="1155" data-image-height="652" src="images/image10.png" data-href="https://blobigames.short.gy/blobs-fischen" data-target="_blank">
                     <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-body-color u-btn-2">MADE WITH SCRATCH </a>
-                    <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-1">
-                      <div class="u-container-layout u-container-layout-2">
+                    <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-2">
+                      <div class="u-container-layout u-container-layout-3">
                         <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-4">Blobs-​Fischen</h4>
-                        <p class="u-align-left u-custom-font u-font-roboto u-text u-text-5">Fische, verarbeite, und verkaufe Blobfische. </p>
+                        <p class="u-align-left u-custom-font u-font-roboto u-text u-text-5">Fische, verarbeite und verkaufe Blobfische. </p>
                         <a href="https://blobigames.short.gy/blobs-fischen" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-3" target="_blank">Spielen</a>
                         <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-1"></div>
                       </div>
@@ -754,11 +1174,11 @@ if (window.self !== window.top) {
                   </div>
                 </div>
                 <div class="u-container-style u-list-item u-repeater-item">
-                  <div class="u-container-layout u-similar-container u-container-layout-3">
-                    <img alt="" class="u-align-center u-color-var u-image u-image-round u-radius u-image-2" data-image-width="1920" data-image-height="1080" src="images/Untitleddesign33.png" data-href="https://blobigames.short.gy/blobfisch-wanderung" data-target="_blank">
+                  <div class="u-container-layout u-similar-container u-container-layout-4">
+                    <img alt="" class="u-align-center u-color-var u-image u-image-round u-radius u-image-3" data-image-width="1920" data-image-height="1080" src="images/Untitleddesign33.png" data-href="https://blobigames.short.gy/blobfisch-wanderung" data-target="_blank">
                     <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-body-color u-btn-4">MADE WITH SCRATCH </a>
-                    <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-2">
-                      <div class="u-container-layout u-container-layout-4">
+                    <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-3">
+                      <div class="u-container-layout u-container-layout-5">
                         <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-6">Blobfisch Wanderung </h4>
                         <p class="u-align-left u-custom-font u-font-roboto u-text u-text-7"> Steuere den Blob mit den Pfeiltasten oder der Maus – poppe die Blasen,&nbsp;<br>um Extra-Punkte zu bekommen!
                         </p>
@@ -769,13 +1189,13 @@ if (window.self !== window.top) {
                   </div>
                 </div>
                 <div class="u-container-style u-list-item u-repeater-item">
-                  <div class="u-container-layout u-similar-container u-container-layout-5">
-                    <img alt="" class="u-align-center u-image u-image-round u-radius u-image-3" data-image-width="480" data-image-height="360" src="images/FNABLogo.png" data-href="https://blobigames.short.gy/fnab" data-target="_blank">
+                  <div class="u-container-layout u-similar-container u-container-layout-6">
+                    <img alt="" class="u-align-center u-image u-image-round u-radius u-image-4" data-image-width="480" data-image-height="360" src="images/FNABLogo.png" data-href="https://blobigames.short.gy/fnab" data-target="_blank">
                     <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-6">MADE WITH SCRATCH </a>
-                    <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-3">
-                      <div class="u-container-layout u-container-layout-6">
+                    <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-4">
+                      <div class="u-container-layout u-container-layout-7">
                         <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-8">Five Nights at Blobis </h4>
-                        <p class="u-align-left u-custom-font u-font-roboto u-text u-text-9"> 3D-Horrorspiel in Ich-Perspektive. Versuche, dem Blobfisch zu entkommen. Sei vorsichtig, und sammle möglichst viele Blasen ein.</p>
+                        <p class="u-align-left u-custom-font u-font-roboto u-text u-text-9"> 3D-Horrorspiel in Ich-Perspektive. Versuche, dem Blobfisch zu entkommen. Sei vorsichtig und sammle möglichst viele Blasen ein.</p>
                         <a href="https://blobigames.short.gy/fnab" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-item u-hover-color-var u-radius u-btn-7" target="_blank"> Spielen</a>
                         <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-3"></div>
                       </div>
@@ -784,39 +1204,36 @@ if (window.self !== window.top) {
                 </div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-4" data-image-width="620" data-image-height="398" src="images/blobfisch-survivors-lite-thumbnail-620x398.png" data-href="https://blobigames.short.gy/blobfish-survivors-lite" data-target="_blank">
-            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-image u-radius u-shape-round u-image-5" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/scootit" data-target="_blank">
-              <div class="u-container-layout u-container-layout-7"></div>
-            </div>
-            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-image u-radius u-shape-round u-image-6" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/mmlr" data-target="_blank">
+            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-image u-radius u-shape-round u-image-5" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/mmlr" data-target="_blank">
               <div class="u-container-layout u-container-layout-8"></div>
             </div>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-6" data-image-width="620" data-image-height="398" src="images/blobfisch-survivors-lite-thumbnail-620x398.png" data-href="https://blobigames.short.gy/blobfish-survivors-lite" data-target="_blank">
             <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-6">
               <div class="u-container-layout u-container-layout-9">
                 <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-10">Blobfish Survivors Lite <span style="font-size: 0.875rem;">(Testversion)</span>
                 </h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-11"> Überlebe endlose Wellen von Gegner. Steuere deinen Blobfisch mit den Pfeiltasten oder der Maus, besiege Bosse, sammle Erfahrung und schalte neue Waffen frei!</p>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-11"> Überlebe endlose Wellen von Gegnern. Steuere deinen Blobfisch mit den Pfeiltasten oder der Maus, besiege Bosse, sammle Erfahrung und schalte neue Waffen frei!</p>
                 <a href="https://blobigames.short.gy/blobfish-survivors-lite" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-8" target="_blank">Spielen</a>
                 <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-9">neu </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-4"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-7" data-image-width="310" data-image-height="199" src="images/Thumbnailnormal2.png" data-href="https://blobigames.short.gy/flappy-blob" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-7" data-image-width="956" data-image-height="720" src="images/BlobfischDestructor.png" data-href="https://blobigames.short.gy/blobfisch-destructor" data-target="_blank">
             <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-7">
               <div class="u-container-layout">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-12">Flappy Blob</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-13"> Steuere deinen Blobfisch durch die Röhre – klicke oder drücke die Leertaste zum Fliegen. Sammle möglichst viele Punkte!</p>
-                <a href="https://blobigames.short.gy/flappy-blob" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-10" target="_blank">Spielen</a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-12">Blobfisch Destructor</h4>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-10">neu </a>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-13"> Baue deinen Blobfisch-Roboter aus verschiedenen Teilen, Skins und Waffen zusammen, um gegen andere Spieler anzutreten!</p>
+                <a href="https://blobigames.short.gy/blobfisch-destructor" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-11" target="_blank">Spielen</a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-5"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-8" data-image-width="956" data-image-height="720" src="images/BlobfischDestructor.png" data-href="https://blobigames.short.gy/blobfisch-destructor" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-8" data-image-width="310" data-image-height="199" src="images/Thumbnailnormal2.png" data-href="https://blobigames.short.gy/flappy-blob" data-target="_blank">
             <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-8">
               <div class="u-container-layout u-container-layout-11">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-14">Blobfisch Destructor</h4>
-                <a href="" class="u-border-none u-btn u-button-style u-custom-color-1 u-custom-font u-custom-item u-heading-font u-text-body-alt-color u-btn-11">FAVORIT </a>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-15">Baue deinen Blobfisch-Roboter zusammen aus verschieden Teilen, Skins und Waffen um gegen andere Spieler aufzutretten!</p>
-                <a href="https://blobigames.short.gy/blobfisch-destructor" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-12" target="_blank">Spielen</a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-14">Flappy Blob</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-15"> Steuere deinen Blobfisch durch die Röhre – klicke oder drücke die Leertaste zum Fliegen. Sammle möglichst viele Punkte!</p>
+                <a href="https://blobigames.short.gy/flappy-blob" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-12" target="_blank">Spielen</a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-6"></div>
               </div>
             </div>
@@ -836,47 +1253,79 @@ if (window.self !== window.top) {
             <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-11">
               <div class="u-container-layout u-container-layout-14">
                 <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-16">Blobfisch Ninja</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-17"> Zerschneide fliegende Blobfische mit der Maus – triffst keine Bombe, sonst ist das Spiel vorbei!</p>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-17"> Zerschneide fliegende Blobfische mit der Maus – triff keine Bombe, sonst ist das Spiel vorbei!</p>
                 <a href="https://blobigames.short.gy/blobfisch-ninja" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-13" target="_blank">Spielen</a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-7"></div>
               </div>
             </div>
             <img alt="" class="custom-expanded u-border-1 u-border-grey-75 u-image u-image-round u-radius u-image-10" data-image-width="1185" data-image-height="889" src="images/download1.png" data-href="https://blobigames.short.gy/blobfisch-ninja" data-target="_blank">
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-11" data-image-width="1177" data-image-height="883" src="images/image2.png" data-href="https://blobigames.short.gy/blobfisch-magnat" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-11" data-image-width="1201" data-image-height="901" src="images/image1.png" data-href="https://blobigames.short.gy/blobfisch-defence" data-target="_blank">
             <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-12">
-              <div class="u-container-layout u-container-layout-15">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-18">Blobfisch Magnat </h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-19"> Steuere eine Blobfischfabrik, produziere und verbessere deine&nbsp;<br>Aquarien und Blobfische!
-                </p>
-                <a href="https://blobigames.short.gy/blobfisch-magnat" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-14" target="_blank">Spielen</a>
+              <div class="u-container-layout">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-18">Blobfisch Defence </h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-19"> Platziere deine Blobfische auf dem Gitter und verteidige dich gegen ankommende Feindwellen!</p>
+                <a href="https://blobigames.short.gy/blobfisch-defence" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-14" target="_blank">Spielen</a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-8"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-12" data-image-width="1201" data-image-height="901" src="images/image1.png" data-href="https://blobigames.short.gy/blobfisch-defence" data-target="_blank">
-            <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-13">
-              <div class="u-container-layout">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-20">Blobfisch Defence </h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-21"> Platziere deine Blobfische auf dem Gitter und verteidige dich gegen ankommende Feindwellen!</p>
-                <a href="https://blobigames.short.gy/blobfisch-defence" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-15" target="_blank">Spielen</a>
-                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-9"></div>
-              </div>
-            </div>
+            <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-15">MADE WITH SCRATCH </a>
             <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-16">MADE WITH SCRATCH </a>
             <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-17">MADE WITH SCRATCH </a>
             <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-18">MADE WITH SCRATCH </a>
             <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-19">MADE WITH SCRATCH </a>
-            <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-20">MADE WITH SCRATCH </a>
-            <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-21">MADE WITH SCRATCH </a>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-13" data-image-width="960" data-image-height="720" src="images/BlobiRoad.png" data-href="https://blobigames.short.gy/blobi-road" data-target="_blank">
-            <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-14">
-              <div class="u-container-layout u-container-layout-17">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-22">Blobi Road</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-23">Hüpfe mit Pfeiltasten oder Klicken über Strassen, Gleise, und Lavaflüsse. Weiche autos und Züge aus, sammle Münzen, und mache einen Highscore! </p>
-                <a href="https://blobigames.short.gy/blobi-road" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-22" target="_blank">Spielen</a>
-                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-10"></div>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-12" data-image-width="960" data-image-height="720" src="images/BlobiRoad.png" data-href="https://blobigames.short.gy/blobi-road" data-target="_blank">
+            <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-13">
+              <div class="u-container-layout u-container-layout-16">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-20">Blobi Road</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-21">Hüpfe mit Pfeiltasten oder Klicken über Strassen, Gleise und Lavaflüsse. Weiche Autos und Züge aus, sammle Münzen und mache einen Highscore! </p>
+                <a href="https://blobigames.short.gy/blobi-road" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-20" target="_blank">Spielen</a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-9"></div>
               </div>
             </div>
-            <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-23">MADE WITH SCRATCH </a>
+            <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-21">MADE WITH SCRATCH </a>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-13" data-image-width="620" data-image-height="388" src="images/blobfish-slope-v3.jpg" data-href="https://blobigames.short.gy/blobfish-slope" data-target="_blank">
+            <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-14">
+              <div class="u-container-layout">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-22"> Blobfish Slope</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-23"> Rolle als Blobfisch die Neon-Strecke hinunter. Steuere mit den Pfeiltasten oder durch Tippen und fall nicht runter!</p>
+                <a href="https://blobigames.short.gy/blobfish-slope" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-22" target="_blank">Spielen</a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-10"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-23">neu </a>
+              </div>
+            </div>
+            <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-24">MADE WITH SCRATCH </a>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-14" data-image-width="620" data-image-height="388" src="images/blobfisch-wanderung-2-v3.jpg" data-href="https://blobigames.short.gy/blobfisch-wanderung-2" data-target="_blank">
+            <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-15">
+              <div class="u-container-layout">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-24"> Blobfisch Wanderung 2</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-25"> Die Fortsetzung! Wandere mit deinem Blobfisch durch die Unterwasserwelt – tippe oder drücke die Leertaste.</p>
+                <a href="https://blobigames.short.gy/blobfisch-wanderung-2" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-25" target="_blank">Spielen</a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-11"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-26">neu </a>
+              </div>
+            </div>
+            <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-27">MADE WITH SCRATCH </a>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-15" data-image-width="1240" data-image-height="796" src="images/thumb_card_1240x796.png" data-href="https://blobigames.short.gy/blobfish-surivors" data-target="_blank">
+            <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-16">
+              <div class="u-container-layout">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-26"> Blobfisch Survivors</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-27"> Die Vollversion! Überlebe endlose Gegnerwellen, sammle Upgrades, besiege Bosse und spiele auch online.</p>
+                <a href="https://blobigames.short.gy/blobfish-surivors" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-28" target="_blank">Spielen</a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-12"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-29">neu </a>
+              </div>
+            </div>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-16" data-image-width="1177" data-image-height="883" src="images/image2.png" data-href="https://blobigames.short.gy/blobfisch-magnat" data-target="_blank">
+            <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-30">MADE WITH SCRATCH </a>
+            <div class="u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-17">
+              <div class="u-container-layout u-container-layout-20">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-28">Blobfisch Magnat </h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-29"> Steuere eine Blobfischfabrik, produziere und verbessere deine&nbsp;<br>Aquarien und Blobfische!
+                </p>
+                <a href="https://blobigames.short.gy/blobfisch-magnat" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-31" target="_blank">Spielen</a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-13"></div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="hide-on-mobile u-align-center u-carousel-item u-clearfix u-hidden-lg u-hidden-md u-hidden-sm u-hidden-xs u-image u-section-1-2" data-image-width="565" data-image-height="757">
@@ -886,40 +1335,53 @@ if (window.self !== window.top) {
             <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-image u-radius u-shape-round u-image-1" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/scootit" data-target="_blank">
               <div class="u-container-layout u-container-layout-1"></div>
             </div>
-            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-image u-radius u-shape-round u-image-2" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/mmlr" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-2" data-image-width="620" data-image-height="388" src="images/growden-io.jpg" data-href="https://blobigames.short.gy/gio" data-target="_blank">
+            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-image u-radius u-shape-round u-image-3" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/mmlr" data-target="_blank">
               <div class="u-container-layout u-container-layout-2"></div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-3" data-image-width="1499" data-image-height="937" src="images/Screenshot2026-08-29082250.png" data-href="https://blobigames.short.gy/c" data-target="_blank">
             <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-3">
               <div class="u-container-layout u-container-layout-3">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-3">Chess</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-4">Spiele Schach gegen KI oder gegen andere Spieler!</p>
-                <a href="https://blobigames.short.gy/c" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-1" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-3"> Growden.io</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-4"> Pflanze, ernte und erweitere deinen Garten im Multiplayer!</p>
+                <a href="https://blobigames.short.gy/gio" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-1" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-1"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-2">neu </a>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-4" data-image-width="720" data-image-height="405" src="images/unnamed11.webp" data-href="https://blobigames.short.gy/dq" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-4" data-image-width="620" data-image-height="388" src="images/1v1-lol-v2.jpg" data-href="https://blobigames.short.gy/1v1" data-target="_blank">
             <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-4">
               <div class="u-container-layout u-container-layout-4">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-5">Drive Quest</h4>
-                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-2">neu </a>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-6"> Erkunde eine detailreiche 3D-Welt und fahre über Autobahnen, durch Städte, Häfen und versteckte Zonen.</p>
-                <a href="https://blobigames.short.gy/dq" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-3" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-5"> 1v1.LOL</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-6"> Baue und schiesse im Battle Royale, 1v1 oder Zone Wars!</p>
+                <a href="https://blobigames.short.gy/1v1" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-3" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-2"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-4">neu </a>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-5" data-image-width="1501" data-image-height="940" src="images/Screenshot2026-08-29082518.png" data-href="https://blobigames.short.gy/sr" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-5" data-image-width="620" data-image-height="388" src="images/clash-of-armour-v2.jpg" data-href="https://blobigames.short.gy/coa" data-target="_blank">
             <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-5">
               <div class="u-container-layout u-container-layout-5">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-7">Soccer Real</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-8"> Spiele Fussball und schiesse möglichst viele Tore!</p>
-                <a href="https://blobigames.short.gy/sr" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-4" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-7"> Clash of Armour</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-8"> Steuere deinen Panzer und besiege gegnerische Panzer!</p>
+                <a href="https://blobigames.short.gy/coa" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-5" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-3"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-6">neu </a>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-6" data-image-width="1200" data-image-height="630" src="images/MzKIgC46xNM_DoCLlPxMu_-Xl4W6Em0hfId49uis9-h2YfWsVApdhlK82dpw2s2SO9xl11j2OlOmz_JRDLHLL1H_xPk1DFP_8l6bEr4iYepMwOGL6Xn8UlJclr5yDoWEAGoun-pLsmY3TBwpi7uQ6yE09fLwR5oRYpNGObjgWoUY1MxG5Z2VqRq9uuZtihEr.jfif" data-href="https://blobigames.short.gy/br" data-target="_blank">
-            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-radius u-shape-round u-group-6" data-image-width="174" data-image-height="490" data-href="mailto:advert.blobigames@outlook.com" data-target="_blank">
-              <div class="u-container-layout u-valign-middle u-container-layout-6">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-6" data-image-width="620" data-image-height="388" src="images/poxel-io-v1.jpg" data-href="https://blobigames.short.gy/p" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-7" data-image-width="620" data-image-height="388" src="images/fortzone-battle-royale.jpg" data-href="https://blobigames.short.gy/fz" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-8" data-image-width="620" data-image-height="388" src="images/pickaxe-crusher.jpg" data-href="https://blobigames.short.gy/fp" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-6">
+              <div class="u-container-layout u-container-layout-6">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-9"> Pickaxe Crusher</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-10"> Grabe immer tiefer, sammle Erze und verbessere die Spitzhacke!</p>
+                <a href="https://blobigames.short.gy/fp" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-7" target="_blank">Spielen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-4"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-8">neu </a>
+              </div>
+            </div>
+            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-radius u-shape-round u-group-7" data-image-width="174" data-image-height="490" data-href="mailto:advert.blobigames@outlook.com" data-target="_blank">
+              <div class="u-container-layout u-valign-middle u-container-layout-7">
                 <div class="u-clearfix u-custom-html u-custom-html-1">
                   <p style="writing-mode: vertical-rl; transform: rotate(0deg); color: #555C66; line-height: 1.1; text-align: center;"><span style="font-size: 20px;">Hier könnte Ihre Werbung stehen</span>
                     <br>
@@ -928,212 +1390,319 @@ if (window.self !== window.top) {
                 </div>
               </div>
             </div>
-            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-image u-radius u-shape-round u-image-7" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/sn" data-target="_blank">
-              <div class="u-container-layout u-container-layout-7"></div>
+            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-image u-radius u-shape-round u-image-9" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/sn" data-target="_blank">
+              <div class="u-container-layout u-container-layout-8"></div>
             </div>
-            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-8">
-              <div class="u-container-layout u-container-layout-8">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-9">Basketball Real</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-10"> Wirf den Ball in den Korb und erziele möglichst viele Punkte!</p>
-                <a href="https://blobigames.short.gy/br" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-5" target="_blank">Spielen </a>
-                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-4"></div>
-              </div>
-            </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-8" data-image-width="1920" data-image-height="1080" src="images/unnamed3.webp" data-href="https://blobigames.short.gy/blbl" data-target="_blank">
             <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-9">
               <div class="u-container-layout u-container-layout-9">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-11">Blocky Blast</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-12">Setze Blöcke zusammen, und räume das Spielfeld ab.</p>
-                <a href="https://blobigames.short.gy/blbl" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-6" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-11"> Poxel.io</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-12"> Schneller Pixel-Shooter: Kämpfe online gegen Spieler aus aller Welt!</p>
+                <a href="https://blobigames.short.gy/p" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-9" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-5"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-10">neu </a>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-9" data-image-width="1288" data-image-height="728" src="images/Screenshot2026-08-29083143.png" data-href="https://blobigames.short.gy/hk" data-target="_blank">
-            <div class="custom-expanded u-container-style u-group u-opacity u-opacity-80 u-palette-5-light-2 u-radius u-shape-round u-group-10">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-10">
               <div class="u-container-layout u-container-layout-10">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-13">Hollow Knight</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-14"> Erkunde eine geheimnisvolle Welt, kämpfe gegen Gegner und entdecke verborgene Gebiete!</p>
-                <a href="https://blobigames.short.gy/hk" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-7" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-13"> Fortzone Battle Royale</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-14"> Battle Royale mit Bauen und Schiessen – allein oder im Team!</p>
+                <a href="https://blobigames.short.gy/fz" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-11" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-6"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-12">neu </a>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-10" data-image-width="1506" data-image-height="941" src="images/Screenshot2026-08-29082909.png" data-href="https://blobigames.short.gy/sabl" data-target="_blank" rel="nofollow noopener noreferrer">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-10" data-image-width="620" data-image-height="388" src="images/battle-starr-v2.jpg" data-href="https://blobigames.short.gy/bs" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-11" data-image-width="620" data-image-height="388" src="images/murder-mystery.jpg" data-href="https://blobigames.short.gy/mm" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-12" data-image-width="620" data-image-height="388" src="images/dress-to-impress-v2.jpg" data-href="https://blobigames.short.gy/dti" data-target="_blank">
             <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-11">
               <div class="u-container-layout u-container-layout-11">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-15">Sand Tetris</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-16">Wie Tetris, aber mit Sand. Lass die Blöcke herunterfallen, und bilde Vollständige Sandstreifen.</p>
-                <a href="https://blobigames.short.gy/sabl" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-8" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-15"> Battle Starr</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-16"> Sammle Kämpfer, verbessere sie und tritt in Kämpfen an!</p>
+                <a href="https://blobigames.short.gy/bs" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-13" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-7"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-14">neu </a>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-11" data-image-width="815" data-image-height="543" src="images/drive-mad.jpg" data-href="https://blobigames.short.gy/dm" data-target="_blank">
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-12" data-image-width="764" data-image-height="427" src="images/Screenshot2026-08-29083000.jpg" data-href="https://blobigames.short.gy/u" data-target="_blank">
-            <div class="custom-expanded u-container-style u-group u-opacity u-opacity-80 u-palette-5-light-2 u-radius u-shape-round u-group-12">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-13" data-image-width="1506" data-image-height="939" src="images/Screenshot2026-11-30154359.png" data-href="https://blobigames.short.gy/blobcraft" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-12">
               <div class="u-container-layout u-container-layout-12">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-17">Undertale</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-18"> Erkunde die Unterwelt, löse Rätsel und entscheide selbst, wie das Spiel endet.</p>
-                <a href="https://blobigames.short.gy/u" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-9" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-17">Blobcraft 26.2 </h4>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-15">neu </a>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-18"> Spiele Minecraft 26.2 online!</p>
+                <a href="https://blobigames.short.gy/blobcraft" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-16" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-8"></div>
               </div>
             </div>
-            <div class="custom-expanded u-container-style u-group u-opacity u-opacity-80 u-palette-5-light-2 u-radius u-shape-round u-group-13">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-14" data-image-width="720" data-image-height="405" src="images/unnamed11.webp" data-href="https://blobigames.short.gy/dq" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-13">
               <div class="u-container-layout u-container-layout-13">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-19">Drive Mad </h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-20"> Fahre mit verschiedenen Fahrzeugen über verrückte Strecken und schaffe es bis ins Ziel!</p>
-                <a href="https://blobigames.short.gy/dm" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-10" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-19">Drive Quest</h4>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-17">neu </a>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-20"> Erkunde eine detailreiche 3D-Welt und fahre über Autobahnen, durch Städte, Häfen und versteckte Zonen.</p>
+                <a href="https://blobigames.short.gy/dq" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-18" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-9"></div>
               </div>
             </div>
-            <div class="custom-expanded u-container-style u-group u-opacity u-opacity-80 u-palette-5-light-2 u-radius u-shape-round u-group-14">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-15" data-image-width="1501" data-image-height="940" src="images/Screenshot2026-08-29082518.png" data-href="https://blobigames.short.gy/sr" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-14">
               <div class="u-container-layout u-container-layout-14">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-21">Stickman Hook</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-22"> Schwinge durch die Level und erreiche das Ziel.</p>
-                <a href="https://blobigames.short.gy/smh" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-11" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-21">Soccer Real</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-22"> Spiele Fussball und schiesse möglichst viele Tore!</p>
+                <a href="https://blobigames.short.gy/sr" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-19" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-10"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-13" data-image-width="680" data-image-height="416" src="images/Screenshot2026-08-29083335.png" data-href="https://blobigames.short.gy/cc" data-target="_blank">
-            <div class="custom-expanded u-container-style u-group u-opacity u-opacity-80 u-palette-5-light-2 u-radius u-shape-round u-group-15">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-16" data-image-width="1200" data-image-height="630" src="images/MzKIgC46xNM_DoCLlPxMu_-Xl4W6Em0hfId49uis9-h2YfWsVApdhlK82dpw2s2SO9xl11j2OlOmz_JRDLHLL1H_xPk1DFP_8l6bEr4iYepMwOGL6Xn8UlJclr5yDoWEAGoun-pLsmY3TBwpi7uQ6yE09fLwR5oRYpNGObjgWoUY1MxG5Z2VqRq9uuZtihEr.jfif" data-href="https://blobigames.short.gy/br" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-15">
               <div class="u-container-layout u-container-layout-15">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-23">Candy Crush</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-24"> Kombiniere gleichfarbige Süssigkeiten und räume das Spielfeld ab!</p>
-                <a href="https://blobigames.short.gy/cc" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-12" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-23">Basketball Real</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-24"> Wirf den Ball in den Korb und erziele möglichst viele Punkte!</p>
+                <a href="https://blobigames.short.gy/br" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-20" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-11"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-14" data-image-width="1024" data-image-height="500" src="images/stick-hook-game1.png" data-href="https://blobigames.short.gy/smh" data-target="_blank">
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-15" data-image-width="939" data-image-height="497" src="images/image14.png" data-href="https://blobigames.short.gy/ec" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-17" data-image-width="1920" data-image-height="1080" src="images/unnamed3.webp" data-href="https://blobigames.short.gy/blbl" data-target="_blank">
             <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-16">
               <div class="u-container-layout u-container-layout-16">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-25">Eaglercraft </h4>
-                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-13">hOT </a>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-26"> Spiele Minecraft 1.12 online!</p>
-                <a href="https://blobigames.short.gy/ec" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-14" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-25">Blocky Blast</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-26">Setze Blöcke zusammen und räume das Spielfeld ab.</p>
+                <a href="https://blobigames.short.gy/blbl" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-21" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-12"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-16" data-image-width="2000" data-image-height="1000" src="images/subway-surfers-4-billion-downloads.webp" data-href="https://blobigames.short.gy/ss" data-target="_blank">
-            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-17">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-18" data-image-width="1288" data-image-height="728" src="images/Screenshot2026-08-29083143.png" data-href="https://blobigames.short.gy/hk" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-opacity u-opacity-80 u-palette-5-light-2 u-radius u-shape-round u-group-17">
               <div class="u-container-layout u-container-layout-17">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-27">Subway Surfers </h4>
-                <a href="" class="u-border-none u-btn u-button-style u-custom-color-1 u-custom-font u-custom-item u-heading-font u-text-body-alt-color u-btn-15">FAVORIT </a>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-28"> Spring über Züge und lass dich nicht erwischen!</p>
-                <a href="https://blobigames.short.gy/ss" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-16" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-27">Hollow Knight</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-28"> Erkunde eine geheimnisvolle Welt, kämpfe gegen Gegner und entdecke verborgene Gebiete!</p>
+                <a href="https://blobigames.short.gy/hk" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-22" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-13"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-17" data-image-width="526" data-image-height="296" src="images/unnamed1.webp" data-href="https://blobigames.short.gy/sbe" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-19" data-image-width="1506" data-image-height="941" src="images/Screenshot2026-08-29082909.png" data-href="https://blobigames.short.gy/sabl" data-target="_blank" rel="nofollow noopener noreferrer">
             <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-18">
               <div class="u-container-layout u-container-layout-18">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-29">Stunt Bike Extreme </h4>
-                <a href="" class="u-border-none u-btn u-button-style u-custom-color-1 u-custom-font u-custom-item u-heading-font u-text-body-alt-color u-btn-17">FAVORIT </a>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-30"> Motorrad-Hindernisparcours in 3D</p>
-                <a href="https://blobigames.short.gy/sbe" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-18" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-29">Sand Tetris</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-30">Wie Tetris, aber mit Sand. Lass die Blöcke herunterfallen und bilde vollständige Sandstreifen.</p>
+                <a href="https://blobigames.short.gy/sabl" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-23" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-14"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-18" data-image-width="1280" data-image-height="550" src="images/2ede434f41c84f8d89cc809f4b79ce32-1280x550.jpg" data-href="https://blobigames.short.gy/s2048" data-target="_blank">
-            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-19">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-20" data-image-width="815" data-image-height="543" src="images/drive-mad.jpg" data-href="https://blobigames.short.gy/dm" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-21" data-image-width="764" data-image-height="427" src="images/Screenshot2026-08-29083000.jpg" data-href="https://blobigames.short.gy/u" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-opacity u-opacity-80 u-palette-5-light-2 u-radius u-shape-round u-group-19">
               <div class="u-container-layout u-container-layout-19">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-31">Snake 2048</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-32"> Steuere deine Schlange und sammle Zahlwürfel, um zu wachsen</p>
-                <a href="https://blobigames.short.gy/s2048" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-19" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-31">Undertale</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-32"> Erkunde die Unterwelt, löse Rätsel und entscheide selbst, wie das Spiel endet.</p>
+                <a href="https://blobigames.short.gy/u" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-24" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-15"></div>
               </div>
             </div>
-            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-image u-radius u-shape-round u-image-19" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/scootit" data-target="_blank">
-              <div class="u-container-layout u-container-layout-20"></div>
-            </div>
-            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-image u-radius u-shape-round u-image-20" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/scootit" data-target="_blank">
-              <div class="u-container-layout u-container-layout-21"></div>
-            </div>
-            <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-20">made with scratch </a>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-21" data-image-width="1908" data-image-height="912" src="images/image15.png" data-href="https://blobigames.short.gy/gd" data-target="_blank">
-            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-22">
-              <div class="u-container-layout u-container-layout-22">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-33">Geometry Dash </h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-34"> Spiele das bekannte Platformer-Spiel</p>
-                <a href="https://blobigames.short.gy/gd" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-21" target="_blank">Spielen </a>
+            <div class="custom-expanded u-container-style u-group u-opacity u-opacity-80 u-palette-5-light-2 u-radius u-shape-round u-group-20">
+              <div class="u-container-layout u-container-layout-20">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-33">Drive Mad </h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-34"> Fahre mit verschiedenen Fahrzeugen über verrückte Strecken und schaffe es bis ins Ziel!</p>
+                <a href="https://blobigames.short.gy/dm" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-25" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-16"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-22" data-image-width="1024" data-image-height="473" src="images/1-min-1-1024x473.webp" data-href="https://blobigames.short.gy/s" data-target="_blank">
-            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-23">
-              <div class="u-container-layout u-container-layout-23">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-35">Snake.io </h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-36"> Werde die grösste Schlange der Welt!</p>
-                <a href="https://blobigames.short.gy/s" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-22" target="_blank">Spielen </a>
+            <div class="custom-expanded u-container-style u-group u-opacity u-opacity-80 u-palette-5-light-2 u-radius u-shape-round u-group-21">
+              <div class="u-container-layout u-container-layout-21">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-35">Stickman Hook</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-36"> Schwinge durch die Level und erreiche das Ziel.</p>
+                <a href="https://blobigames.short.gy/smh" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-26" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-17"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-23" data-image-width="1502" data-image-height="939" src="images/Screenshot2026-08-21143906.png" data-href="https://blobigames.short.gy/er" data-target="_blank">
-            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-24">
-              <div class="u-container-layout u-container-layout-24">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-37">Escape Road 3 </h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-38"> Gewinne eine packende Polizei-Verfolgungsjagd!</p>
-                <a href="https://blobigames.short.gy/er" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-23" target="_blank">Spielen </a>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-22" data-image-width="680" data-image-height="416" src="images/Screenshot2026-08-29083335.png" data-href="https://blobigames.short.gy/cc" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-opacity u-opacity-80 u-palette-5-light-2 u-radius u-shape-round u-group-22">
+              <div class="u-container-layout u-container-layout-22">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-37">Candy Crush</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-38"> Kombiniere gleichfarbige Süssigkeiten und räume das Spielfeld ab!</p>
+                <a href="https://blobigames.short.gy/cc" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-27" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-18"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-24" data-image-width="616" data-image-height="353" src="images/123312.jpg" data-href="https://blobigames.short.gy/ld" data-target="_blank">
-            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-25">
-              <div class="u-container-layout u-container-layout-25">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-39">Level Devil </h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-40"> Erreiche die Tür, aber trau dem Boden nicht!</p>
-                <a href="https://blobigames.short.gy/ld" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-24" target="_blank">Spielen </a>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-23" data-image-width="1024" data-image-height="500" src="images/stick-hook-game1.png" data-href="https://blobigames.short.gy/smh" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-24" data-image-width="1499" data-image-height="937" src="images/Screenshot2026-08-29082250.png" data-href="https://blobigames.short.gy/c" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-23">
+              <div class="u-container-layout u-container-layout-23">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-39">Chess</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-40">Spiele Schach gegen KI oder gegen andere Spieler!</p>
+                <a href="https://blobigames.short.gy/c" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-28" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-19"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-25" data-image-width="526" data-image-height="296" src="images/unnamed2.webp" data-href="https://blobigames.short.gy/bb" data-target="_blank">
-            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-26">
-              <div class="u-container-layout u-container-layout-26">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-41">Bullet Bros </h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-42"> Halte gedrückt um zu springen und zu drehen – lass los um zu schiessen und Feinde zu besiegen!</p>
-                <a href="https://blobigames.short.gy/bb" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-25" target="_blank">Spielen </a>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-25" data-image-width="2000" data-image-height="1000" src="images/subway-surfers-4-billion-downloads.webp" data-href="https://blobigames.short.gy/ss" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-24">
+              <div class="u-container-layout u-container-layout-24">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-41">Subway Surfers </h4>
+                <a href="" class="u-border-none u-btn u-button-style u-custom-color-1 u-custom-font u-custom-item u-heading-font u-text-body-alt-color u-btn-29">FAVORIT </a>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-42"> Spring über Züge und lass dich nicht erwischen!</p>
+                <a href="https://blobigames.short.gy/ss" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-30" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-20"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-26" data-image-width="1375" data-image-height="914" src="images/image26.png" data-href="https://blobigames.short.gy/gs" data-target="_blank">
-            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-27">
-              <div class="u-container-layout u-container-layout-27">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-43">GunSpin </h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-44"> Bewege dich mit einer Pistole fort.</p>
-                <a href="https://blobigames.short.gy/gs" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-26" target="_blank">Spielen </a>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-26" data-image-width="526" data-image-height="296" src="images/unnamed1.webp" data-href="https://blobigames.short.gy/sbe" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-25">
+              <div class="u-container-layout u-container-layout-25">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-43">Stunt Bike Extreme </h4>
+                <a href="" class="u-border-none u-btn u-button-style u-custom-color-1 u-custom-font u-custom-item u-heading-font u-text-body-alt-color u-btn-31">FAVORIT </a>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-44"> Motorrad-Hindernisparcours in 3D.</p>
+                <a href="https://blobigames.short.gy/sbe" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-32" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-21"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-27" data-image-width="1200" data-image-height="673" src="images/FEoQ7vVXoAIcOqJ.jpg" data-href="https://blobigames.short.gy/hos" data-target="_blank">
-            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-28">
-              <div class="u-container-layout u-container-layout-28">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-45">Hills of Steel </h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-46"> Panzer fahren und so...</p>
-                <a href="https://blobigames.short.gy/hos" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-27" target="_blank">Spielen </a>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-27" data-image-width="1280" data-image-height="550" src="images/2ede434f41c84f8d89cc809f4b79ce32-1280x550.jpg" data-href="https://blobigames.short.gy/s2048" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-26">
+              <div class="u-container-layout u-container-layout-26">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-45">Snake 2048</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-46"> Steuere deine Schlange und sammle Zahlwürfel, um zu wachsen.</p>
+                <a href="https://blobigames.short.gy/s2048" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-33" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-22"></div>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-28" data-image-width="735" data-image-height="414" src="images/unnamed.webp" data-href="https://blobigames.short.gy/ra" data-target="_blank">
+            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-image u-radius u-shape-round u-image-28" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/scootit" data-target="_blank">
+              <div class="u-container-layout u-container-layout-27"></div>
+            </div>
+            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-image u-radius u-shape-round u-image-29" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/scootit" data-target="_blank">
+              <div class="u-container-layout u-container-layout-28"></div>
+            </div>
+            <a href="" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-radius u-text-body-color u-btn-34">made with scratch </a>
             <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-29">
               <div class="u-container-layout u-container-layout-29">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-47">Ragdoll Archers </h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-48"> Bogenschiessspiel mit Ragdoll-Physik. Verbessere deine Ausrüstung und trete gegen Bots und Spieler an.</p>
-                <a href="https://blobigames.short.gy/ra" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-28" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-47"> Murder Mystery</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-48"> Finde den Mörder, bevor er dich erwischt!</p>
+                <a href="https://blobigames.short.gy/mm" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-35" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-23"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-36">neu </a>
               </div>
             </div>
-            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-29" data-image-width="1200" data-image-height="765" src="images/thumb-48394a.png" data-href="https://blobigames.short.gy/sb" data-target="_blank">
             <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-30">
               <div class="u-container-layout u-container-layout-30">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-49">Sandboxels</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-50"> 2D-Physik-Sandkasten-Spiel zum Bauen, Experimentieren und Zerstören</p>
-                <a href="https://blobigames.short.gy/sb" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-29" target="_blank">Spielen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-49"> Dress to Impress</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-50"> Style dein Outfit zum Thema und überzeuge die Jury!</p>
+                <a href="https://blobigames.short.gy/dti" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-37" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-24"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-38">neu </a>
               </div>
             </div>
-            <div class="custom-expanded u-align-center u-container-align-center u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-31" data-href="contact.html" data-page-id="121809103" title="contact" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-30" data-image-width="620" data-image-height="388" src="images/farm-town-v1.jpg" data-href="https://blobigames.short.gy/ft" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-31" data-image-width="620" data-image-height="388" src="images/rocket-soccer-v2.jpg" data-href="https://blobigames.short.gy/rs" data-target="_blank">
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-32" data-image-width="620" data-image-height="388" src="images/melon-playground.jpg" data-href="https://blobigames.short.gy/mp" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-31">
               <div class="u-container-layout u-container-layout-31">
-                <h4 class="u-custom-font u-font-arial u-text u-text-default u-text-51">Fehlt dein Lieblingsspiel? </h4>
-                <a href="contact.html#ideas" data-page-id="121809103" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-30" target="_blank" title="contact">Vorschlagen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-51"> Farm Town</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-52"> Baue Pflanzen an, ernte und erweitere deinen Bauernhof!</p>
+                <a href="https://blobigames.short.gy/ft" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-39" target="_blank">Spielen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-25"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-40">neu </a>
+              </div>
+            </div>
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-32">
+              <div class="u-container-layout u-container-layout-32">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-53"> Rocket Soccer</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-54"> Fussball mit Autos! Schiesse möglichst viele Tore.</p>
+                <a href="https://blobigames.short.gy/rs" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-41" target="_blank">Spielen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-26"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-42">neu </a>
+              </div>
+            </div>
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-33">
+              <div class="u-container-layout u-container-layout-33">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-55"> Melon Playground</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-56"> 2D-Sandkasten mit Ragdoll-Physik: Probiere alles aus!</p>
+                <a href="https://blobigames.short.gy/mp" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-43" target="_blank">Spielen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-27"></div>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-44">neu </a>
+              </div>
+            </div>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-33" data-image-width="1908" data-image-height="912" src="images/image15.png" data-href="https://blobigames.short.gy/gd" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-34">
+              <div class="u-container-layout u-container-layout-34">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-57">Geometry Dash </h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-58"> Spiele das bekannte Plattformspiel!</p>
+                <a href="https://blobigames.short.gy/gd" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-45" target="_blank">Spielen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-28"></div>
+              </div>
+            </div>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-34" data-image-width="1024" data-image-height="473" src="images/1-min-1-1024x473.webp" data-href="https://blobigames.short.gy/s" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-35">
+              <div class="u-container-layout u-container-layout-35">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-59">Snake.io </h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-60"> Werde die grösste Schlange der Welt!</p>
+                <a href="https://blobigames.short.gy/s" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-46" target="_blank">Spielen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-29"></div>
+              </div>
+            </div>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-35" data-image-width="1502" data-image-height="939" src="images/Screenshot2026-08-21143906.png" data-href="https://blobigames.short.gy/er" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-36">
+              <div class="u-container-layout u-container-layout-36">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-61">Escape Road 3 </h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-62"> Gewinne eine packende Polizei-Verfolgungsjagd!</p>
+                <a href="https://blobigames.short.gy/er" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-47" target="_blank">Spielen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-30"></div>
+              </div>
+            </div>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-36" data-image-width="616" data-image-height="353" src="images/123312.jpg" data-href="https://blobigames.short.gy/ld" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-37">
+              <div class="u-container-layout u-container-layout-37">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-63">Level Devil </h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-64"> Erreiche die Tür, aber trau dem Boden nicht!</p>
+                <a href="https://blobigames.short.gy/ld" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-48" target="_blank">Spielen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-31"></div>
+              </div>
+            </div>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-37" data-image-width="526" data-image-height="296" src="images/unnamed2.webp" data-href="https://blobigames.short.gy/bb" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-38">
+              <div class="u-container-layout u-container-layout-38">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-65">Bullet Bros </h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-66"> Halte gedrückt, um zu springen und zu drehen – lass los, um zu schiessen und Feinde zu besiegen!</p>
+                <a href="https://blobigames.short.gy/bb" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-49" target="_blank">Spielen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-32"></div>
+              </div>
+            </div>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-38" data-image-width="1375" data-image-height="914" src="images/image26.png" data-href="https://blobigames.short.gy/gs" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-39">
+              <div class="u-container-layout u-container-layout-39">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-67">GunSpin </h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-68"> Bewege dich mit dem Rückstoss deiner Pistole fort.</p>
+                <a href="https://blobigames.short.gy/gs" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-50" target="_blank">Spielen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-33"></div>
+              </div>
+            </div>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-39" data-image-width="1200" data-image-height="673" src="images/FEoQ7vVXoAIcOqJ.jpg" data-href="https://blobigames.short.gy/hos" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-40">
+              <div class="u-container-layout u-container-layout-40">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-69">Hills of Steel </h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-70"> Fahre mit deinem Panzer über Hügel und besiege Gegner!</p>
+                <a href="https://blobigames.short.gy/hos" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-51" target="_blank">Spielen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-34"></div>
+              </div>
+            </div>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-40" data-image-width="735" data-image-height="414" src="images/unnamed.webp" data-href="https://blobigames.short.gy/ra" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-41">
+              <div class="u-container-layout u-container-layout-41">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-71">Ragdoll Archers </h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-72"> Bogenschiessspiel mit Ragdoll-Physik. Verbessere deine Ausrüstung und tritt gegen Bots und Spieler an.</p>
+                <a href="https://blobigames.short.gy/ra" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-52" target="_blank">Spielen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-35"></div>
+              </div>
+            </div>
+            <img alt="" class="custom-expanded u-image u-image-round u-radius u-image-41" data-image-width="1200" data-image-height="765" src="images/thumb-48394a.png" data-href="https://blobigames.short.gy/sb" data-target="_blank">
+            <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-42">
+              <div class="u-container-layout u-container-layout-42">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-73">Sandboxels</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-74"> 2D-Physik-Sandkasten-Spiel zum Bauen, Experimentieren und Zerstören.</p>
+                <a href="https://blobigames.short.gy/sb" class="u-border-none u-btn u-btn-round u-button-style u-color-var u-hover-custom-color-4 u-radius u-btn-53" target="_blank">Spielen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-36"></div>
+              </div>
+            </div>
+            <div class="custom-expanded u-align-center u-container-align-center u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-43" data-href="contact.html" data-page-id="121809103" title="contact" data-target="_blank">
+              <div class="u-container-layout u-container-layout-43">
+                <h4 class="u-custom-font u-font-arial u-text u-text-default u-text-75">Fehlt dein Lieblingsspiel? </h4>
+                <a href="contact.html#ideas" data-page-id="121809103" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-54" target="_blank" title="contact">Vorschlagen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-37"></div>
               </div>
             </div>
           </div>
@@ -1142,12 +1711,13 @@ if (window.self !== window.top) {
           <div class="u-clearfix u-sheet u-valign-middle-md u-valign-middle-sm u-sheet-1">
             <p class="u-align-center u-hidden-lg u-hidden-xl u-text u-text-default u-text-1">Spielen Sie bitte auf PC</p>
             <h1 class="u-align-center u-custom-font u-font-lato u-hidden-lg u-text u-text-default u-title u-text-2">Apps von Blobigames</h1>
-            <img alt="" class="custom-expanded u-hidden-lg u-image u-image-round u-radius u-image-1" data-image-width="1916" data-image-height="889" src="images/image18.png" data-href="https://blobigames.short.gy/blob-gpt" data-target="_blank">
+            <img alt="" class="custom-expanded u-border-1 u-border-grey-75 u-hidden-lg u-image u-image-round u-radius u-image-1" data-image-width="620" data-image-height="388" src="images/blobcraft-servers-v1.jpg" data-href="https://blobigames.short.gy/blobcraft-servers" data-target="_blank">
             <div class="u-container-style u-group u-hidden-lg u-palette-5-light-2 u-radius u-shape-round u-group-1">
               <div class="u-container-layout u-container-layout-1">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-3">BlobGPT </h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-4"> Offizielle Blobigames-KI</p>
-                <a href="https://blobigames.short.gy/blob-gpt" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-1" target="_blank">Öffnen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-3">Blobcraft Servers</h4>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-1">neu </a>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-4">Dein eigener Minecraft-Server – gratis, ohne Download, für Java &amp; Bedrock. Spiel mit Freunden!</p>
+                <a href="https://blobigames.short.gy/blobcraft-servers" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-2" target="_blank">Öffnen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-1"></div>
               </div>
             </div>
@@ -1157,18 +1727,26 @@ if (window.self !== window.top) {
             <div class="absolute adjust as coordinates fixed needed or position relative to u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-hidden-lg u-image u-radius u-shape-round viewport your-element-class z-index u-image-3" data-href="https://referral-blobigames.short.gy/scootit" data-target="_blank" data-image-width="174" data-image-height="490">
               <div class="u-container-layout u-valign-middle-lg u-valign-middle-md u-valign-middle-sm u-valign-middle-xs u-container-layout-3"></div>
             </div>
-            <img alt="" class="custom-expanded u-border-1 u-border-grey-75 u-hidden-lg u-image u-image-round u-radius u-image-4" data-image-width="673" data-image-height="692" src="images/image5.png" data-href="blob-chat.html" data-page-id="2582976" data-target="_blank" title="blob-chat">
+            <img alt="" class="custom-expanded u-border-1 u-border-grey-75 u-hidden-lg u-image u-image-round u-radius u-image-4" data-image-width="1507" data-image-height="939" src="images/Screenshot2026-12-01071132.png" data-href="https://blobgpt.vercel.app/" data-target="_blank">
             <div class="u-container-style u-group u-hidden-lg u-palette-5-light-2 u-radius u-shape-round u-group-4">
               <div class="u-container-layout u-container-layout-4">
-                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-5">Blob-Chat</h4>
-                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-6">Chatte mit anderen Blobigames Benutzer!</p>
-                <a href="blob-chat.html" data-page-id="2582976" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-2" target="_blank" title="blob-chat">Öffnen </a>
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-5">BlobGPT 2 Pro</h4>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-3">neu </a>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-6">Offizielle Blobigames-KI</p>
+                <a href="https://blobgpt.vercel.app/" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-4" target="_blank">Öffnen </a>
                 <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-2"></div>
               </div>
             </div>
-            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-hidden-lg u-hidden-md u-hidden-sm u-hidden-xs u-image u-radius u-shape-round u-image-5" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/toro-kuro" data-target="_blank">
-              <div class="u-container-layout u-container-layout-5"></div>
+            <div class="u-container-style u-group u-hidden-lg u-palette-5-light-2 u-radius u-shape-round u-group-5">
+              <div class="u-container-layout u-container-layout-5">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-7">Blob-Chat</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-8">Chatte mit anderen Blobigames-Benutzern!</p>
+                <a href="blob-chat.html" data-page-id="2582976" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-5" target="_blank" title="blob-chat">Öffnen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-3"></div>
+              </div>
             </div>
+            <img alt="" class="custom-expanded u-border-1 u-border-grey-75 u-hidden-lg u-image u-image-round u-radius u-image-5" data-image-width="673" data-image-height="692" src="images/image5.png" data-href="blob-chat.html" data-page-id="2582976" data-target="_blank" title="blob-chat">
+            <img alt="" class="custom-expanded u-border-1 u-border-grey-75 u-hidden-lg u-image u-image-round u-radius u-image-6" data-image-width="620" data-image-height="388" src="images/blobersetzer-v1.jpg" data-href="https://blobigames.short.gy/blobersetzer" data-target="_blank">
             <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-hidden-md u-hidden-sm u-hidden-xs u-radius u-shape-round u-group-6" data-image-width="174" data-image-height="490" data-href="mailto:advert.blobigames@outlook.com" data-target="_blank">
               <div class="u-container-layout u-valign-middle-xl u-container-layout-6">
                 <div class="u-clearfix u-custom-html u-custom-html-1">
@@ -1179,14 +1757,26 @@ if (window.self !== window.top) {
                 </div>
               </div>
             </div>
+            <div class="u-container-style u-group u-hidden-lg u-palette-5-light-2 u-radius u-shape-round u-group-7">
+              <div class="u-container-layout u-container-layout-7">
+                <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-9">Blobersetzer</h4>
+                <p class="u-align-left u-custom-font u-font-roboto u-text u-text-10">Übersetze Texte in die Blob-Sprache und zurück – oder in andere Sprachen!</p>
+                <a href="" class="u-border-none u-btn u-button-style u-color-var u-custom-font u-custom-item u-heading-font u-text-white u-btn-6">neu </a>
+                <a href="https://blobigames.short.gy/blobersetzer" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-hover-custom-color-4 u-radius u-btn-7" target="_blank">Öffnen </a>
+                <div class="u-palette-5-light-2 u-preserve-proportions u-shape u-shape-rectangle u-shape-4"></div>
+              </div>
+            </div>
+            <div class="u-border-2 u-border-palette-5-dark-1 u-container-style u-gradient u-group u-hidden-lg u-hidden-md u-hidden-sm u-hidden-xs u-image u-radius u-shape-round u-image-7" data-image-width="174" data-image-height="490" data-href="https://referral-blobigames.short.gy/toro-kuro" data-target="_blank">
+              <div class="u-container-layout u-container-layout-8"></div>
+            </div>
           </div>
         </div>
       </div>
-      <a class="u-carousel-control u-carousel-control-prev u-hidden-lg u-hidden-md u-hidden-sm u-hidden-xs u-text-black u-block-c3b8-3" href="#carousel-f86d" role="button" data-u-slide="prev"><span aria-hidden="true">
+      <a class="u-carousel-control u-carousel-control-prev u-hidden-lg u-hidden-md u-hidden-sm u-hidden-xs u-text-black u-block-c3b8-3" href="#carousel-0556" role="button" data-u-slide="prev"><span aria-hidden="true">
           <svg class="u-svg-link" viewBox="0 0 477.175 477.175"><path d="M145.188,238.575l215.5-215.5c5.3-5.3,5.3-13.8,0-19.1s-13.8-5.3-19.1,0l-225.1,225.1c-5.3,5.3-5.3,13.8,0,19.1l225.1,225
                     c2.6,2.6,6.1,4,9.5,4s6.9-1.3,9.5-4c5.3-5.3,5.3-13.8,0-19.1L145.188,238.575z"></path></svg></span><span class="sr-only">Previous</span>
       </a>
-      <a class="u-carousel-control u-carousel-control-next u-hidden-lg u-hidden-md u-hidden-sm u-hidden-xs u-text-black u-block-c3b8-4" href="#carousel-f86d" role="button" data-u-slide="next"><span aria-hidden="true">
+      <a class="u-carousel-control u-carousel-control-next u-hidden-lg u-hidden-md u-hidden-sm u-hidden-xs u-text-black u-block-c3b8-4" href="#carousel-0556" role="button" data-u-slide="next"><span aria-hidden="true">
           <svg class="u-svg-link" viewBox="0 0 477.175 477.175"><path d="M360.731,229.075l-225.1-225.1c-5.3-5.3-13.8-5.3-19.1,0s-5.3,13.8,0,19.1l215.5,215.5l-215.5,215.5
                     c-5.3,5.3-5.3,13.8,0,19.1c2.6,2.6,6.1,4,9.5,4c3.4,0,6.9-1.3,9.5-4l225.1-225.1C365.931,242.875,365.931,234.275,360.731,229.075z"></path></svg></span><span class="sr-only">Next</span>
       </a>
@@ -1224,7 +1814,7 @@ if (window.self !== window.top) {
     </section>
     <section class="u-align-left u-clearfix u-container-align-left u-container-align-left-lg u-container-align-left-md u-container-align-left-sm u-container-align-left-xl u-hidden-lg u-hidden-md u-hidden-sm u-hidden-xl u-image u-section-4" id="block-6" data-image-width="496" data-image-height="668">
       <div class="u-clearfix u-sheet u-valign-middle-lg u-valign-middle-md u-valign-middle-sm u-sheet-1">
-        <div class="u-expanded-width u-tab-links-align-justify u-tabs u-tabs-1">
+        <div class="custom-expanded u-expanded-width-lg u-expanded-width-md u-expanded-width-sm u-expanded-width-xl u-tab-links-align-justify u-tabs u-tabs-1">
           <ul class="u-spacing-0 u-tab-list u-unstyled" role="tablist"><li class="u-tab-item" role="presentation"><a class="active u-active-custom-color-2 u-border-1 u-border-black u-border-no-bottom u-border-no-top u-button-style u-tab-link u-tab-link-1" id="link-tab-d884" href="#tab-d884" role="tab" aria-controls="tab-d884" aria-selected="true">Spiele von Blobigames</a>
 </li><li class="u-tab-item" role="presentation"><a class="u-active-custom-color-2 u-border-1 u-border-black u-border-no-bottom u-border-no-top u-button-style u-tab-link u-tab-link-2" id="link-tab-07a7" href="#tab-07a7" role="tab" aria-controls="tab-07a7" aria-selected="false">Andere Spiele</a>
 </li><li class="u-tab-item" role="presentation"><a class="u-active-custom-color-2 u-border-1 u-border-black u-border-no-bottom u-border-no-top u-button-style u-tab-link u-tab-link-3" id="link-tab-7706" href="#tab-7706" role="tab" aria-controls="tab-7706" aria-selected="false">Apps von Blobigames</a>
@@ -1274,11 +1864,11 @@ if (window.self !== window.top) {
                     <a href="https://blobigames.short.gy/blobfisch-ninja" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-6" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-7" data-image-width="1185" data-image-height="889" src="images/FlappyBlob.png" data-href="https://blobigames.short.gy/flappy-blob" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-7" data-image-width="1240" data-image-height="796" src="images/thumb_card_1240x796.png" data-href="https://blobigames.short.gy/blobfish-surivors" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-7">
                   <div class="u-container-layout u-container-layout-8">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-7">Flappy Blob</h4>
-                    <a href="https://blobigames.short.gy/flappy-blob" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-7" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-7"> Blobfisch Survivors</h4>
+                    <a href="https://blobigames.short.gy/blobfish-surivors" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-7" target="_blank">Spielen</a>
                   </div>
                 </div>
                 <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-8" data-image-width="1155" data-image-height="652" src="images/image10.png" data-href="https://blobigames.short.gy/blobs-fischen" data-target="_blank">
@@ -1295,166 +1885,278 @@ if (window.self !== window.top) {
                     <a href="https://blobigames.short.gy/blobfisch-wanderung" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-9" target="_blank">Spielen</a>
                   </div>
                 </div>
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-10" data-image-width="620" data-image-height="388" src="images/blobfisch-wanderung-2-v3.jpg" data-href="https://blobigames.short.gy/blobfisch-wanderung-2" data-target="_blank">
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-10">
+                  <div class="u-container-layout u-container-layout-11">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-10">Blobfisch Wanderung 2</h4>
+                    <a href="https://blobigames.short.gy/blobfisch-wanderung-2" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-10" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-11" data-image-width="620" data-image-height="388" src="images/blobfish-slope-v3.jpg" data-href="https://blobigames.short.gy/blobfish-slope" data-target="_blank">
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-11">
+                  <div class="u-container-layout u-container-layout-12">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-11">Blobfish Slope</h4>
+                    <a href="https://blobigames.short.gy/blobfish-slope" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-11" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-12" data-image-width="1185" data-image-height="889" src="images/FlappyBlob.png" data-href="https://blobigames.short.gy/flappy-blob" data-target="_blank">
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-12">
+                  <div class="u-container-layout u-container-layout-13">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-12">Flappy Blob</h4>
+                    <a href="https://blobigames.short.gy/flappy-blob" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-12" target="_blank">Spielen</a>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="u-container-style u-tab-pane" id="tab-07a7" role="tabpanel" aria-labelledby="link-tab-07a7">
-              <div class="u-container-layout u-container-layout-11">
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-10" data-image-width="526" data-image-height="296" src="images/unnamed1.webp" data-href="https://blobigames.short.gy/sbe" data-target="_blank">
-                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-10">
-                  <div class="u-container-layout u-container-layout-12">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-10">Stunt Bike Extreme</h4>
-                    <a href="https://blobigames.short.gy/sbe" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-10" target="_blank">Spielen</a>
-                  </div>
-                </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-11" data-image-width="1422" data-image-height="907" src="images/image25.png" data-href="https://blobigames.short.gy/er" data-target="_blank">
-                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-11">
-                  <div class="u-container-layout u-container-layout-13">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-11">Escape Road 2 </h4>
-                    <a href="https://blobigames.short.gy/er" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-11" target="_blank">Spielen</a>
-                  </div>
-                </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-12" data-image-width="2000" data-image-height="1000" src="images/subway-surfers-4-billion-downloads.webp" data-href="https://blobigames.short.gy/ss" data-target="_blank">
-                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-12">
-                  <div class="u-container-layout u-container-layout-14">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-12">Subway Surfers</h4>
-                    <a href="https://blobigames.short.gy/ss" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-12" target="_blank">Spielen</a>
-                  </div>
-                </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-13" data-image-width="1908" data-image-height="912" src="images/image15.png" data-href="https://blobigames.short.gy/gd" data-target="_blank">
+              <div class="u-container-layout u-container-layout-14">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-13" data-image-width="526" data-image-height="296" src="images/unnamed1.webp" data-href="https://blobigames.short.gy/sbe" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-13">
                   <div class="u-container-layout u-container-layout-15">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-13">Geometry Dash</h4>
-                    <a href="https://blobigames.short.gy/gd" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-13" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-13">Stunt Bike Extreme</h4>
+                    <a href="https://blobigames.short.gy/sbe" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-13" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-14" data-image-width="1024" data-image-height="473" src="images/1-min-1-1024x473.webp" data-href="https://blobigames.short.gy/s" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-14" data-image-width="1506" data-image-height="939" src="images/Screenshot2026-11-30154359.png" data-href="https://blobigames.short.gy/blobcraft" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-14">
                   <div class="u-container-layout u-container-layout-16">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-14">Snake.io</h4>
-                    <a href="https://blobigames.short.gy/s" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-14" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-14">Blobcraft 26.2</h4>
+                    <a href="https://blobigames.short.gy/blobcraft" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-14" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-15" data-image-width="526" data-image-height="296" src="images/unnamed2.webp" data-href="https://blobigames.short.gy/bb" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-15" data-image-width="2000" data-image-height="1000" src="images/subway-surfers-4-billion-downloads.webp" data-href="https://blobigames.short.gy/ss" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-15">
                   <div class="u-container-layout u-container-layout-17">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-15">Bullet Bros </h4>
-                    <a href="https://blobigames.short.gy/bb" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-15" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-15">Subway Surfers</h4>
+                    <a href="https://blobigames.short.gy/ss" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-15" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-16" data-image-width="1200" data-image-height="673" src="images/FEoQ7vVXoAIcOqJ.jpg" data-href="https://blobigames.short.gy/hos" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-16" data-image-width="1908" data-image-height="912" src="images/image15.png" data-href="https://blobigames.short.gy/gd" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-16">
                   <div class="u-container-layout u-container-layout-18">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-16">Hills of Steel</h4>
-                    <a href="https://blobigames.short.gy/hos" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-16" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-16">Geometry Dash</h4>
+                    <a href="https://blobigames.short.gy/gd" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-16" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-17" data-image-width="616" data-image-height="353" src="images/123312.jpg" data-href="https://blobigames.short.gy/ld" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-17" data-image-width="1024" data-image-height="473" src="images/1-min-1-1024x473.webp" data-href="https://blobigames.short.gy/s" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-17">
                   <div class="u-container-layout u-container-layout-19">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-17">Level Devil</h4>
-                    <a href="https://blobigames.short.gy/ld" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-17" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-17">Snake.io</h4>
+                    <a href="https://blobigames.short.gy/s" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-17" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-18" data-image-width="735" data-image-height="414" src="images/unnamed.webp" data-href="https://blobigames.short.gy/ra" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-18" data-image-width="526" data-image-height="296" src="images/unnamed2.webp" data-href="https://blobigames.short.gy/bb" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-18">
                   <div class="u-container-layout u-container-layout-20">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-18">Ragdoll Archers</h4>
-                    <a href="https://blobigames.short.gy/ra" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-18" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-18">Bullet Bros </h4>
+                    <a href="https://blobigames.short.gy/bb" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-18" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-19" data-image-width="1499" data-image-height="937" src="images/Screenshot2026-08-29082250.png" data-href="https://blobigames.short.gy/c" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-19" data-image-width="1200" data-image-height="673" src="images/FEoQ7vVXoAIcOqJ.jpg" data-href="https://blobigames.short.gy/hos" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-19">
                   <div class="u-container-layout u-container-layout-21">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-19">Chess</h4>
-                    <a href="https://blobigames.short.gy/c" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-19" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-19">Hills of Steel</h4>
+                    <a href="https://blobigames.short.gy/hos" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-19" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-20" data-image-width="1280" data-image-height="550" src="images/2ede434f41c84f8d89cc809f4b79ce32-1280x550.jpg" data-href="https://blobigames.short.gy/s2048" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-20" data-image-width="616" data-image-height="353" src="images/123312.jpg" data-href="https://blobigames.short.gy/ld" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-20">
                   <div class="u-container-layout u-container-layout-22">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-20">Snake 2048</h4>
-                    <a href="https://blobigames.short.gy/s2048" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-20" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-20">Level Devil</h4>
+                    <a href="https://blobigames.short.gy/ld" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-20" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-21" data-image-width="1200" data-image-height="765" src="images/thumb-48394a.png" data-href="https://blobigames.short.gy/sb" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-21" data-image-width="735" data-image-height="414" src="images/unnamed.webp" data-href="https://blobigames.short.gy/ra" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-21">
                   <div class="u-container-layout u-container-layout-23">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-21">Sandboxels</h4>
-                    <a href="https://blobigames.short.gy/sb" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-21" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-21">Ragdoll Archers</h4>
+                    <a href="https://blobigames.short.gy/ra" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-21" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-22" data-image-width="1200" data-image-height="1200" src="images/slope-2.png" data-href="https://blobigames.short.gy/slope" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-22" data-image-width="620" data-image-height="388" src="images/growden-io.jpg" data-href="https://blobigames.short.gy/gio" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-22">
                   <div class="u-container-layout u-container-layout-24">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-22">Slope 2</h4>
-                    <a href="https://blobigames.short.gy/slope" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-22" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-22">Growden.io</h4>
+                    <a href="https://blobigames.short.gy/gio" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-22" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-23" data-image-width="1501" data-image-height="940" src="images/Screenshot2026-08-29082518.png" data-href="https://blobigames.short.gy/sr" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-23" data-image-width="620" data-image-height="388" src="images/farm-town-v1.jpg" data-href="https://blobigames.short.gy/ft" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-23">
                   <div class="u-container-layout u-container-layout-25">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-23">Soccer Real</h4>
-                    <a href="https://blobigames.short.gy/sr" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-23" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-23">Farm Town</h4>
+                    <a href="https://blobigames.short.gy/ft" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-23" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-24" data-image-width="1920" data-image-height="1080" src="images/unnamed3.webp" data-href="https://blobigames.short.gy/blbl" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-24" data-image-width="620" data-image-height="388" src="images/melon-playground.jpg" data-href="https://blobigames.short.gy/mp" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-24">
                   <div class="u-container-layout u-container-layout-26">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-24">Blocky Blast</h4>
-                    <a href="https://blobigames.short.gy/blbl" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-24" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-24">Melon Playground</h4>
+                    <a href="https://blobigames.short.gy/mp" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-24" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-25" data-image-width="915" data-image-height="512" src="images/Screenshot2026-08-29083245.png" data-href="https://blobigames.short.gy/dm" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-25" data-image-width="620" data-image-height="388" src="images/1v1-lol-v2.jpg" data-href="https://blobigames.short.gy/1v1" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-25">
                   <div class="u-container-layout u-container-layout-27">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-25">Drive Mad</h4>
-                    <a href="https://blobigames.short.gy/dm" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-25" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-25">1v1.LOL</h4>
+                    <a href="https://blobigames.short.gy/1v1" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-25" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-26" data-image-width="680" data-image-height="416" src="images/Screenshot2026-08-29083335.png" data-href="https://blobigames.short.gy/cc" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-26" data-image-width="620" data-image-height="388" src="images/clash-of-armour-v2.jpg" data-href="https://blobigames.short.gy/coa" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-26">
                   <div class="u-container-layout u-container-layout-28">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-26">Candy Crush</h4>
-                    <a href="https://blobigames.short.gy/cc" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-26" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-26">Clash of Armour</h4>
+                    <a href="https://blobigames.short.gy/coa" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-26" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-27" data-image-width="1200" data-image-height="630" src="images/MzKIgC46xNM_DoCLlPxMu_-Xl4W6Em0hfId49uis9-h2YfWsVApdhlK82dpw2s2SO9xl11j2OlOmz_JRDLHLL1H_xPk1DFP_8l6bEr4iYepMwOGL6Xn8UlJclr5yDoWEAGoun-pLsmY3TBwpi7uQ6yE09fLwR5oRYpNGObjgWoUY1MxG5Z2VqRq9uuZtihEr.jfif" data-href="https://blobigames.short.gy/br" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-27" data-image-width="620" data-image-height="388" src="images/poxel-io-v1.jpg" data-href="https://blobigames.short.gy/p" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-27">
                   <div class="u-container-layout u-container-layout-29">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-27">Basketbal Real</h4>
-                    <a href="https://blobigames.short.gy/br" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-27" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-27">Poxel.io</h4>
+                    <a href="https://blobigames.short.gy/p" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-27" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-28" data-image-width="1506" data-image-height="941" src="images/Screenshot2026-08-29082909.png" data-href="https://blobigames.short.gy/sabl" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-28" data-image-width="620" data-image-height="388" src="images/battle-starr-v2.jpg" data-href="https://blobigames.short.gy/bs" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-28">
                   <div class="u-container-layout u-container-layout-30">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-28">Sand Tetris</h4>
-                    <a href="https://blobigames.short.gy/sabl" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-28" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-28">Battle Starr</h4>
+                    <a href="https://blobigames.short.gy/bs" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-28" target="_blank">Spielen</a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-29" data-image-width="1024" data-image-height="500" src="images/stick-hook-game1.png" data-href="https://blobigames.short.gy/smh" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-29" data-image-width="620" data-image-height="388" src="images/dress-to-impress-v2.jpg" data-href="https://blobigames.short.gy/dti" data-target="_blank">
                 <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-29">
                   <div class="u-container-layout u-container-layout-31">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-29">Stickman Hook</h4>
-                    <a href="https://blobigames.short.gy/smh" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-29" target="_blank">Spielen</a>
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-29">Dress to Impress</h4>
+                    <a href="https://blobigames.short.gy/dti" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-29" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-30" data-image-width="620" data-image-height="388" src="images/pickaxe-crusher.jpg" data-href="https://blobigames.short.gy/fp" data-target="_blank">
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-30">
+                  <div class="u-container-layout u-container-layout-32">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-30">Pickaxe Crusher</h4>
+                    <a href="https://blobigames.short.gy/fp" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-30" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-31" data-image-width="620" data-image-height="388" src="images/fortzone-battle-royale.jpg" data-href="https://blobigames.short.gy/fz" data-target="_blank">
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-31">
+                  <div class="u-container-layout u-container-layout-33">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-31">Fortzone Battle Royale</h4>
+                    <a href="https://blobigames.short.gy/fz" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-31" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-32" data-image-width="620" data-image-height="388" src="images/murder-mystery.jpg" data-href="https://blobigames.short.gy/mm" data-target="_blank">
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-32">
+                  <div class="u-container-layout u-container-layout-34">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-32">Murder Mystery</h4>
+                    <a href="https://blobigames.short.gy/mm" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-32" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-33" data-image-width="1499" data-image-height="937" src="images/Screenshot2026-08-29082250.png" data-href="https://blobigames.short.gy/c" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-34" data-image-width="1501" data-image-height="940" src="images/Screenshot2026-08-29082518.png" data-href="https://blobigames.short.gy/sr" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-35" data-image-width="1200" data-image-height="630" src="images/MzKIgC46xNM_DoCLlPxMu_-Xl4W6Em0hfId49uis9-h2YfWsVApdhlK82dpw2s2SO9xl11j2OlOmz_JRDLHLL1H_xPk1DFP_8l6bEr4iYepMwOGL6Xn8UlJclr5yDoWEAGoun-pLsmY3TBwpi7uQ6yE09fLwR5oRYpNGObjgWoUY1MxG5Z2VqRq9uuZtihEr.jfif" data-href="https://blobigames.short.gy/br" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-36" data-image-width="1920" data-image-height="1080" src="images/unnamed3.webp" data-href="https://blobigames.short.gy/blbl" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-37" data-image-width="1506" data-image-height="941" src="images/Screenshot2026-08-29082909.png" data-href="https://blobigames.short.gy/sabl" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-38" data-image-width="915" data-image-height="512" src="images/Screenshot2026-08-29083245.png" data-href="https://blobigames.short.gy/dm" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-39" data-image-width="1024" data-image-height="500" src="images/stick-hook-game1.png" data-href="https://blobigames.short.gy/smh" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-40" data-image-width="680" data-image-height="416" src="images/Screenshot2026-08-29083335.png" data-href="https://blobigames.short.gy/cc" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-41" data-image-width="1280" data-image-height="550" src="images/2ede434f41c84f8d89cc809f4b79ce32-1280x550.jpg" data-href="https://blobigames.short.gy/s2048" data-target="_blank">
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-42" data-image-width="1200" data-image-height="765" src="images/thumb-48394a.png" data-href="https://blobigames.short.gy/sb" data-target="_blank">
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-33">
+                  <div class="u-container-layout u-container-layout-35">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-33">Chess</h4>
+                    <a href="https://blobigames.short.gy/c" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-33" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-34">
+                  <div class="u-container-layout u-container-layout-36">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-34">Soccer Real</h4>
+                    <a href="https://blobigames.short.gy/sr" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-34" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-35">
+                  <div class="u-container-layout u-container-layout-37">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-35">Basketball Real</h4>
+                    <a href="https://blobigames.short.gy/br" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-35" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-36">
+                  <div class="u-container-layout u-container-layout-38">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-36">Blocky Blast</h4>
+                    <a href="https://blobigames.short.gy/blbl" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-36" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-37">
+                  <div class="u-container-layout u-container-layout-39">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-37">Sand Tetris</h4>
+                    <a href="https://blobigames.short.gy/sabl" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-37" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-38">
+                  <div class="u-container-layout u-container-layout-40">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-38">Drive Mad</h4>
+                    <a href="https://blobigames.short.gy/dm" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-38" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-39">
+                  <div class="u-container-layout u-container-layout-41">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-39">Stickman Hook</h4>
+                    <a href="https://blobigames.short.gy/smh" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-39" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-40">
+                  <div class="u-container-layout u-container-layout-42">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-40">Candy Crush</h4>
+                    <a href="https://blobigames.short.gy/cc" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-40" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-41">
+                  <div class="u-container-layout u-container-layout-43">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-41">Snake 2048</h4>
+                    <a href="https://blobigames.short.gy/s2048" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-41" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-42">
+                  <div class="u-container-layout u-container-layout-44">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-42">Sandboxels</h4>
+                    <a href="https://blobigames.short.gy/sb" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-42" target="_blank">Spielen</a>
+                  </div>
+                </div>
+                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-43" data-image-width="1502" data-image-height="939" src="images/Screenshot2026-08-21143906.png" data-href="https://blobigames.short.gy/er" data-target="_blank">
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-43">
+                  <div class="u-container-layout u-container-layout-45">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-43">Escape Road 3 </h4>
+                    <a href="https://blobigames.short.gy/er" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-43" target="_blank">Spielen</a>
                   </div>
                 </div>
               </div>
             </div>
             <div class="u-container-style u-tab-pane" id="tab-7706" role="tabpanel" aria-labelledby="link-tab-7706">
-              <div class="u-container-layout u-container-layout-32">
-                <img alt="" class="custom-expanded u-align-center u-image u-image-round u-radius u-image-30" data-image-width="1916" data-image-height="889" src="images/image18.png" data-href="https://blobigames.short.gy/blob-gpt" data-target="_blank">
-                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-30">
-                  <div class="u-container-layout u-container-layout-33">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-30"> BlobGPT</h4>
-                    <a href="https://blobigames.short.gy/blob-gpt" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-30" target="_blank">Öffnen </a>
+              <div class="u-container-layout u-container-layout-46">
+                <img alt="" class="custom-expanded u-align-center u-border-1 u-border-grey-75 u-image u-image-round u-radius u-image-44" data-image-width="620" data-image-height="388" src="images/blobcraft-servers-v1.jpg" data-href="https://blobigames.short.gy/blobcraft-servers" data-target="_blank">
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-44">
+                  <div class="u-container-layout u-container-layout-47">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-44">Blobcraft Servers</h4>
+                    <a href="https://blobigames.short.gy/blobcraft-servers" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-44" target="_blank">Öffnen </a>
                   </div>
                 </div>
-                <img alt="" class="custom-expanded u-align-center u-border-1 u-border-grey-75 u-image u-image-round u-radius u-image-31" data-image-width="673" data-image-height="692" src="images/image5.png" data-href="blob-chat.html" data-page-id="2582976" data-target="_blank" title="blob-chat">
-                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-31">
-                  <div class="u-container-layout u-container-layout-34">
-                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-31">Blob-Chat</h4>
-                    <a href="blob-chat.html" data-page-id="2582976" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-31" target="_blank" title="blob-chat">Öffnen </a>
+                <img alt="" class="custom-expanded u-align-center u-border-1 u-border-grey-75 u-image u-image-round u-radius u-image-45" data-image-width="1507" data-image-height="939" src="images/Screenshot2026-12-01071132.png" data-href="https://blobgpt.vercel.app/" data-target="_blank">
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-45">
+                  <div class="u-container-layout u-container-layout-48">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-45">BlobGPT 2 Pro</h4>
+                    <a href="https://blobgpt.vercel.app/" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-45" target="_blank">Öffnen </a>
+                  </div>
+                </div>
+                <img alt="" class="custom-expanded u-align-center u-border-1 u-border-grey-75 u-image u-image-round u-radius u-image-46" data-image-width="673" data-image-height="692" src="images/image5.png" data-href="blob-chat.html" data-page-id="2582976" data-target="_blank" title="blob-chat">
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-46">
+                  <div class="u-container-layout u-container-layout-49">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-46">Blob-Chat</h4>
+                    <a href="blob-chat.html" data-page-id="2582976" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-46" target="_blank" title="blob-chat">Öffnen </a>
+                  </div>
+                </div>
+                <img alt="" class="custom-expanded u-align-center u-border-1 u-border-grey-75 u-image u-image-round u-radius u-image-47" data-image-width="620" data-image-height="388" src="images/blobersetzer-v1.jpg" data-href="https://blobigames.short.gy/blobersetzer" data-target="_blank">
+                <div class="custom-expanded u-container-style u-group u-palette-5-light-2 u-radius u-shape-round u-group-47">
+                  <div class="u-container-layout u-container-layout-50">
+                    <h4 class="u-align-left u-custom-font u-font-arial u-text u-text-default u-text-47">Blobersetzer</h4>
+                    <a href="https://blobigames.short.gy/blobersetzer" class="u-border-none u-btn u-btn-round u-button-style u-custom-color-3 u-custom-item u-hover-custom-color-4 u-radius u-btn-47" target="_blank">Öffnen </a>
                   </div>
                 </div>
               </div>
@@ -1483,9 +2185,7 @@ if (window.self !== window.top) {
         <p class="u-align-right u-small-text u-text u-text-variant u-text-3">
           <a class="u-active-none u-border-none u-btn u-button-link u-button-style u-hover-none u-none u-text-palette-1-base u-btn-2" href="team.html" data-page-id="315023448" title="Team">2026 Blobigames &amp; Co. </a>
         </p>
-      </div></footer>
-    
-    </section><span style="height: 64px; width: 64px; margin-left: 0px; margin-right: auto; margin-top: 0px; background-image: none; right: 20px; bottom: 15px; padding: 15px;" class="u-back-to-top u-icon u-icon-circle u-opacity u-opacity-85 u-palette-1-base" data-href="#"><svg class="u-svg-link" preserveAspectRatio="xMidYMin slice" viewBox="0 0 551.13 551.13"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#svg-1d98"></use></svg><svg class="u-svg-content" enable-background="new 0 0 551.13 551.13" viewBox="0 0 551.13 551.13" xmlns="http://www.w3.org/2000/svg" id="svg-1d98"><path d="m275.565 189.451 223.897 223.897h51.668l-275.565-275.565-275.565 275.565h51.668z"></path></svg></span>
+      </div></footer><span style="height: 64px; width: 64px; margin-left: 0px; margin-right: auto; margin-top: 0px; background-image: none; right: 20px; bottom: 15px; padding: 15px;" class="u-back-to-top u-icon u-icon-circle u-opacity u-opacity-85 u-palette-1-base" data-href="#"><svg class="u-svg-link" preserveAspectRatio="xMidYMin slice" viewBox="0 0 551.13 551.13"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#svg-1d98"></use></svg><svg class="u-svg-content" enable-background="new 0 0 551.13 551.13" viewBox="0 0 551.13 551.13" xmlns="http://www.w3.org/2000/svg" id="svg-1d98"><path d="m275.565 189.451 223.897 223.897h51.668l-275.565-275.565-275.565 275.565h51.668z"></path></svg></span>
   <section class="u-black u-clearfix u-container-style u-dialog-block u-opacity u-opacity-70 u-payment-dialog u-dialog-section-8" id="popup-569d" data-dialog-show-on="click" data-dialog-show-on-list="315023448,39003135,241899835,2582976,121809103" data-dialog-show-interval="5000">
       <div class="custom-expanded u-align-center u-container-align-center u-container-style u-dialog u-radius u-shape-round u-white u-dialog-1">
         <div class="u-container-layout u-container-layout-1">
@@ -1512,7 +2212,7 @@ if (window.self !== window.top) {
               </div>
             </div>
           </div>
-          <img class="u-absolute-hcenter u-expanded u-image u-image-contain u-image-default u-preserve-proportions" src="images/logopfp20highres14.png" alt="" data-image-width="1555" data-image-height="1555" data-href="https://referral-blobigames.short.gy/yt" data-target="_blank" title="contact">
+          <img class="u-absolute-hcenter u-expanded u-image u-image-contain u-image-default u-preserve-proportions" src="images/logo_pfp20highres2.png" alt="" data-image-width="1555" data-image-height="1555" data-href="https://referral-blobigames.short.gy/yt" data-target="_blank" title="contact">
           <div class="u-shape u-shape-rectangle u-white u-shape-1"></div>
         </div>
         <button class="u-dialog-close-button u-icon u-text-black u-icon-1"><svg class="u-svg-link" preserveAspectRatio="xMidYMin slice" viewBox="0 0 16 16" style=""><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#svg-efe9"></use></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" xml:space="preserve" class="u-svg-content" viewBox="0 0 16 16" x="0px" y="0px" id="svg-efe9"><rect x="7" y="0" transform="matrix(0.7071 -0.7071 0.7071 0.7071 -3.3138 8.0002)" width="2" height="16"></rect><rect x="0" y="7" transform="matrix(0.7071 -0.7071 0.7071 0.7071 -3.3138 8.0002)" width="16" height="2"></rect></svg></button>
