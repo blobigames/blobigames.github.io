@@ -9,7 +9,7 @@ if (window.blobiPlusLoaded) return;
 window.blobiPlusLoaded = true;
 
 var style = document.createElement('style');
-style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads all games + pictures from the page */\n  :root {\n    --bs-bg: #ffffff;        /* field + dropdown background */\n    --bs-text: #1d1d1f;      /* text colour                 */\n    --bs-muted: #6b6b76;     /* descriptions, icon          */\n    --bs-accent: #e8508f;    /* focus ring + highlight      */\n    --bs-border: #d9d9e0;\n    --bs-hover: #f3eff6;     /* selected result row         */\n    --bs-height: 42px;       /* height of the search field  */\n  }\n  .bs-slot { z-index: 20; box-sizing: border-box; }\n  .bs-slot.bs-center { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%); }\n  .bs-slot.bs-row { position: relative; clear: both; width: min(520px, calc(100% - 24px)); margin: 4px auto 12px; }\n  .bs-wrap { position: relative; width: 100%; font-family: inherit; }\n  .bs-wrap .bs-icon { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px;\n    transform: translateY(-50%); color: var(--bs-muted); pointer-events: none; }\n  .bs-wrap input.bs-input { box-sizing: border-box; width: 100%; height: var(--bs-height); margin: 0;\n    padding: 0 14px 0 42px; border: 2px solid var(--bs-border); border-radius: 999px;\n    background: var(--bs-bg); color: var(--bs-text); font: inherit; font-size: 16px;\n    outline: none; -webkit-appearance: none; appearance: none; transition: border-color .15s, box-shadow .15s; }\n  .bs-wrap input.bs-input::placeholder { color: var(--bs-muted); opacity: 1; }\n  .bs-wrap input.bs-input:focus { border-color: var(--bs-accent); box-shadow: 0 0 0 4px rgba(232, 80, 143, .2); }\n  .bs-results { position: fixed; z-index: 2147483000; display: none; box-sizing: border-box; padding: 6px;\n    overflow-y: auto; background: var(--bs-bg); border: 1px solid var(--bs-border); border-radius: 14px;\n    box-shadow: 0 14px 36px rgba(0, 0, 0, .2); font-family: inherit; text-align: left; }\n  .bs-results.bs-open { display: block; }\n  .bs-results a.bs-item { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px;\n    color: var(--bs-text) !important; text-decoration: none !important; cursor: pointer; }\n  .bs-results a.bs-item.bs-active { background: var(--bs-hover); }\n  .bs-results .bs-thumb { flex: none; width: 52px; height: 52px; border-radius: 10px; object-fit: cover;\n    background: var(--bs-hover); }\n  .bs-results .bs-letter { display: flex; align-items: center; justify-content: center;\n    color: #fff; font-weight: 800; font-size: 22px; }\n  .bs-results .bs-txt { flex: 1; min-width: 0; }\n  .bs-results .bs-title { font-weight: 700; font-size: 15px; line-height: 1.25; }\n  .bs-results .bs-title mark { background: none; color: var(--bs-accent); }\n  .bs-results .bs-sub { font-size: 12.5px; line-height: 1.35; color: var(--bs-muted);\n    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .bs-results .bs-empty { padding: 12px; font-size: 14px; color: var(--bs-muted); }\n  .bs-results .bs-label { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 10px 2px;\n    font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--bs-muted); }\n  .bs-results .bs-labellink { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; font: inherit; font-size: 12px;\n    font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--bs-muted); text-decoration: underline; }\n  .bs-results .bs-labellink:hover { color: var(--bs-accent); }\n  .bs-results .bs-chips { position: sticky; top: -6px; z-index: 1; display: flex; gap: 6px; margin: -6px -6px 4px;\n    padding: 8px 8px 8px; overflow-x: auto; background: var(--bs-bg); border-bottom: 1px solid var(--bs-hover);\n    scrollbar-width: none; -webkit-overflow-scrolling: touch; }\n  .bs-results .bs-chips::-webkit-scrollbar { display: none; }\n  @media (min-width: 576px) { .bs-results .bs-chips { flex-wrap: wrap; overflow: visible; } }\n  @media (max-width: 575px) { .bs-results .bs-chips { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);\n    mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 32px; } }\n  .bs-results .bs-chip { flex: none; margin: 0; border: 0; border-radius: 999px; padding: 5px 10px; cursor: pointer;\n    background: #ffe3ea; color: #b0124c; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.25;\n    white-space: nowrap; transition: background .15s; -webkit-tap-highlight-color: transparent; }\n  .bs-results .bs-chip:hover { background: #ffc5d3; }\n  .bs-results .bs-chip[aria-pressed=\"true\"] { background: var(--bs-accent); color: #fff; }\n  .bs-results .bs-chip:focus-visible { outline: 2px solid var(--bs-accent); outline-offset: 2px; }\n  .bs-results .bs-chip .bs-n { margin-left: 4px; font-size: 11.5px; opacity: .7; }\n  .bs-fab { position: fixed; right: 18px; bottom: 18px; z-index: 2147482000; width: 54px; height: 54px;\n    border: 0; border-radius: 50%; background: var(--bs-accent); color: #fff; cursor: pointer;\n    box-shadow: 0 6px 18px rgba(0, 0, 0, .25); display: flex; align-items: center; justify-content: center; }\n  .bs-fab svg { width: 24px; height: 24px; }\n  .bs-float { position: fixed; top: 14px; left: 50%; z-index: 2147482500; display: none;\n    width: min(560px, calc(100vw - 24px)); transform: translateX(-50%); }\n  .bs-float.bs-open { display: block; }\n  .bs-float input.bs-input { box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }\n\n  /* MEINE SPIELE - one slim row under the header: my games (favourites + recently played) and the link to the new site */\n  .bm-section { box-sizing: border-box; width: 100%; padding: 8px 0; background: #fde8ee; font-family: inherit; color: #1d1530; }\n  .bm-section[hidden] { display: none !important; }\n  .bm-section * { box-sizing: border-box; }\n  .bm-inner { display: flex; align-items: center; gap: 10px; width: min(1140px, calc(100% - 24px)); margin: 0 auto; }\n  .bm-label { flex: none; font-size: 13px; font-weight: 700; color: #6b5f7d; }\n  .bm-pills { display: flex; gap: 6px; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }\n  .bm-pills::-webkit-scrollbar { display: none; }\n  .bm-section a.bm-pill { flex: none; display: inline-flex; align-items: center; gap: 6px; max-width: 190px; padding: 3px 10px 3px 3px;\n    border-radius: 999px; background: rgba(255, 255, 255, .7); color: #1d1530 !important; text-decoration: none !important;\n    font-size: 13px; line-height: 1.2; transition: background .15s; }\n  .bm-section a.bm-pill:hover { background: #fff; }\n  .bm-pill img, .bm-pill .bm-dot { flex: none; width: 26px; height: 26px; border-radius: 50%; object-fit: cover; margin: 0; }\n  .bm-pill .bm-dot { display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 800; }\n  .bm-pill span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n  .bm-pill .bm-fav { color: #ff3d7f; margin-right: -2px; }\n  .bm-section a.bm-new { flex: none; margin-left: auto; font-size: 13px; font-weight: 600; color: #b0124c !important; text-decoration: none !important; white-space: nowrap; }\n  .bm-section a.bm-new:hover { text-decoration: underline !important; }\n  .bm-section a:focus-visible, .bm-heart:focus-visible { outline: 2px solid #ff5a92; outline-offset: 2px; }\n  /* heart on every game picture */\n  .bm-heart { position: absolute; z-index: 5; width: 30px; height: 30px; margin: 0; padding: 0; visibility: hidden;\n    display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; cursor: pointer;\n    background: rgba(255, 255, 255, .72); color: #b0124c; transition: opacity .15s, transform .15s; -webkit-tap-highlight-color: transparent; }\n  .bm-heart.bm-placed { visibility: visible; }\n  .bm-heart svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; }\n  .bm-heart[aria-pressed=\"true\"] { background: #ff3d7f; color: #fff; }\n  .bm-heart[aria-pressed=\"true\"] svg { fill: currentColor; }\n  .bm-heart.bm-pop { animation: bm-pop .35s ease; }\n  @keyframes bm-pop { 40% { transform: scale(1.3); } }\n  @media (hover: hover) {   /* with a mouse: only on the card you point at (and on favourites) */\n    .bm-heart:not([aria-pressed=\"true\"]) { opacity: 0; }\n    img[data-href]:hover + .bm-heart, .bm-heart:hover, .bm-heart:focus-visible { opacity: 1; }\n    .bm-heart:hover { transform: scale(1.1); }\n  }\n  @media (max-width: 575px) { .bm-label { display: none; } .bm-heart { width: 28px; height: 28px; } }\n  @media (prefers-reduced-motion: reduce) { .bm-heart { transition: none; } .bm-heart.bm-pop { animation: none; } }\n";
+style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads all games + pictures from the page */\n  :root {\n    --bs-bg: #ffffff;        /* field + dropdown background */\n    --bs-text: #1d1d1f;      /* text colour                 */\n    --bs-muted: #6b6b76;     /* descriptions, icon          */\n    --bs-accent: #e8508f;    /* focus ring + highlight      */\n    --bs-border: #d9d9e0;\n    --bs-hover: #f3eff6;     /* selected result row         */\n    --bs-height: 42px;       /* height of the search field  */\n  }\n  .bs-slot { z-index: 20; box-sizing: border-box; }\n  .bs-slot.bs-center { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%); }\n  .bs-slot.bs-row { position: relative; clear: both; width: min(520px, calc(100% - 24px)); margin: 4px auto 12px; }\n  .bs-wrap { position: relative; width: 100%; font-family: inherit; }\n  .bs-wrap .bs-icon { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px;\n    transform: translateY(-50%); color: var(--bs-muted); pointer-events: none; }\n  .bs-wrap input.bs-input { box-sizing: border-box; width: 100%; height: var(--bs-height); margin: 0;\n    padding: 0 14px 0 42px; border: 2px solid var(--bs-border); border-radius: 999px;\n    background: var(--bs-bg); color: var(--bs-text); font: inherit; font-size: 16px;\n    outline: none; -webkit-appearance: none; appearance: none; transition: border-color .15s, box-shadow .15s; }\n  .bs-wrap input.bs-input::placeholder { color: var(--bs-muted); opacity: 1; }\n  .bs-wrap input.bs-input:focus { border-color: var(--bs-accent); box-shadow: 0 0 0 4px rgba(232, 80, 143, .2); }\n  .bs-results { position: fixed; z-index: 2147483000; display: none; box-sizing: border-box; padding: 6px;\n    overflow-y: auto; background: var(--bs-bg); border: 1px solid var(--bs-border); border-radius: 14px;\n    box-shadow: 0 14px 36px rgba(0, 0, 0, .2); font-family: inherit; text-align: left; }\n  .bs-results.bs-open { display: block; }\n  .bs-results a.bs-item { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px;\n    color: var(--bs-text) !important; text-decoration: none !important; cursor: pointer; }\n  .bs-results a.bs-item.bs-active { background: var(--bs-hover); }\n  .bs-results .bs-thumb { flex: none; width: 52px; height: 52px; border-radius: 10px; object-fit: cover;\n    background: var(--bs-hover); }\n  .bs-results .bs-letter { display: flex; align-items: center; justify-content: center;\n    color: #fff; font-weight: 800; font-size: 22px; }\n  .bs-results .bs-txt { flex: 1; min-width: 0; }\n  .bs-results .bs-title { font-weight: 700; font-size: 15px; line-height: 1.25; }\n  .bs-results .bs-title mark { background: none; color: var(--bs-accent); }\n  .bs-results .bs-sub { font-size: 12.5px; line-height: 1.35; color: var(--bs-muted);\n    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .bs-results .bs-empty { padding: 12px; font-size: 14px; color: var(--bs-muted); }\n  .bs-results .bs-label { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 10px 2px;\n    font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--bs-muted); }\n  .bs-results .bs-labellink { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; font: inherit; font-size: 12px;\n    font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--bs-muted); text-decoration: underline; }\n  .bs-results .bs-labellink:hover { color: var(--bs-accent); }\n  .bs-results .bs-chips { position: sticky; top: -6px; z-index: 1; display: flex; gap: 6px; margin: -6px -6px 4px;\n    padding: 8px 8px 8px; overflow-x: auto; background: var(--bs-bg); border-bottom: 1px solid var(--bs-hover);\n    scrollbar-width: none; -webkit-overflow-scrolling: touch; }\n  .bs-results .bs-chips::-webkit-scrollbar { display: none; }\n  @media (min-width: 576px) { .bs-results .bs-chips { flex-wrap: wrap; overflow: visible; } }\n  @media (max-width: 575px) { .bs-results .bs-chips { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);\n    mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 32px; } }\n  .bs-results .bs-chip { flex: none; margin: 0; border: 0; border-radius: 999px; padding: 5px 10px; cursor: pointer;\n    background: #ffe3ea; color: #b0124c; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.25;\n    white-space: nowrap; transition: background .15s; -webkit-tap-highlight-color: transparent; }\n  .bs-results .bs-chip:hover { background: #ffc5d3; }\n  .bs-results .bs-chip[aria-pressed=\"true\"] { background: var(--bs-accent); color: #fff; }\n  .bs-results .bs-chip:focus-visible { outline: 2px solid var(--bs-accent); outline-offset: 2px; }\n  .bs-results .bs-chip .bs-n { margin-left: 4px; font-size: 11.5px; opacity: .7; }\n  .bs-fab { position: fixed; right: 18px; bottom: 18px; z-index: 2147482000; width: 54px; height: 54px;\n    border: 0; border-radius: 50%; background: var(--bs-accent); color: #fff; cursor: pointer;\n    box-shadow: 0 6px 18px rgba(0, 0, 0, .25); display: flex; align-items: center; justify-content: center; }\n  .bs-fab svg { width: 24px; height: 24px; }\n  .bs-float { position: fixed; top: 14px; left: 50%; z-index: 2147482500; display: none;\n    width: min(560px, calc(100vw - 24px)); transform: translateX(-50%); }\n  .bs-float.bs-open { display: block; }\n  .bs-float input.bs-input { box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }\n\n  /* MEINE SPIELE - favourites + recently played are shown in the search box; link to the new site */\n  .bm-newsite { clear: both; margin: 0; padding: 0 12px 16px; text-align: center; font-size: 0.875rem; line-height: 1.4; }\n  .bm-newsite a { text-decoration: underline !important; }\n  @media (max-width: 767px) { .bm-newsite { padding-bottom: 84px; } }\n  .bs-results a.bs-newsite { display: block; margin: 4px 0 0; padding: 9px 10px 4px; border-top: 1px solid var(--bs-hover); font-size: 13px; font-weight: 600; color: var(--bs-muted) !important; text-decoration: none !important; }\n  .bs-results a.bs-newsite:hover { color: var(--bs-accent) !important; }\n  .bm-heart:focus-visible { outline: 2px solid #ff5a92; outline-offset: 2px; }\n  /* heart on every game picture */\n  .bm-heart { position: absolute; z-index: 5; width: 30px; height: 30px; margin: 0; padding: 0; visibility: hidden;\n    display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; cursor: pointer;\n    background: rgba(255, 255, 255, .72); color: #b0124c; transition: opacity .15s, transform .15s; -webkit-tap-highlight-color: transparent; }\n  .bm-heart.bm-placed { visibility: visible; }\n  .bm-heart svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; }\n  .bm-heart[aria-pressed=\"true\"] { background: #ff3d7f; color: #fff; }\n  .bm-heart[aria-pressed=\"true\"] svg { fill: currentColor; }\n  .bm-heart.bm-pop { animation: bm-pop .35s ease; }\n  @keyframes bm-pop { 40% { transform: scale(1.3); } }\n  @media (hover: hover) {   /* with a mouse: only on the card you point at (and on favourites) */\n    .bm-heart:not([aria-pressed=\"true\"]) { opacity: 0; }\n    img[data-href]:hover + .bm-heart, .bm-heart:hover, .bm-heart:focus-visible { opacity: 1; }\n    .bm-heart:hover { transform: scale(1.1); }\n  }\n  @media (max-width: 575px) { .bm-heart { width: 28px; height: 28px; } }\n  @media (prefers-reduced-motion: reduce) { .bm-heart { transition: none; } .bm-heart.bm-pop { animation: none; } }\n";
 (document.head || document.documentElement).appendChild(style);
 
 (function () {
@@ -62,6 +62,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
     ],
     hintText: 'Tippe einen Namen oder w\u00e4hle eine Kategorie.',
     mineTitle: 'Meine Spiele',
+    newSite: 'https://blobigames.nicepage.io/',   // "Zur neuen Seite" link; hidden on that site itself
     allText: 'Alle'
   };
 
@@ -379,6 +380,9 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
     catCounts = { w: window.innerWidth, c: c };
     return c;
   }
+  function newSiteUrl() {
+    try { return CONFIG.newSite && new URL(CONFIG.newSite).hostname !== location.hostname ? CONFIG.newSite : ''; } catch (e) { return ''; }
+  }
   function stored(k) {
     try { var v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
@@ -566,13 +570,19 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
         if (results.length) {
           label(CONFIG.mineTitle, stored('blobi-recent').length ? 'Verlauf l\u00f6schen' : '', function () {
             try { localStorage.removeItem('blobi-recent'); } catch (e) {}
-            document.dispatchEvent(new Event('blobirecentcleared'));
-            render();
+                        render();
             input.focus();
           });
         } else message(CONFIG.hintText);
       }
       results.forEach(function (g) { addItem(g, query); });
+      if (!q && !catId && newSiteUrl()) {          // small link to the new site at the bottom
+        var ns = document.createElement('a');
+        ns.className = 'bs-newsite';
+        ns.href = CONFIG.newSite;
+        ns.textContent = 'Zur neuen Blobigames-Seite \u2192';
+        box.appendChild(ns);
+      }
       open();
       if (items.length && q) setActive(0);
     }
@@ -661,6 +671,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
   window.blobiSearch = {
     onReady: function (fn) { if (ready) fn(index); else readyFns.push(fn); },
     available: available,
+    newSite: newSiteUrl(),
     linkKey: function (href) { return linkKey(new URL(href, location.href).href); },
     slugOf: slugOf
   };
@@ -735,11 +746,10 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
 })();
 
 
-/* ================= MEINE SPIELE: favourites + recently played (this device only), link to the new site ================= */
+/* ================= MEINE SPIELE: hearts + remembering played games (this device only); the search box shows them ================= */
 (function () {
   'use strict';
-  var NEW_SITE = 'https://blobigames.nicepage.io/';   // shown as "Zur neuen Seite", except on that site itself
-  var MAX_RECENT = 12, MAX_PILLS = 10;
+  var MAX_RECENT = 12;
   var FAV_STORE = 'blobi-favs', RECENT_STORE = 'blobi-recent';   // the search box reads these too
   var HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" ' +
     'd="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>';
@@ -747,8 +757,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
 
   var api = window.blobiSearch;
   if (!api) return;
-  var byKey = {}, imgMap = {}, favs = load(FAV_STORE), recent = load(RECENT_STORE);
-  var root, pills, hearts = [];
+  var byKey = {}, favs = load(FAV_STORE), recent = load(RECENT_STORE), hearts = [];
 
   function slice(l) { return Array.prototype.slice.call(l); }
   function load(k) {
@@ -767,7 +776,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
     if (!h || h.charAt(0) === '#') return null;
     try { var k = api.linkKey(h); return byKey[k] ? k : null; } catch (e) { return null; }
   }
-  function reload() { favs = load(FAV_STORE); recent = load(RECENT_STORE); hearts.forEach(paintHeart); render(); }
+  function reload() { favs = load(FAV_STORE); recent = load(RECENT_STORE); hearts.forEach(paintHeart); }
 
   /* ---------- saving ---------- */
   function toggleFav(k) {
@@ -806,7 +815,6 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
         var on = toggleFav(k);
         hearts.forEach(paintHeart);
         if (on) { b.classList.remove('bm-pop'); void b.offsetWidth; b.classList.add('bm-pop'); }
-        render();
       });
       hearts.push(b);
       img.bmHeart = b;
@@ -828,82 +836,31 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
     }
   }
 
-  /* ---------- the slim row ---------- */
-  function pill(g, fav) {
-    var a = el('a', 'bm-pill', null, pills);
-    a.href = g.href;
-    if (g.target) { a.target = g.target; a.rel = 'noopener'; }
-    a.title = g.title;
-    var src = imgMap[g.key] || g.img;
-    var dot = function () {
-      var d = el('span', 'bm-dot', g.title.charAt(0).toUpperCase());
-      d.style.background = LETTER_COLORS[g.title.charCodeAt(0) % LETTER_COLORS.length];
-      return d;
-    };
-    if (src) {
-      var im = el('img', null, null, a);
-      im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
-      im.onerror = function () { a.replaceChild(dot(), im); };
-      im.src = src;
-    } else a.appendChild(dot());
-    if (fav) el('span', 'bm-fav', '♥', a).setAttribute('aria-label', 'Favorit');
-    el('span', null, g.title, a);
-  }
-  function render() {
-    if (!root) return;
-    pills.innerHTML = '';
-    var seen = {}, n = 0;
-    favs.concat(recent).forEach(function (k) {
-      var g = byKey[k];
-      if (seen[k] || !g || !api.available(g) || n >= MAX_PILLS) return;
-      seen[k] = 1; n++;
-      pill(g, favs.indexOf(k) !== -1);
-    });
-    root.querySelector('.bm-label').style.display = n ? '' : 'none';
-    root.hidden = !n && !root.querySelector('.bm-new');
-  }
-
   function build(index) {
     index.forEach(function (g) { byKey[g.key] = g; });
     if (index.length < 5) return;            // not the games page
-    slice(document.querySelectorAll('img[data-href]')).forEach(function (img) {   // the card pictures
-      var k = keyOfEl(img), src = img.getAttribute('src');
-      if (k && src && !imgMap[k]) imgMap[k] = new URL(src, location.href).href;
-    });
-    root = el('section', 'bm-section');
-    root.id = 'meine-spiele';
-    root.setAttribute('aria-label', 'Meine Spiele');
-    var inner = el('div', 'bm-inner', null, root);
-    el('span', 'bm-label', 'Meine Spiele', inner);
-    pills = el('div', 'bm-pills', null, inner);
-    if (location.hostname !== new URL(NEW_SITE).hostname) {
-      var nl = el('a', 'bm-new', 'Zur neuen Seite →', inner);
-      nl.href = NEW_SITE;
-    }
-    var header = document.querySelector('header.u-header') || document.querySelector('header');
-    if (header && header.parentNode) header.parentNode.insertBefore(root, header.nextSibling);
-    else document.body.insertBefore(root, document.body.firstChild);
-    render();
     heartsOnPage();
-    var t;
-    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(render, 250); });   // phone and PC show different games
+    // small link to the new site at the bottom of the page (not on the new site itself)
+    var footer = document.querySelector('footer.u-footer') || document.querySelector('footer');
+    if (footer && window.blobiSearch.newSite) {
+      var p = el('p', 'bm-newsite', null, footer), a = el('a', 'u-text-palette-1-base', 'Zur neuen Blobigames-Seite \u2192', p);
+      a.href = window.blobiSearch.newSite;
+    }
   }
 
-  // remember a game when it is opened (cards, pictures, search results, the row above)
+  // remember a game when it is opened (cards, pictures, search results)
   function onOpen(e) {
     if (e.type === 'auxclick' && e.button !== 1) return;
     var t = e.target.closest && e.target.closest('a[href], [data-href]');
     if (!t || t.classList.contains('bm-heart') || !keyOfEl(t)) return;
     played(keyOfEl(t));
-    if (root) setTimeout(render, 400);
   }
   document.addEventListener('click', onOpen, true);
   document.addEventListener('auxclick', onOpen, true);
-  window.addEventListener('pageshow', function (e) { if (e.persisted && root) reload(); });   // back button
-  window.addEventListener('storage', function (e) {                                       // another tab
-    if (root && (e.key === FAV_STORE || e.key === RECENT_STORE)) reload();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) reload(); });   // back button
+  window.addEventListener('storage', function (e) {                                // another tab
+    if (e.key === FAV_STORE || e.key === RECENT_STORE) reload();
   });
-  document.addEventListener('blobirecentcleared', function () { if (root) reload(); });
 
   api.onReady(build);
 })();
