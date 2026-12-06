@@ -483,7 +483,8 @@ if (window.self !== window.top) {
     const style = document.createElement('style');
     style.textContent = `
         .u-header,
-        .u-footer {
+        .u-footer,
+        .bn-bar {
             display: none !important;
         }
     `;
@@ -536,6 +537,22 @@ if (window.self !== window.top) {
   .bs-results .bs-sub { font-size: 12.5px; line-height: 1.35; color: var(--bs-muted);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bs-results .bs-empty { padding: 12px; font-size: 14px; color: var(--bs-muted); }
+  .bs-results .bs-label { padding: 8px 10px 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--bs-muted); }
+  .bs-results .bs-chips { position: sticky; top: -6px; z-index: 1; display: flex; gap: 6px; margin: -6px -6px 4px;
+    padding: 8px 8px 8px; overflow-x: auto; background: var(--bs-bg); border-bottom: 1px solid var(--bs-hover);
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .bs-results .bs-chips::-webkit-scrollbar { display: none; }
+  @media (min-width: 576px) { .bs-results .bs-chips { flex-wrap: wrap; overflow: visible; } }
+  @media (max-width: 575px) { .bs-results .bs-chips { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 32px; } }
+  .bs-results .bs-chip { flex: none; margin: 0; border: 0; border-radius: 999px; padding: 5px 10px; cursor: pointer;
+    background: #ffe3ea; color: #b0124c; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.25;
+    white-space: nowrap; transition: background .15s; -webkit-tap-highlight-color: transparent; }
+  .bs-results .bs-chip:hover { background: #ffc5d3; }
+  .bs-results .bs-chip[aria-pressed="true"] { background: var(--bs-accent); color: #fff; }
+  .bs-results .bs-chip:focus-visible { outline: 2px solid var(--bs-accent); outline-offset: 2px; }
+  .bs-results .bs-chip .bs-n { margin-left: 4px; font-size: 11.5px; opacity: .7; }
   .bs-fab { position: fixed; right: 18px; bottom: 18px; z-index: 2147482000; width: 54px; height: 54px;
     border: 0; border-radius: 50%; background: var(--bs-accent); color: #fff; cursor: pointer;
     box-shadow: 0 6px 18px rgba(0, 0, 0, .25); display: flex; align-items: center; justify-content: center; }
@@ -561,7 +578,7 @@ if (window.self !== window.top) {
     barMinWidth: 220,      // less room than this (phones) -> bar gets its own row under the header
     onlyGamesOnThisDevice: true,  // true = phones only find games that are in your phone layout
     gamesPage: './',       // the page with all the games; other pages (Team, Kontakt \u2026) search it
-    linkPattern: /blobigames\.short\.gy\/|blob-chat\.html/i,  // which links count as games/apps
+    linkPattern: /blobigames\.short\.gy\/|blob-chat\.html|blobgpt\.vercel\.app/i,  // which links count as games/apps
     ignorePattern: /referral-blobigames/i,                     // ad links to skip
     // Extra search words, keyed by the end of the game's link (\u2026short.gy/KEY)
     keywords: {
@@ -570,8 +587,33 @@ if (window.self !== window.top) {
       'dm': 'auto fahren',
       'fnab': 'fnaf horror',
       'blob-chat.html': 'chat',
-      'blob-gpt': 'ki ai chatbot'
-    }
+      'blob-gpt': 'ki ai chatbot',
+      'blobgpt.vercel.app': 'ki ai chatbot gpt'
+    },
+    // Category filters in the search. New games are sorted in automatically: by the section they are in
+    // (section), by words in their name + description (words, minus notWords), plus any extra link ends (games).
+    // Texts are compared in lower case without accents (\u00fc = u, \u00e4 = a, \u00f6 = o).
+    categories: [
+      { id: 'blobfisch', label: 'Blobfisch', icon: '\ud83d\udc1f', section: /spiele von blobigames/, words: /blobfisch|blobfish/ },
+      { id: 'shooter', label: 'Shooter', icon: '\ud83d\udd2b', words: /schiess|shooter|waffe|panzer|pistole|bogen|sniper/,
+        notWords: /fussball|tore\b/, games: ['blobfish-surivors'] },
+      { id: 'minecraft', label: 'Minecraft', icon: '\u26cf\ufe0f', words: /minecraft|blobcraft/ },
+      { id: 'multiplayer', label: 'Multiplayer', icon: '\ud83d\udc65', words: /multiplayer|online|gegen andere|im team|bots und spieler|freunde|1v1/,
+        games: ['bs', 'mm', 'dti', 's'] },
+      { id: 'autos', label: 'Autos', icon: '\ud83c\udfce\ufe0f', words: /\bauto|\bfahr|rennen|motorrad|verfolgung|\bbike|\bdrive/,
+        notWords: /panzer|weiche autos/ },
+      { id: 'sport', label: 'Sport', icon: '\u26bd', words: /fussball|basketball|soccer|sport|tennis|golf|hockey/ },
+      { id: 'geschick', label: 'Geschick', icon: '\ud83e\udd98', words: /spring|hupf|klick|leertaste|schwing|\brolle\b|zerschneide|plattform|tippe|poppe|jump/,
+        games: ['ld', 'gs'] },
+      { id: 'denken', label: 'Denken', icon: '\ud83e\udde9', words: /puzzle|tetris|schach|chess|kombiniere|blocke|ratsel|2048|verteidig|spielfeld|quiz/ },
+      { id: 'bauen', label: 'Bauen & Farmen', icon: '\ud83c\udf31', words: /\bbaue|bauen|ernte|farm|garten|pflanz|sandkasten|sandbox|fabrik|grabe|verarbeite/,
+        notWords: /battle royale|roboter|schiess/ },
+      { id: 'abenteuer', label: 'Abenteuer', icon: '\ud83d\udc7b', words: /horror|abenteuer|erkunde|morder|geheimnis/, notWords: /fahre/ },
+      { id: 'apps', label: 'Apps', icon: '\ud83d\udcf1', section: /\bapps\b/ }
+    ],
+    hintText: 'Tippe einen Namen oder w\u00e4hle eine Kategorie.',
+    mineTitle: 'Meine Spiele',
+    allText: 'Alle'
   };
 
   /* ================= internals ================= */
@@ -585,7 +627,7 @@ if (window.self !== window.top) {
   var BREAKPOINTS = [['xl', 1200], ['lg', 992], ['md', 768], ['sm', 576], ['xs', 0]];
   var ICON_STORE = 'blobiSearchIcons';
   var index = [], ready = false, livePage = true, uid = 0, widgets = [];
-  var filterFn = null, readyFns = [];   // set by "Meine Spiele" (category filter)
+  var catId = '', catCounts = null, readyFns = [];   // chosen category filter
   var iconMap = loadIcons();
 
   function slice(list) { return Array.prototype.slice.call(list); }
@@ -723,9 +765,24 @@ if (window.self !== window.top) {
       g.cTitle = g.nTitle.replace(/ /g, '');
       g.init = g.nTitle.split(' ').map(function (w) { return w.charAt(0); }).join('');
       g.hay = ' ' + [g.nTitle, norm(g.desc), norm(g.cat), norm(CONFIG.keywords[slug] || '')].join(' ') + ' ';
+      g.cats = categoriesOf(g, slug);
     });
     return list;
   }
+
+  function plain(s) {
+    return clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\u00df/g, 'ss');
+  }
+  function categoriesOf(g, slug) {
+    var text = plain([g.title, g.desc, CONFIG.keywords[slug] || ''].join(' ')), sec = plain(g.cat), isApp = /\bapps\b/.test(sec);
+    return CONFIG.categories.filter(function (c) {
+      if ((c.games || []).indexOf(slug) !== -1) return true;
+      if (isApp && c.id !== 'apps' && c.id !== 'minecraft') return false;    // apps are not games
+      if (c.notWords && c.notWords.test(text)) return false;
+      return !!((c.section && c.section.test(sec)) || (c.words && c.words.test(text)));
+    }).map(function (c) { return c.id; });
+  }
+  function inCat(g) { return !catId || g.cats.indexOf(catId) !== -1; }
 
   /* --- pictures that sit next to (not inside) the card: pick the one right above it --- */
   function nearbyImage(card, key) {
@@ -846,11 +903,45 @@ if (window.self !== window.top) {
     var hits = [];
     index.forEach(function (g, i) {
       var s = score(g, q);
-      if (s > 0 && (filterFn ? filterFn(g) : available(g))) hits.push({ g: g, s: s, i: i });
+      if (s > 0 && inCat(g) && available(g)) hits.push({ g: g, s: s, i: i });
     });
     if (hits.some(function (h) { return h.s >= 40; })) hits = hits.filter(function (h) { return h.s >= 40; });
     hits.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
     return hits.slice(0, CONFIG.maxResults).map(function (h) { return h.g; });
+  }
+
+  /* ================= categories + "Meine Spiele" in the search box ================= */
+  function setCategory(id) {
+    catId = id;
+    var c = CONFIG.categories.filter(function (x) { return x.id === id; })[0];
+    var ph = c ? 'In \u00ab' + c.label + '\u00bb suchen \u2026' : CONFIG.placeholder;
+    widgets.forEach(function (w) {
+      w.input.placeholder = ph;
+      w.input.setAttribute('aria-label', ph);
+      w.refresh();
+    });
+  }
+  function countCats() {
+    if (catCounts && catCounts.w === window.innerWidth) return catCounts.c;
+    var c = {};
+    index.forEach(function (g) {
+      if (available(g)) g.cats.forEach(function (id) { c[id] = (c[id] || 0) + 1; });
+    });
+    catCounts = { w: window.innerWidth, c: c };
+    return c;
+  }
+  function stored(k) {
+    try { var v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  // favourites first, then recently played (saved by "Meine Spiele")
+  function myGames() {
+    var seen = {}, out = [];
+    stored('blobi-favs').concat(stored('blobi-recent')).forEach(function (k) {
+      if (seen[k]) return;
+      seen[k] = 1;
+      index.forEach(function (g) { if (g.key === k && available(g)) out.push(g); });
+    });
+    return out.slice(0, 6);
   }
 
   /* ================= the search box ================= */
@@ -935,55 +1026,97 @@ if (window.self !== window.top) {
       m.textContent = text;
       box.appendChild(m);
     }
+    function addItem(g, query) {
+      var k = items.length;
+      var a = document.createElement('a');
+      a.className = 'bs-item';
+      a.id = id + '-opt-' + k;
+      a.href = g.href;
+      a.setAttribute('role', 'option');
+      if (g.target) { a.target = g.target; a.rel = 'noopener'; }
+      if (g.img) {
+        var im = document.createElement('img');
+        im.className = 'bs-thumb'; im.alt = ''; im.loading = 'lazy';
+        im.onerror = function () { if (im.parentNode) im.parentNode.replaceChild(letterBadge(g.title), im); };
+        im.src = g.img;
+        a.appendChild(im);
+      } else {
+        a.appendChild(letterBadge(g.title));
+      }
+      var txt = document.createElement('span'); txt.className = 'bs-txt';
+      var t = document.createElement('div'); t.className = 'bs-title';
+      highlight(t, g.title, query);
+      txt.appendChild(t);
+      var subText = [g.cat, g.desc].filter(Boolean).join(' · ');
+      if (subText) {
+        var s = document.createElement('div'); s.className = 'bs-sub'; s.textContent = subText;
+        txt.appendChild(s);
+      }
+      a.appendChild(txt);
+      a.addEventListener('mousemove', function () { if (active !== k) setActive(k); });
+      box.appendChild(a);
+      items.push(a);
+    }
+    function label(text) {
+      var l = document.createElement('div');
+      l.className = 'bs-label';
+      l.textContent = text;
+      box.appendChild(l);
+    }
+    function chips() {
+      var row = document.createElement('div');
+      row.className = 'bs-chips';
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', 'Kategorien');
+      var counts = countCats();
+      [{ id: '', label: CONFIG.allText }].concat(CONFIG.categories).forEach(function (c) {
+        if (c.id && !counts[c.id]) return;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bs-chip';
+        b.setAttribute('aria-pressed', c.id === catId ? 'true' : 'false');
+        b.textContent = c.id ? c.icon + ' ' + c.label : c.label;
+        if (c.id) {
+          var n = document.createElement('span'); n.className = 'bs-n'; n.textContent = counts[c.id];
+          b.appendChild(n);
+        }
+        b.addEventListener('pointerdown', function (e) { e.preventDefault(); });   // keep the keyboard open
+        b.addEventListener('click', function () { setCategory(c.id === catId ? '' : c.id); input.focus(); });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+      var on = row.querySelector('[aria-pressed="true"]');
+      if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - 8;
+    }
     function render() {
-      var query = input.value;
+      var query = input.value, q = clean(query);
+      var keepScroll = box.querySelector('.bs-chips'), chipScroll = keepScroll ? keepScroll.scrollLeft : 0;
       box.innerHTML = '';
       items = [];
       active = -1;
-      if (!clean(query)) { close(); return; }
-      if (!ready) { message(CONFIG.loadingText); open(); return; }
-      var results = search(query);
-      if (!results.length) message(CONFIG.emptyText);
-      results.forEach(function (g, k) {
-        var a = document.createElement('a');
-        a.className = 'bs-item';
-        a.id = id + '-opt-' + k;
-        a.href = g.href;
-        a.setAttribute('role', 'option');
-        if (g.target) { a.target = g.target; a.rel = 'noopener'; }
-        if (g.img) {
-          var im = document.createElement('img');
-          im.className = 'bs-thumb'; im.alt = ''; im.loading = 'lazy';
-          im.onerror = function () { if (im.parentNode) im.parentNode.replaceChild(letterBadge(g.title), im); };
-          im.src = g.img;
-          a.appendChild(im);
-        } else {
-          a.appendChild(letterBadge(g.title));
-        }
-        var txt = document.createElement('span'); txt.className = 'bs-txt';
-        var t = document.createElement('div'); t.className = 'bs-title';
-        highlight(t, g.title, query);
-        txt.appendChild(t);
-        var subText = [g.cat, g.desc].filter(Boolean).join(' \u00b7 ');
-        if (subText) {
-          var s = document.createElement('div'); s.className = 'bs-sub'; s.textContent = subText;
-          txt.appendChild(s);
-        }
-        a.appendChild(txt);
-        a.addEventListener('mousemove', function () { if (active !== k) setActive(k); });
-        box.appendChild(a);
-        items.push(a);
-      });
+      if (!ready) { if (q) { message(CONFIG.loadingText); open(); } else close(); return; }
+      chips();
+      if (!catId) box.querySelector('.bs-chips').scrollLeft = chipScroll;
+      var results;
+      if (q) {
+        results = search(query);
+        if (!results.length) message(CONFIG.emptyText);
+      } else if (catId) {
+        results = index.filter(function (g) { return inCat(g) && available(g); });
+      } else {
+        results = myGames();
+        if (results.length) label(CONFIG.mineTitle); else message(CONFIG.hintText);
+      }
+      results.forEach(function (g) { addItem(g, query); });
       open();
-      if (items.length) setActive(0);
+      if (items.length && q) setActive(0);
     }
-
-    input.addEventListener('focus', function () { if (clean(input.value)) render(); });
+    input.addEventListener('focus', render);
     input.addEventListener('input', render);
     input.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowDown') { e.preventDefault(); if (!isOpen()) render(); else setActive(active + 1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
-      else if (e.key === 'Enter') { e.preventDefault(); var it = items[active >= 0 ? active : 0]; if (it) it.click(); }
+      else if (e.key === 'Enter') { e.preventDefault(); var it = items[active >= 0 ? active : (clean(input.value) ? 0 : -1)]; if (it) it.click(); }
       else if (e.key === 'Escape') { close(); input.blur(); if (onClose) onClose(); }
     });
     document.addEventListener('pointerdown', function (e) {
@@ -992,7 +1125,7 @@ if (window.self !== window.top) {
     window.addEventListener('scroll', function () { if (isOpen()) place(); }, { passive: true, capture: true });
     window.addEventListener('resize', function () { if (isOpen()) render(); });
 
-    return { input: input, refresh: function () { if (isOpen() || (document.activeElement === input && clean(input.value))) render(); } };
+    return { input: input, refresh: function () { if (isOpen() || document.activeElement === input) render(); } };
   }
 
   /* ================= placing it in the header ================= */
@@ -1064,17 +1197,7 @@ if (window.self !== window.top) {
     onReady: function (fn) { if (ready) fn(index); else readyFns.push(fn); },
     available: available,
     linkKey: function (href) { return linkKey(new URL(href, location.href).href); },
-    slugOf: slugOf,
-    // fn(game) -> true keeps the game in the results (instead of the device check); label shows in the placeholder
-    setFilter: function (fn, label) {
-      filterFn = fn || null;
-      widgets.forEach(function (w) {
-        var ph = filterFn && label ? 'In \u00ab' + label + '\u00bb suchen \u2026' : CONFIG.placeholder;
-        w.input.placeholder = ph;
-        w.input.setAttribute('aria-label', ph);
-        w.refresh();
-      });
-    }
+    slugOf: slugOf
   };
   function whenLoaded(fn) {
     if (document.readyState === 'complete') setTimeout(fn, 300);
@@ -1147,104 +1270,68 @@ if (window.self !== window.top) {
 })();
 </script>
 <style>
-  /* BLOBIGAMES MEINE SPIELE - favourites, recently played and category filters (all saved on this device only) */
-  .bm-section { position: relative; box-sizing: border-box; width: 100%; padding: 18px 0 6px;
-    background: #fde8ee; color: #1d1530; font-family: inherit; }
+  /* BLOBIGAMES MEINE SPIELE - favourites + recently played, saved on this device only (localStorage) */
+  .bm-section { box-sizing: border-box; width: 100%; padding: 12px 0 4px; background: #fde8ee; color: #1d1530; font-family: inherit; }
+  .bm-section[hidden] { display: none !important; }
   .bm-section * { box-sizing: border-box; }
   .bm-inner { width: min(1140px, calc(100% - 24px)); margin: 0 auto; }
-  .bm-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 6px; padding: 0; list-style: none; }
-  .bm-chip { border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 600; line-height: 1.2;
-    padding: 8px 14px; border-radius: 999px; background: #ffe3ea; color: #b0124c; white-space: nowrap;
-    transition: background .2s, transform .15s, box-shadow .2s; }
-  .bm-chip:hover { background: #ffc5d3; transform: translateY(-1px); }
-  .bm-chip[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg, #ff5a92, #ff3d7f);
-    box-shadow: 0 6px 16px rgba(255, 61, 127, .35); }
-  .bm-chip:focus-visible, .bm-heart:focus-visible, .bm-link:focus-visible, .bm-play:focus-visible { outline: 3px solid #ff5a92; outline-offset: 2px; }
-  .bm-chip .bm-n { opacity: .65; font-weight: 700; margin-left: 4px; font-size: 13px; }
-  .bm-group { margin: 16px 0 4px; }
-  .bm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
-  .bm-section .bm-head h2 { margin: 0; font-family: Lato, sans-serif; font-style: italic; font-weight: 400; font-size: 26px; line-height: 1.2; color: #1d1530; }
-  .bm-link { border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 14px; font-weight: 600; color: #b0124c; cursor: pointer; text-decoration: underline; }
-  .bm-strip { display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: thin; }
-  .bm-strip .bm-card { flex: none; width: 168px; scroll-snap-align: start; }
-  .bm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; padding: 2px 0 18px; }
-  .bm-card { position: relative; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden;
-    background: #e2e6ed; box-shadow: 0 4px 14px rgba(120, 40, 90, .12); transition: transform .15s, box-shadow .2s; }
-  .bm-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(120, 40, 90, .2); }
-  .bm-card > a.bm-cover { position: relative; display: block; overflow: hidden; padding-top: 62.5%; background: #f3eff6; }
-  .bm-card .bm-cover img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; margin: 0; object-fit: cover; }
-  .bm-letter { position: absolute; left: 0; top: 0; display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; color: #fff; font-size: 40px; font-weight: 800; }
-  .bm-body { display: flex; flex-direction: column; flex: 1; padding: 9px 12px 12px; }
-  .bm-section .bm-title { margin: 0; font-family: Arial, sans-serif; font-weight: 400; font-size: 16px; line-height: 1.25; color: #111 !important; text-decoration: none !important; }
-  .bm-section .bm-strip .bm-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bm-section .bm-desc { margin: 4px 0 10px; font-family: Roboto, sans-serif; font-size: 14px; line-height: 1.45; color: #333; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .bm-play { align-self: flex-start; margin-top: auto; padding: 8px 26px; border-radius: 6px; background: #0080ff; color: #fff !important;
-    font-size: 15px; text-decoration: none !important; transition: background .2s; }
-  .bm-play:hover { background: #0062d6; }
-  .bm-empty { margin: 4px 0 18px; text-align: center; font-size: 15px; color: #6b5f7d; }
-  /* heart button: on our cards and on every game picture of the page */
-  .bm-heart { position: absolute; z-index: 5; top: 8px; right: 8px; width: 36px; height: 36px; margin: 0; padding: 0;
+  .bm-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+  .bm-section .bm-h { margin: 0 4px 0 0; font-family: Lato, sans-serif; font-style: italic; font-weight: 400; font-size: 22px; line-height: 1.2; color: #1d1530; }
+  .bm-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #ffe3ea; }
+  .bm-tab { border: 0; margin: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.2;
+    padding: 5px 11px; border-radius: 999px; background: transparent; color: #b0124c; white-space: nowrap; transition: background .15s, color .15s; }
+  .bm-tab[aria-selected="true"] { background: #fff; color: #1d1530; box-shadow: 0 1px 4px rgba(120, 40, 90, .18); }
+  .bm-tab .bm-n { margin-left: 3px; opacity: .6; font-size: 12px; }
+  .bm-clear { margin-left: auto; border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 13px; color: #6b5f7d; cursor: pointer; text-decoration: underline; }
+  .bm-clear:hover { color: #b0124c; }
+  .bm-strip { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  .bm-card { position: relative; flex: none; width: 150px; scroll-snap-align: start; border-radius: 12px; overflow: hidden;
+    background: #e2e6ed; box-shadow: 0 3px 10px rgba(120, 40, 90, .12); transition: transform .15s, box-shadow .2s; }
+  .bm-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(120, 40, 90, .2); }
+  .bm-card > a { display: block; color: #111 !important; text-decoration: none !important; }
+  .bm-cover { position: relative; display: block; padding-top: 62.5%; background: #f3eff6; }
+  .bm-cover img, .bm-cover .bm-letter { position: absolute; left: 0; top: 0; width: 100%; height: 100%; margin: 0; }
+  .bm-cover img { display: block; object-fit: cover; }
+  .bm-letter { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 34px; font-weight: 800; }
+  .bm-name { display: block; padding: 6px 9px 7px; font-family: Arial, sans-serif; font-size: 13.5px; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bm-hint { margin: 0 0 10px; font-size: 14px; color: #6b5f7d; }
+  /* heart button: on the cards above and on every game picture of the page */
+  .bm-heart { position: absolute; z-index: 5; top: 6px; right: 6px; width: 34px; height: 34px; margin: 0; padding: 0;
     display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; cursor: pointer;
     background: rgba(255, 255, 255, .92); color: #b0124c; box-shadow: 0 2px 8px rgba(0, 0, 0, .22);
     transition: transform .15s, background .2s; -webkit-tap-highlight-color: transparent; }
   .bm-heart:hover { transform: scale(1.1); }
-  .bm-heart svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+  .bm-heart svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; }
   .bm-heart[aria-pressed="true"] { background: #ff3d7f; color: #fff; }
   .bm-heart[aria-pressed="true"] svg { fill: currentColor; }
   .bm-heart.bm-pop { animation: bm-pop .35s ease; }
   @keyframes bm-pop { 40% { transform: scale(1.3); } }
+  .bm-card .bm-heart { width: 28px; height: 28px; top: 5px; right: 5px; }
+  .bm-card .bm-heart svg { width: 15px; height: 15px; }
   .bm-heart.bm-onpage { visibility: hidden; }
   .bm-heart.bm-onpage.bm-placed { visibility: visible; }
-  body.bm-filtering .bm-hide-when-filtering { display: none !important; }
+  .bm-tab:focus-visible, .bm-clear:focus-visible, .bm-heart:focus-visible, .bm-card > a:focus-visible { outline: 3px solid #ff5a92; outline-offset: 2px; }
   @media (max-width: 575px) {
-    .bm-section { padding-top: 14px; }
-    .bm-chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 0 -12px 4px; padding: 0 12px 6px; scrollbar-width: none; }
-    .bm-chips::-webkit-scrollbar { display: none; }
-    .bm-chip { flex: none; font-size: 14px; padding: 7px 12px; }
-    .bm-section .bm-head h2 { font-size: 22px; }
-    .bm-strip .bm-card { width: 140px; }
-    .bm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .bm-section .bm-grid .bm-desc { display: none; }
-    .bm-section .bm-grid .bm-title { font-size: 14px; margin-bottom: 8px; }
-    .bm-play { padding: 7px 18px; font-size: 14px; }
-    .bm-heart { width: 32px; height: 32px; top: 6px; right: 6px; }
-    .bm-heart svg { width: 18px; height: 18px; }
+    .bm-section .bm-h { display: none; }
+    .bm-card { width: 128px; }
+    .bm-name { font-size: 12.5px; }
   }
-  @media (prefers-reduced-motion: reduce) { .bm-card, .bm-chip, .bm-heart { transition: none; } .bm-heart.bm-pop { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .bm-card, .bm-heart { transition: none; } .bm-heart.bm-pop { animation: none; } }
 </style>
 <script>
 (function () {
   'use strict';
-
-  /* ================= settings ================= */
-  // Categories: the end of each game's link (...short.gy/KEY). A game can be in several.
-  var CATEGORIES = [
-    { id: 'blobfisch', label: 'Blobfisch', icon: '🐟', games: ['blobs-fischen', 'blobfisch-wanderung', 'blobfisch-wanderung-2', 'fnab',
-      'blobfish-survivors-lite', 'blobfish-surivors', 'blobfisch-destructor', 'flappy-blob', 'blobfisch-ninja', 'blobfisch-defence',
-      'blobi-road', 'blobfish-slope', 'blobfisch-magnat'] },
-    { id: 'shooter', label: 'Shooter', icon: '🔫', games: ['1v1', 'p', 'fz', 'coa', 'bb', 'gs', 'hos', 'ra', 'blobfisch-destructor'] },
-    { id: 'minecraft', label: 'Minecraft', icon: '⛏️', games: ['blobcraft', 'blobcraft-servers'] },
-    { id: 'multiplayer', label: 'Multiplayer', icon: '👥', games: ['1v1', 'p', 'fz', 'gio', 'bs', 'mm', 'dti', 'blobfisch-destructor',
-      'blobfish-surivors', 'c', 's', 'blobcraft', 'ra'] },
-    { id: 'autos', label: 'Autos & Rennen', icon: '🏎️', games: ['dq', 'dm', 'er', 'sbe', 'rs'] },
-    { id: 'sport', label: 'Sport', icon: '⚽', games: ['sr', 'br', 'rs'] },
-    { id: 'geschick', label: 'Geschicklichkeit', icon: '🦘', games: ['flappy-blob', 'blobfish-slope', 'blobi-road', 'blobfisch-wanderung',
-      'blobfisch-wanderung-2', 'blobfisch-ninja', 'smh', 'ss', 'gd', 'ld', 'gs', 'bb'] },
-    { id: 'denken', label: 'Denken & Puzzle', icon: '🧩', games: ['blbl', 'sabl', 'cc', 'c', 's2048', 'blobfisch-defence'] },
-    { id: 'bauen', label: 'Bauen & Farmen', icon: '🌱', games: ['gio', 'ft', 'fp', 'blobs-fischen', 'blobfisch-magnat', 'sb', 'mp', 'blobcraft'] },
-    { id: 'abenteuer', label: 'Abenteuer & Horror', icon: '👻', games: ['hk', 'u', 'fnab', 'mm'] },
-    { id: 'apps', label: 'Apps', icon: '📱', games: ['blob-chat.html', 'blobcraft-servers', 'blobersetzer'] }
-  ];
   var MAX_RECENT = 12;
-  var FAV_STORE = 'blobi-favs', RECENT_STORE = 'blobi-recent';
+  var FAV_STORE = 'blobi-favs', RECENT_STORE = 'blobi-recent';   // the search box reads these too
   var HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" ' +
     'd="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>';
   var LETTER_COLORS = ['#e8508f', '#7c5cff', '#2a9d8f', '#f4a261', '#3a86ff', '#ef476f', '#06a77d'];
 
   var api = window.blobiSearch;
   if (!api) return;
-  var games = [], byKey = {}, favs = load(FAV_STORE), recent = load(RECENT_STORE), active = '';
-  var root, chipsEl, mineEl, resultsEl, hearts = [], imgMap = {};
+  var games = [], byKey = {}, imgMap = {}, favs = load(FAV_STORE), recent = load(RECENT_STORE);
+  var tab = '', root, bodyEl, hearts = [];
 
   function slice(l) { return Array.prototype.slice.call(l); }
   function load(k) {
@@ -1264,20 +1351,13 @@ if (window.self !== window.top) {
     try { var k = api.linkKey(h); return byKey[k] ? k : null; } catch (e) { return null; }
   }
   function isFav(k) { return favs.indexOf(k) !== -1; }
-  function inCat(cat, g) { return cat.games.indexOf(api.slugOf(g.key)) !== -1; }
-  function shown(g) { return !!availSet[g.key]; }
-  // Which games this screen size shows. Measured with the page's own game sections visible.
-  var availSet = {};
-  function refreshAvail() {
-    var cl = document.body.classList, was = cl.contains('bm-filtering');
-    if (was) cl.remove('bm-filtering');
-    availSet = {};
-    games.forEach(function (g) { if (api.available(g)) availSet[g.key] = 1; });
-    if (was) cl.add('bm-filtering');
+  function listOf(keys) {
+    return keys.map(function (k) { return byKey[k]; }).filter(function (g) { return g && api.available(g); });
   }
 
   /* ================= saving ================= */
   function toggleFav(k) {
+    favs = load(FAV_STORE);
     var i = favs.indexOf(k);
     if (i === -1) favs.unshift(k); else favs.splice(i, 1);
     save(FAV_STORE, favs);
@@ -1302,9 +1382,9 @@ if (window.self !== window.top) {
       e.stopPropagation();
       var on = toggleFav(k);
       hearts.forEach(paintHeart);
-      b.classList.remove('bm-pop'); void b.offsetWidth; if (on) b.classList.add('bm-pop');
-      renderMine();
-      if (active === 'favs') renderResults();
+      if (on) { b.classList.remove('bm-pop'); void b.offsetWidth; b.classList.add('bm-pop'); }
+      if (on && onPage) tab = 'favs';                  // show the new favourite right away
+      render();
     });
     hearts.push(b);
     return b;
@@ -1312,15 +1392,14 @@ if (window.self !== window.top) {
   function paintHeart(b) {
     var k = b.getAttribute('data-bm-key'), on = isFav(k), g = byKey[k];
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    var t = (on ? 'Aus Favoriten entfernen: ' : 'Zu Favoriten hinzufügen: ') + (g ? g.title : '');
-    b.setAttribute('aria-label', t);
+    b.setAttribute('aria-label', (on ? 'Aus Favoriten entfernen: ' : 'Zu Favoriten hinzufügen: ') + (g ? g.title : ''));
     b.title = on ? 'Aus Favoriten entfernen' : 'Zu Favoriten';
   }
-  // Put a heart on the top-right corner of every game picture on the page
+  // a heart on the top-right corner of every game picture on the page (new games get one automatically)
   function heartsOnPage() {
     var ro = window.ResizeObserver ? new ResizeObserver(function (list) { list.forEach(function (x) { place(x.target); }); }) : null;
-    slice(document.querySelectorAll('img[data-href]')).forEach(function (img) {
-      if (root.contains(img)) return;
+    var imgs = slice(document.querySelectorAll('img[data-href]')).filter(function (img) { return !root.contains(img); });
+    imgs.forEach(function (img) {
       var k = keyOfEl(img);
       if (!k || !img.parentNode) return;
       var b = makeHeart(k, true);
@@ -1329,7 +1408,7 @@ if (window.self !== window.top) {
       place(img);
       if (ro) ro.observe(img);
     });
-    function placeAll() { slice(document.querySelectorAll('img[data-href]')).forEach(place); }
+    function placeAll() { imgs.forEach(place); }
     window.addEventListener('resize', placeAll);
     window.addEventListener('load', placeAll);
     function place(img) {
@@ -1345,119 +1424,64 @@ if (window.self !== window.top) {
     }
   }
 
-  /* ================= cards ================= */
-  function letter(title) {
-    var d = el('span', 'bm-letter', title.charAt(0).toUpperCase());
-    d.style.background = LETTER_COLORS[title.charCodeAt(0) % LETTER_COLORS.length];
-    return d;
-  }
-  function link(a, g) {
+  /* ================= the "Meine Spiele" row ================= */
+  function card(g) {
+    var c = el('div', 'bm-card');
+    var a = el('a', null, null, c);
     a.href = g.href;
     if (g.target) { a.target = g.target; a.rel = 'noopener'; }
-  }
-  function card(g, withText) {
-    var c = el('div', 'bm-card');
-    var cover = el('a', 'bm-cover', null, c);
-    link(cover, g);
-    cover.setAttribute('aria-hidden', 'true');
-    cover.tabIndex = -1;
+    var cover = el('span', 'bm-cover', null, a);
     var src = imgMap[g.key] || g.img;
+    var letter = function () {
+      var d = el('span', 'bm-letter', g.title.charAt(0).toUpperCase());
+      d.style.background = LETTER_COLORS[g.title.charCodeAt(0) % LETTER_COLORS.length];
+      return d;
+    };
     if (src) {
       var im = el('img', null, null, cover);
-      im.alt = g.title; im.loading = 'lazy'; im.decoding = 'async';
-      im.onerror = function () { cover.replaceChild(letter(g.title), im); };
+      im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+      im.onerror = function () { cover.replaceChild(letter(), im); };
       im.src = src;
-    } else cover.appendChild(letter(g.title));
+    } else cover.appendChild(letter());
+    el('span', 'bm-name', g.title, a).title = g.title;
     c.appendChild(makeHeart(g.key, false));
-    var body = el('div', 'bm-body', null, c);
-    var t = el(withText ? 'h3' : 'a', 'bm-title', g.title, body);
-    if (!withText) { link(t, g); t.title = g.title; return c; }
-    if (g.desc) el('p', 'bm-desc', g.desc, body);
-    var play = el('a', 'bm-play', 'Spielen', body);
-    link(play, g);
-    play.setAttribute('aria-label', g.title + ' spielen');
     return c;
   }
-  function dropHearts(container) {
-    hearts = hearts.filter(function (b) { return !container.contains(b); });
-  }
-
-  /* ================= "Meine Spiele" ================= */
-  function strip(title, keys, clearText, onClear) {
-    var list = keys.map(function (k) { return byKey[k]; }).filter(function (g) { return g && shown(g); });
-    if (!list.length) return;
-    var grp = el('div', 'bm-group', null, mineEl);
-    var head = el('div', 'bm-head', null, grp);
-    el('h2', null, title, head);
-    if (clearText) {
-      var b = el('button', 'bm-link', clearText, head);
-      b.type = 'button';
-      b.addEventListener('click', onClear);
-    }
-    var s = el('div', 'bm-strip', null, grp);
-    list.forEach(function (g) { s.appendChild(card(g, false)); });
-  }
-  function renderMine() {
-    dropHearts(mineEl);
-    mineEl.innerHTML = '';
-    if (active) return;                     // a category is open: show just that
-    strip('❤️ Meine Favoriten', favs);
-    strip('🕒 Zuletzt gespielt', recent, 'Verlauf löschen', function () {
-      recent = []; save(RECENT_STORE, recent); renderMine();
-    });
-  }
-
-  /* ================= categories ================= */
-  function catById(id) { return CATEGORIES.filter(function (c) { return c.id === id; })[0]; }
-  function chip(id, text, count) {
-    var b = el('button', 'bm-chip', text, chipsEl);
+  function tabButton(bar, id, text, n) {
+    var b = el('button', 'bm-tab', text, bar);
     b.type = 'button';
-    b.setAttribute('data-bm-cat', id);
-    if (count != null) el('span', 'bm-n', String(count), b);
-    b.addEventListener('click', function () { select(active === id ? '' : id); });
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', tab === id ? 'true' : 'false');
+    el('span', 'bm-n', String(n), b);
+    b.addEventListener('click', function () { tab = id; render(); });
   }
-  function renderChips() {
-    chipsEl.innerHTML = '';
-    var avail = games.filter(shown);
-    chip('', 'Alle');
-    CATEGORIES.forEach(function (c) {
-      var n = avail.filter(function (g) { return inCat(c, g); }).length;
-      if (n) chip(c.id, c.icon + ' ' + c.label, n);
-    });
-    if (active && !chipsEl.querySelector('[data-bm-cat="' + active + '"]')) active = '';
-    chipsEl.style.display = chipsEl.children.length > 1 ? '' : 'none';   // no games on this screen size
-    slice(chipsEl.children).forEach(function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-bm-cat') === active ? 'true' : 'false');
-    });
-  }
-  function renderResults() {
-    dropHearts(resultsEl);
-    resultsEl.innerHTML = '';
-    var c = catById(active);
-    if (!c) return;
-    var list = games.filter(function (g) { return shown(g) && inCat(c, g); });
-    var head = el('div', 'bm-head', null, resultsEl);
-    el('h2', null, c.icon + ' ' + c.label, head);
-    var back = el('button', 'bm-link', 'Alle Spiele zeigen', head);
-    back.type = 'button';
-    back.addEventListener('click', function () { select(''); });
-    var grid = el('div', 'bm-grid', null, resultsEl);
-    list.forEach(function (g) { grid.appendChild(card(g, true)); });
-  }
-  function select(id) {
-    active = id;
-    var c = catById(id);
-    api.setFilter(c ? function (g) { return shown(g) && inCat(c, g); } : null, c ? c.label : '');
-    document.body.classList.toggle('bm-filtering', !!c);
-    renderChips();
-    renderResults();
-    renderMine();
-    if (c) {
-      var r = root.getBoundingClientRect();
-      if (r.top < 0) window.scrollTo({ top: window.pageYOffset + r.top - 8, behavior: 'smooth' });
-    } else {
-      window.dispatchEvent(new Event('resize'));   // let the page layouts (carousel, hearts) measure again
+  function render() {
+    if (!root) return;
+    hearts = hearts.filter(function (b) { return !bodyEl.contains(b); });
+    bodyEl.innerHTML = '';
+    var f = listOf(favs), r = listOf(recent);
+    root.hidden = !f.length && !r.length;
+    if (root.hidden) return;
+    if (tab === 'favs' && !f.length) tab = '';
+    if (tab === 'recent' && !r.length) tab = '';
+    if (!tab) tab = f.length ? 'favs' : 'recent';
+
+    var bar = el('div', 'bm-bar', null, bodyEl);
+    el('h2', 'bm-h', 'Meine Spiele', bar);
+    var tabs = el('div', 'bm-tabs', null, bar);
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', 'Meine Spiele');
+    tabButton(tabs, 'favs', '❤️ Favoriten', f.length);
+    tabButton(tabs, 'recent', '🕒 Zuletzt', r.length);
+    if (tab === 'recent') {
+      var clr = el('button', 'bm-clear', 'Verlauf löschen', bar);
+      clr.type = 'button';
+      clr.addEventListener('click', function () { recent = []; save(RECENT_STORE, recent); render(); });
     }
+    var list = tab === 'favs' ? f : r;
+    var strip = el('div', 'bm-strip', null, bodyEl);
+    strip.setAttribute('role', 'tabpanel');
+    list.forEach(function (g) { strip.appendChild(card(g)); });
   }
 
   /* ================= start ================= */
@@ -1465,63 +1489,55 @@ if (window.self !== window.top) {
     games = index;
     games.forEach(function (g) { byKey[g.key] = g; });
     if (games.length < 5) return;            // not the games page
-
-    root = el('section', 'bm-section');
-    root.id = 'meine-spiele';
-    root.setAttribute('aria-label', 'Meine Spiele und Kategorien');
-    var inner = el('div', 'bm-inner', null, root);
-    chipsEl = el('div', 'bm-chips', null, inner);
-    chipsEl.setAttribute('role', 'group');
-    chipsEl.setAttribute('aria-label', 'Kategorien');
-    resultsEl = el('div', null, null, inner);
-    resultsEl.setAttribute('aria-live', 'polite');
-    mineEl = el('div', null, null, inner);
-    var header = document.querySelector('header.u-header') || document.querySelector('header');
-    if (header && header.parentNode === document.body) header.parentNode.insertBefore(root, header.nextSibling);
-    else document.body.insertBefore(root, document.body.firstChild);
-
-    // the page's own game sections hide while a category is open
-    slice(document.body.children).forEach(function (s) {
-      if (s === root || /^(HEADER|FOOTER|SCRIPT|STYLE)$/.test(s.tagName) || s.matches('.u-dialog-block')) return;
-      if (slice(s.querySelectorAll('a[href], [data-href]')).some(keyOfEl)) s.classList.add('bm-hide-when-filtering');
-    });
-
     slice(document.querySelectorAll('img[data-href]')).forEach(function (img) {   // the card pictures
       var k = keyOfEl(img), src = img.getAttribute('src');
       if (k && src && !imgMap[k]) imgMap[k] = new URL(src, location.href).href;
     });
-    refreshAvail();
-    renderChips();
-    renderMine();
+    root = el('section', 'bm-section');
+    root.id = 'meine-spiele';
+    root.setAttribute('aria-label', 'Meine Spiele');
+    bodyEl = el('div', 'bm-inner', null, root);
+    var header = document.querySelector('header.u-header') || document.querySelector('header');
+    if (header && header.parentNode === document.body) header.parentNode.insertBefore(root, header.nextSibling);
+    else document.body.insertBefore(root, document.body.firstChild);
+    render();
     heartsOnPage();
     var t;
-    window.addEventListener('resize', function () {   // phone <-> PC layouts hold different games
-      clearTimeout(t);
-      t = setTimeout(function () { refreshAvail(); renderChips(); renderMine(); if (active) renderResults(); }, 250);
-    });
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(render, 250); });   // phone and PC show different games
   }
 
-  // Remember a game when it is opened (links, pictures, search results, our own cards)
+  // Remember a game when it is opened (links, pictures, search results, the cards above)
   function onOpen(e) {
     if (e.type === 'auxclick' && e.button !== 1) return;
     var t = e.target.closest && e.target.closest('a[href], [data-href]');
-    if (!t || (t.classList && t.classList.contains('bm-heart'))) return;
-    var k = keyOfEl(t);
-    if (!k) return;
-    played(k);
-    if (!active && root) setTimeout(renderMine, 400);
+    if (!t || !keyOfEl(t)) return;
+    played(keyOfEl(t));
+    if (root) setTimeout(render, 400);
   }
   document.addEventListener('click', onOpen, true);
   document.addEventListener('auxclick', onOpen, true);
   window.addEventListener('pageshow', function (e) {   // back button: show the game that was just played
-    if (e.persisted && root) { recent = load(RECENT_STORE); favs = load(FAV_STORE); hearts.forEach(paintHeart); renderMine(); }
+    if (e.persisted && root) { recent = load(RECENT_STORE); favs = load(FAV_STORE); hearts.forEach(paintHeart); render(); }
+  });
+  window.addEventListener('storage', function (e) {    // another tab changed the lists
+    if (root && (e.key === FAV_STORE || e.key === RECENT_STORE)) { recent = load(RECENT_STORE); favs = load(FAV_STORE); hearts.forEach(paintHeart); render(); }
   });
 
   api.onReady(build);
 })();
-</script><meta data-intl-tel-input-cdn-path="intlTelInput/"><script src="https://blobigames-visitors.blobigames.workers.dev/track.js" defer></script>
+</script>
+<style>
+  /* BLOBIGAMES "ZUR NEUEN SEITE" bar above the header */
+  .bn-bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 10px; padding: 7px 12px;
+    background: linear-gradient(90deg, #ff5a92, #ff3d7f 55%, #0080ff); color: #fff !important; text-decoration: none !important;
+    font-size: 14px; line-height: 1.3; text-align: center; }
+  .bn-bar b { display: inline-block; padding: 3px 11px; border-radius: 999px; background: #fff; color: #b0124c; font-weight: 700; transition: transform .15s; }
+  .bn-bar:hover b { transform: translateX(2px); }
+  .bn-bar:focus-visible { outline: 3px solid #1d1530; outline-offset: -3px; }
+  @media (max-width: 575px) { .bn-bar { font-size: 13px; padding: 6px 10px; } }
+</style><meta data-intl-tel-input-cdn-path="intlTelInput/"><script src="https://blobigames-visitors.blobigames.workers.dev/track.js" defer></script>
 </head>
-  <body data-home-page="Home.html" data-home-page-title="Home" data-path-to-root="./" data-include-products="true" class="u-body u-clearfix u-xl-mode" data-lang="de"><header class="u-clearfix u-color-var u-header u-valign-middle-xs u-header" id="header"><div class="u-clearfix u-sheet u-sheet-1">
+  <body data-home-page="Home.html" data-home-page-title="Home" data-path-to-root="./" data-include-products="true" class="u-body u-clearfix u-xl-mode" data-lang="de"><a class="bn-bar" href="https://blobigames.nicepage.io/"><span>✨ Blobigames hat eine neue Seite!</span> <b>Zur neuen Seite →</b></a><header class="u-clearfix u-color-var u-header u-valign-middle-xs u-header" id="header"><div class="u-clearfix u-sheet u-sheet-1">
         <div class="custom-expanded u-container-style u-group u-group-1" data-href="#" title="Home">
           <div class="u-container-layout">
             <p class="u-custom-font u-font-lato u-text u-text-body-color u-text-1">Blobigames:<br>
