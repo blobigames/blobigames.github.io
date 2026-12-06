@@ -1124,6 +1124,17 @@ if (window.self !== window.top) {
   else init();
 })();
 </script><meta data-intl-tel-input-cdn-path="intlTelInput/"><script src="https://blobigames-visitors.blobigames.workers.dev/track.js" defer></script>
+<script>
+// Count game clicks (game + time) for blobigames-clicks Worker stats
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href]');
+  if (!a) return;
+  var u; try { u = new URL(a.href); } catch (_) { return; }
+  if (!/(\.short\.gy|help-blobigames\.workers\.dev)$/.test(u.hostname)) return;
+  var g = u.pathname.split('/').filter(Boolean).pop();
+  if (g && navigator.sendBeacon) navigator.sendBeacon('https://blobigames-clicks.blobigames.workers.dev/click?g=' + encodeURIComponent(g.toLowerCase()));
+}, true);
+</script>
 </head>
   <body data-home-page="Home.html" data-home-page-title="Home" data-path-to-root="./" data-include-products="true" class="u-body u-clearfix u-xl-mode" data-lang="de"><header class="u-clearfix u-color-var u-header u-valign-middle-xs u-header" id="header"><div class="u-clearfix u-sheet u-sheet-1">
         <div class="custom-expanded u-container-style u-group u-group-1" data-href="#" title="Home">
