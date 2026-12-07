@@ -5,7 +5,7 @@
   var root = document.documentElement;
   root.classList.add('bg-loading');   /* hides the old cards until the new ones are in (CSS comes with blobi-grid.js) */
   var st = document.createElement('style');
-  st.textContent = '.bg-loading .u-carousel-item .u-sheet > :not(h1):not([href^="#"]):not(.bg-wrap), .bg-loading .u-tab-pane .u-container-layout > :not(.bg-wrap) { visibility: hidden }';
+  st.textContent = '.bg-loading .u-carousel-item .u-sheet > :not(h1):not([href^="#"]):not(.bg-wrap), .bg-loading .u-tab-pane .u-container-layout > :not(.bg-wrap) { display: none }';   /* display:none: their lazy pictures are then not downloaded */
   document.head.appendChild(st);
   window.blobiGridReady = new Promise(function (ok) { window.blobiGridDone = ok; });
   /* start the game list + click counts now, at the same time as the script (blobi-grid.js picks them up) */
