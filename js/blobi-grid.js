@@ -3,14 +3,19 @@
      <script src="https://blobigames.github.io/js/blobi-grid.js" defer></script>
    It replaces the hand-placed cards in the PC carousel slides and the phone tabs (section 1 of games.json = slide 1
    and tab 1, and so on). If games.json cannot be loaded, the old cards stay as they are.
+   Order + tags: NEU games (set by hand in games.json) come first; inside the NEU group and the rest, the games
+   clicked most in the last 30 days come first. Automatic tags: HOT = top 2 of the last 7 days, FAVORIT = next top 2
+   of the last 30 days (counts from short.io via the backup Worker's /popular.json).
    To add a game: edit games.json only (see ADD-A-GAME.md). */
 (function () {
 'use strict';
-if (window.blobiGridReady) return;
+if (window.blobiGridStarted) return;
+window.blobiGridStarted = true;
 
 var me = document.currentScript;   // games.json and the pictures live next to this script's js/ folder
 var HOME = me && me.src ? new URL('../', me.src).href : 'https://blobigames.github.io/';
 var GAP = 20, COL_GAP = 19, RAIL = 174, RAIL_GAP = 13, MIN_COL = 230;
+var POPULAR = 'https://blobigames-games.blobigames.workers.dev/popular.json';
 var GAME_LINK = /blobigames\.short\.gy\/|blob-chat\.html|blobgpt\.vercel\.app/i;
 
 var css = document.createElement('style');
@@ -41,7 +46,11 @@ css.textContent = [
   '.bg-card p.bg-text { margin: 1px 0 0; font: 16px/25.6px Roboto, sans-serif; color: #111 }',
   '.bg-card a.bg-btn { display: inline-block; margin-top: 8px; padding: 12px 33px 14px; border-radius: 6px; background: #0084ff; color: #fff !important; font: 15px/21px "Open Sans", sans-serif; text-decoration: none !important }',
   '.bg-card a.bg-btn:hover { background: #006fd6 }',
-  '.u-tab-pane .bg-tag { display: none }',   /* NEU / FAVORIT tags only on PC */
+  '.bg-tag-hot::before { content: "\\1F525 " } .bg-tag-favorit::before { content: "\\2B50 " }',
+  /* phone + tablet: tags as small pills on the picture (the heart is on the right) */
+  '.bg-badges { position: absolute; left: 6px; top: 6px; right: 42px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none }',
+  '.bg-badges .bg-tag { margin: 0; padding: 3px 8px; border-radius: 999px; font: 700 12px/14px Roboto, sans-serif; letter-spacing: .5px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35) }',
+  '@media (max-width: 575px) { .bg-badges .bg-tag { padding: 3px 6px; font-size: 10px; line-height: 12px } }',
   /* tablet + small laptop header (576-1199px): fish, name and button on one row, no overlap */
   '@media (min-width: 576px) and (max-width: 1199px) {',
   '  #header .u-sheet-1 { min-height: 0 !important }',
@@ -70,7 +79,7 @@ function abs(u) { return new URL(u, HOME).href; }
 function hasGames(e) { return slice(e.querySelectorAll('[data-href], a[href]')).some(function (a) { return GAME_LINK.test(a.getAttribute('data-href') || a.getAttribute('href')); }); }
 function external(link) { return /^https?:/i.test(link) && new URL(link).host !== location.host; }
 
-function card(g, sec, eager) {
+function card(g, sec, eager, tags, phone) {
   var c = el('div', 'bg-card' + (g.format === '4:3' ? ' bg-43' : ''));
   var pic = el('div', 'bg-pic', c), img = el('img', '', pic);
   img.src = abs(g.image);
@@ -81,7 +90,8 @@ function card(g, sec, eager) {
   if (g.scratch) el('span', 'bg-scratch', pic).textContent = 'Made with Scratch';
   var box = el('div', 'bg-box', c), head = el('div', 'bg-head', box);
   el('h4', 'bg-name', head).textContent = g.name;
-  if (g.tag) { var t = el('span', 'bg-tag bg-tag-' + g.tag.toLowerCase(), head); t.textContent = g.tag; }
+  var tagHost = tags.length && phone ? el('div', 'bg-badges', pic) : head;
+  tags.forEach(function (t) { el('span', 'bg-tag bg-tag-' + t.toLowerCase(), tagHost).textContent = t; });
   if (g.text) el('p', 'bg-text', box).textContent = g.text;
   var a = el('a', 'bg-btn', box);
   a.href = g.link;
@@ -116,6 +126,35 @@ function layout(w) {
   });
 }
 
+// ---- order + automatic tags from the click counts
+function key(link) { return /short\.gy\//i.test(link) ? link.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop().toLowerCase() : ''; }
+function clicks(pop, period, g) { return (pop && pop[period] && pop[period][key(g.link)]) || 0; }
+function isNew(g) { return String(g.tag || '').toLowerCase() === 'neu'; }
+// NEU first, then most clicks in 30 days; same count keeps the order of games.json
+function ordered(games, pop) {
+  return games.map(function (g, i) { return { g: g, i: i }; }).sort(function (a, b) {
+    return (isNew(b.g) - isNew(a.g)) || (clicks(pop, 'month', b.g) - clicks(pop, 'month', a.g)) || (a.i - b.i);
+  }).map(function (x) { return x.g; });
+}
+// HOT = 2 most clicked games of the week, FAVORIT = next 2 of the month; only games this layout shows (phones: no PC-only games)
+function awards(secs, pop, phone) {
+  var pool = [], out = {};
+  secs.forEach(function (s) { if (s.awards !== false) s.games.forEach(function (g) { if (!phone || g.phone !== false) pool.push(g); }); });
+  function top(period, n) {
+    return pool.filter(function (g) { return !out[g.link] && clicks(pop, period, g) > 0; })
+      .sort(function (a, b) { return clicks(pop, period, b) - clicks(pop, period, a); }).slice(0, n);
+  }
+  top('week', 2).forEach(function (g) { out[g.link] = 'Hot'; });
+  top('month', 2).forEach(function (g) { out[g.link] = 'Favorit'; });
+  return out;
+}
+function tagsOf(g, won) {
+  var t = [];
+  if (g.tag && !/^(hot|favorit)$/i.test(g.tag)) t.push(isNew(g) ? 'Neu' : g.tag);
+  if (won[g.link]) t.push(won[g.link]);
+  return t;
+}
+
 function build(host, sec, opts) {
   var wrap = el('div', 'bg-wrap'), w = { wrap: wrap, rails: opts.rails, n: 0, gw: 0 };
   var left = el('div', 'bg-rail', wrap);
@@ -125,8 +164,8 @@ function build(host, sec, opts) {
     (sec.adsLeft || []).forEach(function (x) { left.appendChild(ad(x)); });
     (sec.adsRight || []).forEach(function (x) { right.appendChild(ad(x)); });
   }
-  w.cards = sec.games.filter(function (g) { return !opts.phone || g.phone !== false; })
-    .map(function (g, i) { return card(g, sec, opts.first && i < 6); });
+  w.cards = ordered(sec.games, opts.pop).filter(function (g) { return !opts.phone || g.phone !== false; })
+    .map(function (g, i) { return card(g, sec, opts.first && i < 6, tagsOf(g, opts.won), opts.phone); });
   var col = el('div', 'bg-col', w.grid);           // in the page right away (search + tour read them); sorted into columns once visible
   w.cards.forEach(function (c) { col.appendChild(c); });
   host.appendChild(wrap);
@@ -136,8 +175,8 @@ function unlock(e, stop) {                          // fixed heights from the ol
   for (; e && e !== stop; e = e.parentElement) { e.style.minHeight = '0'; e.style.height = 'auto'; }
 }
 
-function render(data) {
-  var secs = data.sections, all = [];
+function render(data, pop) {
+  var secs = data.sections, all = [], wonPc = awards(secs, pop, false), wonPhone = awards(secs, pop, true);
   var carousel = slice(document.querySelectorAll('.u-carousel')).filter(hasGames)[0];
   if (carousel) slice(carousel.querySelectorAll('.u-carousel-item')).forEach(function (item, i) {
     if (!secs[i]) return;
@@ -147,7 +186,7 @@ function render(data) {
     });
     sheet.style.minHeight = '0';
     item.classList.remove('u-hidden-lg');           // also show the PC layout on small laptops (995-1199px)
-    all.push(build(sheet, secs[i], { rails: true, first: i === 0 }));
+    all.push(build(sheet, secs[i], { rails: true, first: i === 0, pop: pop, won: wonPc }));
   });
   var tabs = slice(document.querySelectorAll('.u-tabs')).filter(hasGames)[0];
   if (tabs) {
@@ -158,7 +197,7 @@ function render(data) {
       var host = pane.querySelector('.u-container-layout') || pane;
       host.textContent = '';
       unlock(host, section);
-      all.push(build(host, secs[i], { phone: true, first: i === 0 }));
+      all.push(build(host, secs[i], { phone: true, first: i === 0, pop: pop, won: wonPhone }));
     });
   }
   // the old tablet view was a copy of the site in an iframe; the grid covers tablets now
@@ -204,7 +243,14 @@ var dataReq = fetch(HOME + 'games.json', { cache: 'no-cache' }).then(function (r
 var domReady = new Promise(function (ok) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ok); else ok();
 });
-window.blobiGridReady = Promise.all([dataReq, domReady]).then(function (r) { render(r[0]); })
+// click counts are optional: without them (no key yet, blocked, slow) the order of games.json is used
+var popReq = Promise.race([
+  fetch(POPULAR).then(function (r) { return r.json(); }).catch(function () { return null; }),
+  new Promise(function (ok) { setTimeout(ok, 2500, null); })
+]);
+var done = Promise.all([dataReq, domReady, popReq]).then(function (r) { render(r[0], r[2]); })
   .catch(function (e) { if (window.console) console.warn('blobi-grid: keeping the old cards', e); })
   .then(function () { document.documentElement.classList.remove('bg-loading'); });
+// the loader in the page head may already have promised blobiGridReady to the search and the tour
+if (window.blobiGridDone) done.then(window.blobiGridDone); else window.blobiGridReady = done;
 })();

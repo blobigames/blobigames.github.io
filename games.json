@@ -63,8 +63,8 @@
         {"name":"Stickman Hook","link":"https://blobigames.short.gy/smh","image":"images/stick-hook-game1.png","text":"Schwinge durch die Level und erreiche das Ziel."},
         {"name":"Candy Crush","link":"https://blobigames.short.gy/cc","image":"images/Screenshot2026-08-29083335.png","text":"Kombiniere gleichfarbige Süssigkeiten und räume das Spielfeld ab!"},
         {"name":"Chess","link":"https://blobigames.short.gy/c","image":"images/Screenshot2026-08-29082250.png","text":"Spiele Schach gegen KI oder gegen andere Spieler!"},
-        {"name":"Subway Surfers","link":"https://blobigames.short.gy/ss","image":"images/subway-surfers-4-billion-downloads.webp","text":"Spring über Züge und lass dich nicht erwischen!","tag":"FAVORIT"},
-        {"name":"Stunt Bike Extreme","link":"https://blobigames.short.gy/sbe","image":"images/unnamed1.webp","text":"Motorrad-Hindernisparcours in 3D.","tag":"FAVORIT"},
+        {"name":"Subway Surfers","link":"https://blobigames.short.gy/ss","image":"images/subway-surfers-4-billion-downloads.webp","text":"Spring über Züge und lass dich nicht erwischen!"},
+        {"name":"Stunt Bike Extreme","link":"https://blobigames.short.gy/sbe","image":"images/unnamed1.webp","text":"Motorrad-Hindernisparcours in 3D."},
         {"name":"Snake 2048","link":"https://blobigames.short.gy/s2048","image":"images/2ede434f41c84f8d89cc809f4b79ce32-1280x550.jpg","text":"Steuere deine Schlange und sammle Zahlwürfel, um zu wachsen."},
         {"name":"Escape Road 3","link":"https://blobigames.short.gy/er","image":"images/Screenshot2026-08-21143906.png","text":"Gewinne eine packende Polizei-Verfolgungsjagd!"},
         {"name":"Geometry Dash","link":"https://blobigames.short.gy/gd","image":"images/image15.png","text":"Spiele das bekannte Plattformspiel!"},
@@ -80,6 +80,7 @@
     {
       "title": "Apps von Blobigames",
       "button": "Öffnen",
+      "awards": false,
       "adsLeft": [
         {"image":"images/itsus2.png","link":"https://referral-blobigames.short.gy/its-us"},
         {"text":"Hier könnte Ihre Werbung stehen","link":"mailto:advert.blobigames@outlook.com"}

@@ -1,0 +1,27 @@
+<script>/* Blobigames game cards + search. Loads from blobigames.github.io, or from the backup copy when a network blocks github.io.
+   Put this in the page head instead of separate script tags for blobi-grid.js and blobi-plus.js. */
+(function () {
+  var HOSTS = ['https://blobigames.github.io/', 'https://blobigames-games.blobigames.workers.dev/'];
+  var root = document.documentElement;
+  root.classList.add('bg-loading');   /* hides the old cards until the new ones are in (CSS comes with blobi-grid.js) */
+  var st = document.createElement('style');
+  st.textContent = '.bg-loading .u-carousel-item .u-sheet > :not(h1):not([href^="#"]):not(.bg-wrap), .bg-loading .u-tab-pane .u-container-layout > :not(.bg-wrap) { visibility: hidden }';
+  document.head.appendChild(st);
+  window.blobiGridReady = new Promise(function (ok) { window.blobiGridDone = ok; });
+  function load(path, flag, i, cb) {
+    var s = document.createElement('script'), over = false;
+    function next() {
+      if (over) return; over = true; clearTimeout(t);
+      if (HOSTS[i + 1]) load(path, flag, i + 1, cb); else cb(-1);
+    }
+    var t = setTimeout(next, 4000);   /* blocked networks sometimes hang instead of failing */
+    s.onload = function () { if (window[flag]) { over = true; clearTimeout(t); cb(i); } else next(); };   /* a block page is not our script */
+    s.onerror = next;
+    s.src = HOSTS[i] + path;
+    document.head.appendChild(s);
+  }
+  load('js/blobi-grid.js', 'blobiGridStarted', 0, function (i) {
+    if (i < 0) { root.classList.remove('bg-loading'); window.blobiGridDone(); }
+    load('js/blobi-plus.js', 'blobiPlusLoaded', Math.max(i, 0), function () {});
+  });
+})();</script>
