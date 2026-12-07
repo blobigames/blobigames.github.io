@@ -741,8 +741,12 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
     loadIndex();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  function start() {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  }
+  // blobi-grid.js builds the cards from games.json first; read the page once they are in
+  if (window.blobiGridReady) window.blobiGridReady.then(start, start); else start();
 })();
 
 

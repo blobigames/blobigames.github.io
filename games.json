@@ -1,0 +1,99 @@
+{
+  "sections": [
+    {
+      "title": "Spiele von Blobigames",
+      "adsLeft": [
+        {"image":"images/ScootIt2-ezgif.com-optimize.gif","link":"https://referral-blobigames.short.gy/scootit"},
+        {"image":"images/ScootIt5.png","link":"https://referral-blobigames.short.gy/lm"}
+      ],
+      "adsRight": [
+        {"image":"images/ScootIt4.png","link":"https://referral-blobigames.short.gy/mmlr"},
+        {"text":"Hier könnte Ihre Werbung stehen","link":"mailto:advert.blobigames@outlook.com"}
+      ],
+      "games": [
+        {"name":"Blobs-Fischen","link":"https://blobigames.short.gy/blobs-fischen","image":"images/image10.png","text":"Fische, verarbeite und verkaufe Blobfische.","scratch":true},
+        {"name":"Blobfisch Wanderung","link":"https://blobigames.short.gy/blobfisch-wanderung","image":"images/Untitleddesign33.png","text":"Steuere den Blob mit den Pfeiltasten oder der Maus – poppe die Blasen, um Extra-Punkte zu bekommen!","scratch":true},
+        {"name":"Five Nights at Blobis","link":"https://blobigames.short.gy/fnab","image":"images/FNABLogo.png","text":"3D-Horrorspiel in Ich-Perspektive. Versuche, dem Blobfisch zu entkommen. Sei vorsichtig und sammle möglichst viele Blasen ein.","scratch":true},
+        {"name":"Blobfisch Wanderung 2","link":"https://blobigames.short.gy/blobfisch-wanderung-2","image":"images/blobfisch-wanderung-2-v3.jpg","text":"Die Fortsetzung! Wandere mit deinem Blobfisch durch die Unterwasserwelt – tippe oder drücke die Leertaste.","tag":"neu","scratch":true},
+        {"name":"Blobfish Slope","link":"https://blobigames.short.gy/blobfish-slope","image":"images/blobfish-slope-v3.jpg","text":"Rolle als Blobfisch die Neon-Strecke hinunter. Steuere mit den Pfeiltasten oder durch Tippen und fall nicht runter!","tag":"neu","scratch":true},
+        {"name":"Blobfisch Survivors","link":"https://blobigames.short.gy/blobfish-surivors","image":"images/thumb_card_1240x796.png","text":"Die Vollversion! Überlebe endlose Gegnerwellen, sammle Upgrades, besiege Bosse und spiele auch online.","tag":"neu"},
+        {"name":"Blobfish Survivors Lite (Testversion)","link":"https://blobigames.short.gy/blobfish-survivors-lite","image":"images/blobfisch-survivors-lite-thumbnail-620x398.png","text":"Überlebe endlose Wellen von Gegnern. Steuere deinen Blobfisch mit den Pfeiltasten oder der Maus, besiege Bosse, sammle Erfahrung und schalte neue Waffen frei!","tag":"neu","scratch":true,"phone":false},
+        {"name":"Blobfisch Destructor","link":"https://blobigames.short.gy/blobfisch-destructor","image":"images/BlobfischDestructor.png","text":"Baue deinen Blobfisch-Roboter aus verschiedenen Teilen, Skins und Waffen zusammen, um gegen andere Spieler anzutreten!","tag":"neu","format":"4:3","scratch":true},
+        {"name":"Flappy Blob","link":"https://blobigames.short.gy/flappy-blob","image":"images/Thumbnailnormal2.png","text":"Steuere deinen Blobfisch durch die Röhre – klicke oder drücke die Leertaste zum Fliegen. Sammle möglichst viele Punkte!","scratch":true},
+        {"name":"Blobi Road","link":"https://blobigames.short.gy/blobi-road","image":"images/BlobiRoad.png","text":"Hüpfe mit Pfeiltasten oder Klicken über Strassen, Gleise und Lavaflüsse. Weiche Autos und Züge aus, sammle Münzen und mache einen Highscore!","format":"4:3","scratch":true},
+        {"name":"Blobfisch Ninja","link":"https://blobigames.short.gy/blobfisch-ninja","image":"images/download1.png","text":"Zerschneide fliegende Blobfische mit der Maus – triff keine Bombe, sonst ist das Spiel vorbei!","scratch":true},
+        {"name":"Blobfisch Defence","link":"https://blobigames.short.gy/blobfisch-defence","image":"images/image1.png","text":"Platziere deine Blobfische auf dem Gitter und verteidige dich gegen ankommende Feindwellen!","scratch":true},
+        {"name":"Blobfisch Magnat","link":"https://blobigames.short.gy/blobfisch-magnat","image":"images/image2.png","text":"Steuere eine Blobfischfabrik, produziere und verbessere deine Aquarien und Blobfische!","scratch":true}
+      ]
+    },
+    {
+      "title": "Andere Spiele",
+      "adsLeft": [
+        {"image":"images/ScootIt2-ezgif.com-optimize.gif","link":"https://referral-blobigames.short.gy/scootit"},
+        {"text":"Hier könnte Ihre Werbung stehen","link":"mailto:advert.blobigames@outlook.com"},
+        {"image":"images/ScootIt2-ezgif.com-optimize.gif","link":"https://referral-blobigames.short.gy/scootit"}
+      ],
+      "adsRight": [
+        {"image":"images/ScootIt4.png","link":"https://referral-blobigames.short.gy/mmlr"},
+        {"image":"images/ScootIt7.png","link":"https://referral-blobigames.short.gy/sn"},
+        {"image":"images/ScootIt2-ezgif.com-optimize.gif","link":"https://referral-blobigames.short.gy/scootit"}
+      ],
+      "games": [
+        {"name":"Growden.io","link":"https://blobigames.short.gy/gio","image":"images/growden-io.jpg","text":"Pflanze, ernte und erweitere deinen Garten im Multiplayer!","tag":"neu"},
+        {"name":"1v1.LOL","link":"https://blobigames.short.gy/1v1","image":"images/1v1-lol-v2.jpg","text":"Baue und schiesse im Battle Royale, 1v1 oder Zone Wars!","tag":"neu"},
+        {"name":"Clash of Armour","link":"https://blobigames.short.gy/coa","image":"images/clash-of-armour-v2.jpg","text":"Steuere deinen Panzer und besiege gegnerische Panzer!","tag":"neu"},
+        {"name":"Pickaxe Crusher","link":"https://blobigames.short.gy/fp","image":"images/pickaxe-crusher.jpg","text":"Grabe immer tiefer, sammle Erze und verbessere die Spitzhacke!","tag":"neu"},
+        {"name":"Poxel.io","link":"https://blobigames.short.gy/p","image":"images/poxel-io-v1.jpg","text":"Schneller Pixel-Shooter: Kämpfe online gegen Spieler aus aller Welt!","tag":"neu"},
+        {"name":"Fortzone Battle Royale","link":"https://blobigames.short.gy/fz","image":"images/fortzone-battle-royale.jpg","text":"Battle Royale mit Bauen und Schiessen – allein oder im Team!","tag":"neu"},
+        {"name":"Battle Starr","link":"https://blobigames.short.gy/bs","image":"images/battle-starr-v2.jpg","text":"Sammle Kämpfer, verbessere sie und tritt in Kämpfen an!","tag":"neu"},
+        {"name":"Murder Mystery","link":"https://blobigames.short.gy/mm","image":"images/murder-mystery.jpg","text":"Finde den Mörder, bevor er dich erwischt!","tag":"neu"},
+        {"name":"Dress to Impress","link":"https://blobigames.short.gy/dti","image":"images/dress-to-impress-v2.jpg","text":"Style dein Outfit zum Thema und überzeuge die Jury!","tag":"neu"},
+        {"name":"Farm Town","link":"https://blobigames.short.gy/ft","image":"images/farm-town-v1.jpg","text":"Baue Pflanzen an, ernte und erweitere deinen Bauernhof!","tag":"neu"},
+        {"name":"Rocket Soccer","link":"https://blobigames.short.gy/rs","image":"images/rocket-soccer-v2.jpg","text":"Fussball mit Autos! Schiesse möglichst viele Tore.","tag":"neu","phone":false},
+        {"name":"Melon Playground","link":"https://blobigames.short.gy/mp","image":"images/melon-playground.jpg","text":"2D-Sandkasten mit Ragdoll-Physik: Probiere alles aus!","tag":"neu"},
+        {"name":"Blobcraft 26.2","link":"https://blobigames.short.gy/blobcraft","image":"images/Screenshot2026-11-30154359.png","text":"Spiele Minecraft 26.2 online!","tag":"neu"},
+        {"name":"Drive Quest","link":"https://blobigames.short.gy/dq","image":"images/unnamed11.webp","text":"Erkunde eine detailreiche 3D-Welt und fahre über Autobahnen, durch Städte, Häfen und versteckte Zonen.","tag":"neu","phone":false},
+        {"name":"Soccer Real","link":"https://blobigames.short.gy/sr","image":"images/Screenshot2026-08-29082518.png","text":"Spiele Fussball und schiesse möglichst viele Tore!"},
+        {"name":"Basketball Real","link":"https://blobigames.short.gy/br","image":"images/MzKIgC46xNM_DoCLlPxMu_-Xl4W6Em0hfId49uis9-h2YfWsVApdhlK82dpw2s2SO9xl11j2OlOmz_JRDLHLL1H_xPk1DFP_8l6bEr4iYepMwOGL6Xn8UlJclr5yDoWEAGoun-pLsmY3TBwpi7uQ6yE09fLwR5oRYpNGObjgWoUY1MxG5Z2VqRq9uuZtihEr.jfif","text":"Wirf den Ball in den Korb und erziele möglichst viele Punkte!"},
+        {"name":"Sand Tetris","link":"https://blobigames.short.gy/sabl","image":"images/Screenshot2026-08-29082909.png","text":"Wie Tetris, aber mit Sand. Lass die Blöcke herunterfallen und bilde vollständige Sandstreifen."},
+        {"name":"Blocky Blast","link":"https://blobigames.short.gy/blbl","image":"images/unnamed3.webp","text":"Setze Blöcke zusammen und räume das Spielfeld ab."},
+        {"name":"Undertale","link":"https://blobigames.short.gy/u","image":"images/Screenshot2026-08-29083000.jpg","text":"Erkunde die Unterwelt, löse Rätsel und entscheide selbst, wie das Spiel endet.","scratch":true,"phone":false},
+        {"name":"Hollow Knight","link":"https://blobigames.short.gy/hk","image":"images/Screenshot2026-08-29083143.png","text":"Erkunde eine geheimnisvolle Welt, kämpfe gegen Gegner und entdecke verborgene Gebiete!","phone":false},
+        {"name":"Drive Mad","link":"https://blobigames.short.gy/dm","image":"images/drive-mad.jpg","text":"Fahre mit verschiedenen Fahrzeugen über verrückte Strecken und schaffe es bis ins Ziel!"},
+        {"name":"Stickman Hook","link":"https://blobigames.short.gy/smh","image":"images/stick-hook-game1.png","text":"Schwinge durch die Level und erreiche das Ziel."},
+        {"name":"Candy Crush","link":"https://blobigames.short.gy/cc","image":"images/Screenshot2026-08-29083335.png","text":"Kombiniere gleichfarbige Süssigkeiten und räume das Spielfeld ab!"},
+        {"name":"Chess","link":"https://blobigames.short.gy/c","image":"images/Screenshot2026-08-29082250.png","text":"Spiele Schach gegen KI oder gegen andere Spieler!"},
+        {"name":"Subway Surfers","link":"https://blobigames.short.gy/ss","image":"images/subway-surfers-4-billion-downloads.webp","text":"Spring über Züge und lass dich nicht erwischen!","tag":"FAVORIT"},
+        {"name":"Stunt Bike Extreme","link":"https://blobigames.short.gy/sbe","image":"images/unnamed1.webp","text":"Motorrad-Hindernisparcours in 3D.","tag":"FAVORIT"},
+        {"name":"Snake 2048","link":"https://blobigames.short.gy/s2048","image":"images/2ede434f41c84f8d89cc809f4b79ce32-1280x550.jpg","text":"Steuere deine Schlange und sammle Zahlwürfel, um zu wachsen."},
+        {"name":"Escape Road 3","link":"https://blobigames.short.gy/er","image":"images/Screenshot2026-08-21143906.png","text":"Gewinne eine packende Polizei-Verfolgungsjagd!"},
+        {"name":"Geometry Dash","link":"https://blobigames.short.gy/gd","image":"images/image15.png","text":"Spiele das bekannte Plattformspiel!"},
+        {"name":"Snake.io","link":"https://blobigames.short.gy/s","image":"images/1-min-1-1024x473.webp","text":"Werde die grösste Schlange der Welt!"},
+        {"name":"Sandboxels","link":"https://blobigames.short.gy/sb","image":"images/thumb-48394a.png","text":"2D-Physik-Sandkasten-Spiel zum Bauen, Experimentieren und Zerstören."},
+        {"name":"Level Devil","link":"https://blobigames.short.gy/ld","image":"images/123312.jpg","text":"Erreiche die Tür, aber trau dem Boden nicht!"},
+        {"name":"Ragdoll Archers","link":"https://blobigames.short.gy/ra","image":"images/unnamed.webp","text":"Bogenschiessspiel mit Ragdoll-Physik. Verbessere deine Ausrüstung und tritt gegen Bots und Spieler an."},
+        {"name":"Bullet Bros","link":"https://blobigames.short.gy/bb","image":"images/unnamed2.webp","text":"Halte gedrückt, um zu springen und zu drehen – lass los, um zu schiessen und Feinde zu besiegen!"},
+        {"name":"Hills of Steel","link":"https://blobigames.short.gy/hos","image":"images/FEoQ7vVXoAIcOqJ.jpg","text":"Fahre mit deinem Panzer über Hügel und besiege Gegner!"},
+        {"name":"GunSpin","link":"https://blobigames.short.gy/gs","image":"images/image26.png","text":"Bewege dich mit dem Rückstoss deiner Pistole fort.","phone":false}
+      ]
+    },
+    {
+      "title": "Apps von Blobigames",
+      "button": "Öffnen",
+      "adsLeft": [
+        {"image":"images/itsus2.png","link":"https://referral-blobigames.short.gy/its-us"},
+        {"text":"Hier könnte Ihre Werbung stehen","link":"mailto:advert.blobigames@outlook.com"}
+      ],
+      "adsRight": [
+        {"image":"images/ScootIt2-ezgif.com-optimize.gif","link":"https://referral-blobigames.short.gy/scootit"},
+        {"image":"images/ScootIt6.png","link":"https://referral-blobigames.short.gy/toro-kuro"}
+      ],
+      "games": [
+        {"name":"Blobcraft Servers","link":"https://blobigames.short.gy/blobcraft-servers","image":"images/blobcraft-servers-v1.jpg","text":"Dein eigener Minecraft-Server – gratis, ohne Download, für Java & Bedrock. Spiel mit Freunden!","tag":"neu"},
+        {"name":"BlobGPT 2 Pro","link":"https://blobgpt.vercel.app/","image":"images/Screenshot2026-12-01071132.png","text":"Offizielle Blobigames-KI","tag":"neu"},
+        {"name":"Blob-Chat","link":"blob-chat.html","image":"images/image5.png","text":"Chatte mit anderen Blobigames-Benutzern!"},
+        {"name":"Blobersetzer","link":"https://blobigames.short.gy/blobersetzer","image":"images/blobersetzer-v1.jpg","text":"Übersetze Texte in die Blob-Sprache und zurück – oder in andere Sprachen!","tag":"neu"}
+      ]
+    }
+  ]
+}

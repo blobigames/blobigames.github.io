@@ -1,0 +1,210 @@
+/* Blobigames game cards: builds every game card from games.json, in a masonry layout (each card goes into the
+   shortest column). One file for both sites. To use it, put this line in the page's head, BEFORE blobi-plus.js:
+     <script src="https://blobigames.github.io/js/blobi-grid.js" defer></script>
+   It replaces the hand-placed cards in the PC carousel slides and the phone tabs (section 1 of games.json = slide 1
+   and tab 1, and so on). If games.json cannot be loaded, the old cards stay as they are.
+   To add a game: edit games.json only (see ADD-A-GAME.md). */
+(function () {
+'use strict';
+if (window.blobiGridReady) return;
+
+var me = document.currentScript;   // games.json and the pictures live next to this script's js/ folder
+var HOME = me && me.src ? new URL('../', me.src).href : 'https://blobigames.github.io/';
+var GAP = 20, COL_GAP = 19, RAIL = 174, RAIL_GAP = 13, MIN_COL = 230;
+var GAME_LINK = /blobigames\.short\.gy\/|blob-chat\.html|blobgpt\.vercel\.app/i;
+
+var css = document.createElement('style');
+css.textContent = [
+  /* while loading: hide the old cards so they don't flash */
+  '.bg-loading .u-carousel-item .u-sheet > :not(h1):not([href^="#"]):not(.bg-wrap), .bg-loading .u-tab-pane .u-container-layout > :not(.bg-wrap) { visibility: hidden }',
+  '.bg-wrap { position: relative; box-sizing: border-box; display: flex; align-items: flex-start; gap: ' + RAIL_GAP + 'px; margin: 20px auto 40px; text-align: left }',
+  '.u-carousel .bg-wrap { width: min(' + (3 * 310 + 2 * COL_GAP + 2 * (RAIL + RAIL_GAP)) + 'px, calc(100vw - 40px)); margin-left: 50%; transform: translateX(-50%) }',
+  '.u-tab-pane .bg-wrap { width: 100%; margin: 12px 0 24px }',
+  '.bg-rail { flex: none; width: ' + RAIL + 'px; display: none; flex-direction: column; gap: ' + GAP + 'px }',
+  '.bg-wrap.bg-rails .bg-rail { display: flex }',
+  '.bg-ad { display: block; width: ' + RAIL + 'px; height: 490px; box-sizing: border-box; border: 2px solid #b5b9bf; border-radius: 10px; overflow: hidden; background: #e0e5eb }',
+  '.bg-ad img { display: block; width: 100%; height: 100%; object-fit: cover }',
+  '.bg-ad-text { display: flex; align-items: center; justify-content: center; color: #555c66 !important; text-decoration: none !important; writing-mode: vertical-rl; line-height: 1.1; text-align: center; font-size: 20px }',
+  '.bg-ad-text strong { font-size: 18px }',
+  '.bg-grid { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: ' + COL_GAP + 'px }',
+  '.bg-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: ' + GAP + 'px }',
+  '.bg-card { position: relative; border-radius: 10px; background: #e0e5eb; color: #111 }',
+  '.bg-pic { position: relative; display: block }',
+  '.bg-pic img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px 10px 0 0; cursor: pointer; background: #cfd5dc }',
+  '.bg-43 .bg-pic img { aspect-ratio: 4 / 3 }',
+  '.bg-scratch { position: absolute; left: 10px; top: 10px; padding: 0 5px 0 4px; background: #ffcd35; color: #111; font: 16px/22.4px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 1px; pointer-events: none }',
+  '.bg-box { padding: 13px 17px 15px }',
+  '.bg-head { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 11px; row-gap: 4px }',
+  '.bg-card h4.bg-name { margin: 0; font: 20px/24px Arial, sans-serif; color: #111 }',
+  '.bg-tag { flex: none; margin-top: 1px; padding: 0 5px 0 4px; color: #fff; font: 16px/22.4px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 1px }',
+  '.bg-tag-neu { background: #f00 } .bg-tag-favorit { background: #00c00d } .bg-tag-hot { background: #ff7a00 }',
+  '.bg-card p.bg-text { margin: 1px 0 0; font: 16px/25.6px Roboto, sans-serif; color: #111 }',
+  '.bg-card a.bg-btn { display: inline-block; margin-top: 8px; padding: 12px 33px 14px; border-radius: 6px; background: #0084ff; color: #fff !important; font: 15px/21px "Open Sans", sans-serif; text-decoration: none !important }',
+  '.bg-card a.bg-btn:hover { background: #006fd6 }',
+  '.u-tab-pane .bg-tag { display: none }',   /* NEU / FAVORIT tags only on PC */
+  /* tablet + small laptop header (576-1199px): fish, name and button on one row, no overlap */
+  '@media (min-width: 576px) and (max-width: 1199px) {',
+  '  #header .u-sheet-1 { min-height: 0 !important }',
+  '  #header .u-group-1 { width: 230px !important; min-height: 58px !important; margin: 18px auto 0 84px !important }',
+  '  #header .u-text-1 { font-size: 1.6rem !important; line-height: 32px !important; text-align: left !important; margin: 0 !important }',
+  '  #header .u-text-2 { font-size: 1.1rem !important; line-height: 24px !important; text-align: left !important; margin: 0 0 0 1px !important }',
+  '  #header .u-image-1 { width: 64px !important; height: 64px !important; margin: -61px auto 0 8px !important }',
+  '  #header .u-btn-1 { margin: -48px 8px 20px auto !important }',
+  '  #header .u-custom-html-1 { margin: 0 !important; min-height: 0 !important }',
+  '  #header .bs-row { margin: 18px auto 16px !important }',
+  '}',
+  /* phones: compact cards like before (title + button) */
+  '@media (max-width: 575px) {',
+  '  .bg-box { padding: 7px 8px 9px } .bg-card h4.bg-name { font-size: 15px; line-height: 19px }',
+  '  .bg-card p.bg-text, .bg-scratch { display: none } .bg-tag { font-size: 11px; line-height: 16px; margin-top: 1px }',
+  '  .bg-card a.bg-btn { margin-top: 6px; padding: 6px 16px 7px; font-size: 13px; line-height: 18px }',
+  '  .bg-grid { gap: 10px } .bg-col { gap: 10px }',
+  '}'
+].join('\n');
+(document.head || document.documentElement).appendChild(css);
+document.documentElement.classList.add('bg-loading');
+
+function slice(l) { return Array.prototype.slice.call(l); }
+function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
+function abs(u) { return new URL(u, HOME).href; }
+function hasGames(e) { return slice(e.querySelectorAll('[data-href], a[href]')).some(function (a) { return GAME_LINK.test(a.getAttribute('data-href') || a.getAttribute('href')); }); }
+function external(link) { return /^https?:/i.test(link) && new URL(link).host !== location.host; }
+
+function card(g, sec, eager) {
+  var c = el('div', 'bg-card' + (g.format === '4:3' ? ' bg-43' : ''));
+  var pic = el('div', 'bg-pic', c), img = el('img', '', pic);
+  img.src = abs(g.image);
+  img.alt = g.name;
+  if (!eager) img.loading = 'lazy';
+  img.setAttribute('data-href', g.link);           // Nicepage opens data-href links on click
+  if (external(g.link)) img.setAttribute('data-target', '_blank');
+  if (g.scratch) el('span', 'bg-scratch', pic).textContent = 'Made with Scratch';
+  var box = el('div', 'bg-box', c), head = el('div', 'bg-head', box);
+  el('h4', 'bg-name', head).textContent = g.name;
+  if (g.tag) { var t = el('span', 'bg-tag bg-tag-' + g.tag.toLowerCase(), head); t.textContent = g.tag; }
+  if (g.text) el('p', 'bg-text', box).textContent = g.text;
+  var a = el('a', 'bg-btn', box);
+  a.href = g.link;
+  if (external(g.link)) { a.target = '_blank'; a.rel = 'noopener'; }
+  a.textContent = g.button || sec.button || 'Spielen';
+  return c;
+}
+function ad(x) {
+  var a = el('a', 'bg-ad' + (x.image ? '' : ' bg-ad-text'));
+  a.href = x.link;
+  if (external(x.link)) { a.target = '_blank'; a.rel = 'noopener sponsored'; }
+  if (x.image) { var i = el('img', '', a); i.src = abs(x.image); i.alt = 'Werbung'; i.loading = 'lazy'; }
+  else { a.textContent = x.text || 'Hier könnte Ihre Werbung stehen'; }
+  return a;
+}
+
+// Put the cards into columns: each card goes into the column that is shortest right now
+function layout(w) {
+  var width = w.wrap.clientWidth;
+  if (!width) return;                              // hidden (other slide/tab): done when it is shown
+  if (w.rails) w.wrap.classList.toggle('bg-rails', width - 2 * (RAIL + RAIL_GAP) >= 3 * MIN_COL);
+  var gw = w.grid.clientWidth, n = window.innerWidth < 576 ? 2 : Math.max(2, Math.min(3, Math.floor((gw + COL_GAP) / (MIN_COL + COL_GAP))));
+  if (w.n === n && w.gw === gw) return;
+  w.n = n; w.gw = gw;
+  var cols = [];
+  w.grid.textContent = '';
+  for (var i = 0; i < n; i++) cols.push(el('div', 'bg-col', w.grid));
+  w.cards.forEach(function (c) {
+    var best = cols[0];
+    cols.forEach(function (col) { if (col.offsetHeight < best.offsetHeight) best = col; });
+    best.appendChild(c);
+  });
+}
+
+function build(host, sec, opts) {
+  var wrap = el('div', 'bg-wrap'), w = { wrap: wrap, rails: opts.rails, n: 0, gw: 0 };
+  var left = el('div', 'bg-rail', wrap);
+  w.grid = el('div', 'bg-grid', wrap);
+  var right = el('div', 'bg-rail', wrap);
+  if (opts.rails) {
+    (sec.adsLeft || []).forEach(function (x) { left.appendChild(ad(x)); });
+    (sec.adsRight || []).forEach(function (x) { right.appendChild(ad(x)); });
+  }
+  w.cards = sec.games.filter(function (g) { return !opts.phone || g.phone !== false; })
+    .map(function (g, i) { return card(g, sec, opts.first && i < 6); });
+  var col = el('div', 'bg-col', w.grid);           // in the page right away (search + tour read them); sorted into columns once visible
+  w.cards.forEach(function (c) { col.appendChild(c); });
+  host.appendChild(wrap);
+  return w;
+}
+function unlock(e, stop) {                          // fixed heights from the old layout -> grow with the cards
+  for (; e && e !== stop; e = e.parentElement) { e.style.minHeight = '0'; e.style.height = 'auto'; }
+}
+
+function render(data) {
+  var secs = data.sections, all = [];
+  var carousel = slice(document.querySelectorAll('.u-carousel')).filter(hasGames)[0];
+  if (carousel) slice(carousel.querySelectorAll('.u-carousel-item')).forEach(function (item, i) {
+    if (!secs[i]) return;
+    var sheet = item.querySelector('.u-sheet') || item;
+    slice(sheet.children).forEach(function (c) {
+      if (c.tagName !== 'H1' && !(c.matches('a[href^="#"]'))) c.remove();
+    });
+    sheet.style.minHeight = '0';
+    item.classList.remove('u-hidden-lg');           // also show the PC layout on small laptops (995-1199px)
+    all.push(build(sheet, secs[i], { rails: true, first: i === 0 }));
+  });
+  var tabs = slice(document.querySelectorAll('.u-tabs')).filter(hasGames)[0];
+  if (tabs) {
+    var section = tabs.closest('section');
+    if (section) section.classList.remove('u-hidden-sm', 'u-hidden-md');   // phone layout also on tablets (576-994px)
+    slice(tabs.querySelectorAll('.u-tab-pane')).forEach(function (pane, i) {
+      if (!secs[i]) return;
+      var host = pane.querySelector('.u-container-layout') || pane;
+      host.textContent = '';
+      unlock(host, section);
+      all.push(build(host, secs[i], { phone: true, first: i === 0 }));
+    });
+  }
+  // the old tablet view was a copy of the site in an iframe; the grid covers tablets now
+  slice(document.querySelectorAll('section iframe')).forEach(function (f) {
+    if (/blobigames/i.test(f.src)) f.closest('section').remove();
+  });
+  var arrows = carousel ? slice(carousel.querySelectorAll('.u-carousel-control')) : [];
+  arrows.forEach(function (a) { a.classList.remove('u-hidden-lg'); });
+  // arrows: in a gap under the first ad of each side, or beside the title when there is no room for ads
+  var placeArrows = function () {
+    var item = carousel && carousel.querySelector('.u-carousel-item.u-active'), wrap = item && item.querySelector('.bg-wrap');
+    if (!wrap || !wrap.clientWidth || !arrows.length) return;
+    var top = carousel.getBoundingClientRect().top, h = arrows[0].offsetHeight || 65;
+    var rails = slice(wrap.querySelectorAll('.bg-rail'));
+    slice(carousel.querySelectorAll('.bg-rail > :first-child')).forEach(function (x) { x.style.marginBottom = wrap.classList.contains('bg-rails') ? (h + GAP) + 'px' : ''; });
+    arrows.forEach(function (a, i) {
+      var r, y;
+      if (wrap.classList.contains('bg-rails') && rails[i].firstChild) {
+        r = rails[i].getBoundingClientRect();
+        y = rails[i].firstChild.getBoundingClientRect().bottom + GAP;
+      } else {
+        var t = item.querySelector('h1'), wr = wrap.getBoundingClientRect(), tr = t ? t.getBoundingClientRect() : wr;
+        r = { left: i ? wr.right - h : wr.left, width: h };
+        y = tr.top + (tr.height - h) / 2;
+      }
+      a.style.top = (y - top) + 'px';
+      a.style.left = (r.left + (r.width - a.offsetWidth) / 2 - carousel.getBoundingClientRect().left) + 'px';
+      a.style.right = 'auto';
+    });
+  };
+  if (carousel) carousel.addEventListener('transitionend', placeArrows);
+  var relayout = function () { all.forEach(layout); placeArrows(); };
+  relayout();
+  if (window.ResizeObserver) { var ro = new ResizeObserver(relayout); all.forEach(function (w) { ro.observe(w.wrap); }); }
+  else window.addEventListener('resize', relayout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { all.forEach(function (w) { w.n = 0; }); relayout(); });
+}
+
+var dataReq = fetch(HOME + 'games.json', { cache: 'no-cache' }).then(function (r) {
+  if (!r.ok) throw new Error('games.json ' + r.status);
+  return r.json();
+});
+var domReady = new Promise(function (ok) {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ok); else ok();
+});
+window.blobiGridReady = Promise.all([dataReq, domReady]).then(function (r) { render(r[0]); })
+  .catch(function (e) { if (window.console) console.warn('blobi-grid: keeping the old cards', e); })
+  .then(function () { document.documentElement.classList.remove('bg-loading'); });
+})();
