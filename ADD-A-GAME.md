@@ -49,4 +49,4 @@ then "Andere Spiele", then "Apps von Blobigames". Ads per section are in `adsLef
 - Nicepage head needs: `<script src="https://blobigames.github.io/js/blobi-grid.js" defer></script>` before the blobi-plus line.
   The old hand-placed Nicepage cards stay in the Nicepage project as a fallback; the script replaces them in the browser.
 - The what's-new tour must start after `window.blobiGridReady` and find boxes with `.u-group, .bg-box`.
-- Test page: https://blobigames.github.io/preview/ (a copy of `index.html` plus blobi-grid.js, not indexed; local builder: Desktop/blobigames-thumbnails/blobigames-thumbnails/tools/mkpreview.py).
+- Test page: https://blobigames.github.io/preview/ = repo blobigames/preview, its index.html is a copy of this index.html plus blobi-grid.js (not indexed; builder: Desktop/blobigames-thumbnails/blobigames-thumbnails/tools/mkpreview.py).
