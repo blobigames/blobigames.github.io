@@ -10,7 +10,7 @@ shortest column). You never need to move cards by hand, and you don't need Nicep
 2. **Picture:** open the `images` folder on github.com → **Add file → Upload files** → drop the picture → **Commit changes**.
    A picture about 620×388 (16:10) is best. 4:3 pictures work too (see `format` below).
 3. **games.json:** open `games.json` → click the **pencil** (Edit). Copy a line of a similar game, paste it where
-   the new game should appear (the top of the list = the top of the page), and change it:
+   the new game should appear, and change it (the order is mostly automatic, see "Order and tags" below):
 
    ```json
    {"name":"My Game","link":"https://blobigames.short.gy/mygame","image":"images/my-game.jpg","text":"Short description in Swiss German (ss, never ß).","tag":"neu"},
@@ -27,15 +27,27 @@ shortest column). You never need to move cards by hand, and you don't need Nicep
 | `link` | yes | Where the picture and the button go |
 | `image` | yes | Picture, e.g. `images/my-game.jpg` |
 | `text` | yes | Description (used by the search and for the categories) |
-| `tag` | no | `"neu"` (red), `"FAVORIT"` (green) or `"HOT"` (orange). Shown on PC only. Remove it when the game is no longer new. |
+| `tag` | no | `"neu"`: red NEU tag, and the game moves to the front. Remove it when the game is no longer new. |
 | `format` | no | `"4:3"` for a taller picture. Without it the picture is 16:10. |
 | `scratch` | no | `true` shows the yellow MADE WITH SCRATCH label (PC and tablet) |
-| `phone` | no | `false` = not shown on phones and tablets (e.g. games that need a keyboard) |
+| `phone` | no | `false` = not shown on phones and tablets (games that need a keyboard or mouse). These games also never get HOT/FAVORIT on phones. |
 | `button` | no | Button text if not "Spielen" (the Apps section uses "Öffnen" for all) |
 
 Sections: the 1st section in the file is the 1st carousel slide and the 1st phone tab ("Spiele von Blobigames"),
 then "Andere Spiele", then "Apps von Blobigames". Ads per section are in `adsLeft` / `adsRight`
 (`{"image": "...", "link": "..."}`); they show next to the cards on wide PC screens.
+
+## Order and tags (automatic)
+
+- **NEU games first** (the ones with `"tag":"neu"`), then all others.
+- Inside the NEU group and inside the rest: the games **clicked most in the last 30 days** come first.
+  Same number of clicks = the order in `games.json`.
+- **HOT** (orange 🔥): the 2 most clicked games of the **last 7 days**.
+- **FAVORIT** (green ⭐): the next 2 most clicked games of the **last 30 days**.
+- The Apps section is sorted too, but apps never get HOT/FAVORIT (`"awards": false`).
+- On phones and tablets the tags are small pills on the picture; phones only award games they can show.
+- The clicks come from short.io (all game links are short.io links), updated every 6 hours. Nothing extra is tracked on the site.
+- Without click data (no API key yet, or the Worker not reachable) the order of `games.json` is used and there is no HOT/FAVORIT.
 
 ## If something goes wrong
 
@@ -45,8 +57,11 @@ then "Andere Spiele", then "Apps von Blobigames". Ads per section are in `adsLef
 
 ## For Claude / technical notes
 
-- `js/blobi-grid.js` must be loaded **before** `js/blobi-plus.js` (search, hearts). The search waits for the cards.
-- Nicepage head needs: `<script src="https://blobigames.github.io/js/blobi-grid.js" defer></script>` before the blobi-plus line.
-  The old hand-placed Nicepage cards stay in the Nicepage project as a fallback; the script replaces them in the browser.
+- Load the scripts with the loader in `js/head-snippet.html` (replaces the separate blobi-grid/blobi-plus script tags).
+  It tries blobigames.github.io, then the backup Worker https://blobigames-games.blobigames.workers.dev (which fetches
+  the same files from github.io, so it never needs updating). The search waits for the cards.
+- Backup Worker source + click ranking: Desktop/blobigames-thumbnails/blobigames-thumbnails/games-worker (deploy: `npx wrangler deploy`,
+  test: `node worker.test.mjs`). `/popular.json` needs the Worker secret `SHORTIO_KEY` (short.io secret API key).
+- The old hand-placed Nicepage cards stay in the Nicepage project as a fallback; the script replaces them in the browser.
 - The what's-new tour must start after `window.blobiGridReady` and find boxes with `.u-group, .bg-box`.
 - Test page: https://blobigames.github.io/preview/ = repo blobigames/preview, its index.html is a copy of this index.html plus blobi-grid.js (not indexed; builder: Desktop/blobigames-thumbnails/blobigames-thumbnails/tools/mkpreview.py).
