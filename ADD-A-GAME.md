@@ -57,6 +57,10 @@ then "Andere Spiele", then "Apps von Blobigames". Ads per section are in `adsLef
 
 ## For Claude / technical notes
 
+- Small pictures: the cards load `images/small/<name>.webp` (made automatically by the GitHub Action
+  `.github/workflows/small-pictures.yml` running `tools/small.py`, about a minute after a commit). Until the copy exists,
+  or if it fails, the original picture is used. Two pictures must not share a name in different folders.
+
 - Load the scripts with the loader in `js/head-snippet.html` (replaces the separate blobi-grid/blobi-plus script tags).
   It tries blobigames.github.io, then the backup Worker https://blobigames-games.blobigames.workers.dev (which fetches
   the same files from github.io, so it never needs updating). The search waits for the cards.

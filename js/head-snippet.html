@@ -8,6 +8,12 @@
   st.textContent = '.bg-loading .u-carousel-item .u-sheet > :not(h1):not([href^="#"]):not(.bg-wrap), .bg-loading .u-tab-pane .u-container-layout > :not(.bg-wrap) { visibility: hidden }';
   document.head.appendChild(st);
   window.blobiGridReady = new Promise(function (ok) { window.blobiGridDone = ok; });
+  /* start the game list + click counts now, at the same time as the script (blobi-grid.js picks them up) */
+  if (window.fetch) {
+    window.blobiGamesReq = fetch(HOSTS[0] + 'games.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); });
+    window.blobiGamesReq.catch(function () {});
+    window.blobiPopularReq = fetch(HOSTS[1] + 'popular.json').then(function (r) { return r.json(); }).catch(function () { return null; });
+  }
   function load(path, flag, i, cb) {
     var s = document.createElement('script'), over = false;
     function next() {
@@ -17,6 +23,7 @@
     var t = setTimeout(next, 4000);   /* blocked networks sometimes hang instead of failing */
     s.onload = function () { if (window[flag]) { over = true; clearTimeout(t); cb(i); } else next(); };   /* a block page is not our script */
     s.onerror = next;
+    s.fetchPriority = 'high';
     s.src = HOSTS[i] + path;
     document.head.appendChild(s);
   }

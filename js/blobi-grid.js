@@ -76,6 +76,11 @@ document.documentElement.classList.add('bg-loading');
 function slice(l) { return Array.prototype.slice.call(l); }
 function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
 function abs(u) { return new URL(u, HOME).href; }
+// small WebP copy made by tools/small.py (GitHub Action); falls back to the original picture if it is missing
+function picture(img, src) {
+  img.onerror = function () { img.onerror = null; img.src = abs(src); };
+  img.src = abs('images/small/' + src.split('/').pop().replace(/\.[^.]+$/, '') + '.webp');
+}
 function hasGames(e) { return slice(e.querySelectorAll('[data-href], a[href]')).some(function (a) { return GAME_LINK.test(a.getAttribute('data-href') || a.getAttribute('href')); }); }
 function external(link) { return /^https?:/i.test(link) && new URL(link).host !== location.host; }
 
@@ -83,7 +88,7 @@ function card(g, sec, eager, tags, phone) {
   var c = el('div', 'bg-card');
   var pic = el('div', 'bg-pic', c), img = el('img', '', pic);
   if (/^\d+:\d+$/.test(g.format || '')) img.style.aspectRatio = g.format.replace(':', ' / ');   // "4:3", "1:1" ...
-  img.src = abs(g.image);
+  picture(img, g.image);
   img.alt = g.name;
   if (!eager) img.loading = 'lazy';
   img.setAttribute('data-href', g.link);           // Nicepage opens data-href links on click
@@ -104,7 +109,7 @@ function ad(x) {
   var a = el('a', 'bg-ad' + (x.image ? '' : ' bg-ad-text'));
   a.href = x.link;
   if (external(x.link)) { a.target = '_blank'; a.rel = 'noopener sponsored'; }
-  if (x.image) { var i = el('img', '', a); i.src = abs(x.image); i.alt = 'Werbung'; i.loading = 'lazy'; }
+  if (x.image) { var i = el('img', '', a); picture(i, x.image); i.alt = 'Werbung'; i.loading = 'lazy'; }
   else {
     var p = el('span', '', a);   // one flex child, so the br makes a second column
     el('span', '', p).textContent = x.text || 'Hier könnte Ihre Werbung stehen';
@@ -241,17 +246,20 @@ function render(data, pop) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { all.forEach(function (w) { w.n = 0; }); relayout(); });
 }
 
-var dataReq = fetch(HOME + 'games.json', { cache: 'no-cache' }).then(function (r) {
-  if (!r.ok) throw new Error('games.json ' + r.status);
-  return r.json();
+// the loader in the page head may have started these already (blocked github.io: fetch again from this script's host)
+var dataReq = (window.blobiGamesReq || Promise.reject()).catch(function () {
+  return fetch(HOME + 'games.json', { cache: 'no-cache' }).then(function (r) {
+    if (!r.ok) throw new Error('games.json ' + r.status);
+    return r.json();
+  });
 });
 var domReady = new Promise(function (ok) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ok); else ok();
 });
 // click counts are optional: without them (no key yet, blocked, slow) the order of games.json is used
 var popReq = Promise.race([
-  fetch(POPULAR).then(function (r) { return r.json(); }).catch(function () { return null; }),
-  new Promise(function (ok) { setTimeout(ok, 2500, null); })
+  window.blobiPopularReq || fetch(POPULAR).then(function (r) { return r.json(); }).catch(function () { return null; }),
+  new Promise(function (ok) { setTimeout(ok, 1500, null); })   // the Worker answers from its cache in ~0.2 s
 ]);
 var done = Promise.all([dataReq, domReady, popReq]).then(function (r) { render(r[0], r[2]); })
   .catch(function (e) { if (window.console) console.warn('blobi-grid: keeping the old cards', e); })

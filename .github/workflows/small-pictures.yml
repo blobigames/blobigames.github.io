@@ -1,0 +1,34 @@
+# Makes the small card pictures (images/small) whenever games.json or a picture changes. See tools/small.py.
+name: Small pictures
+on:
+  push:
+    branches: [main]
+    paths: ['games.json', 'images/**', 'tools/small.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: small-pictures
+jobs:
+  small:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      # git checkout sets every file's date to now, so remake only pictures replaced in this push
+      - run: |
+          for f in $(git diff --name-only "${{ github.event.before }}" HEAD -- images ':!images/small' 2>/dev/null); do
+            b=$(basename "${f%.*}"); rm -f "images/small/$b.webp"
+          done
+          python tools/small.py
+      - run: |
+          git add images/small
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Small card pictures"
+          git push

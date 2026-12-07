@@ -1,0 +1,45 @@
+# Makes small WebP copies of the game and ad pictures in games.json: images/small/<name>.webp
+# The cards load these (the originals are up to 4 MB). Runs by itself on github.com after every change
+# (.github/workflows/small-pictures.yml); a missing copy is fine, the card then loads the original.
+# By hand: pip install pillow, then: python tools/small.py
+import json, os
+from PIL import Image, ImageSequence
+
+GAME_W, AD_W = 640, 360          # cards are at most ~400 px wide, ads 174 px (x2 for sharp screens)
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+
+
+def small_path(src):
+    return 'images/small/' + os.path.splitext(os.path.basename(src))[0] + '.webp'
+
+
+def make(src, width):
+    dst = small_path(src)
+    if not os.path.exists(src) or (os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src)):
+        return False
+    im = Image.open(src)
+    scale = min(1, width / im.width)
+    size = (max(1, round(im.width * scale)), max(1, round(im.height * scale)))
+    frames = [f.convert('RGBA').resize(size, Image.LANCZOS) for f in ImageSequence.Iterator(im)]
+    if len(frames) > 1:   # animated GIF ad stays animated
+        durs = [f.info.get('duration', 100) for f in ImageSequence.Iterator(Image.open(src))]
+        frames[0].save(dst, 'WEBP', save_all=True, append_images=frames[1:], duration=durs, loop=0, quality=40, method=4, minimize_size=True)
+    else:
+        frames[0].save(dst, 'WEBP', quality=80, method=6)
+    print(f'{src} {os.path.getsize(src) // 1024} KB -> {dst} {os.path.getsize(dst) // 1024} KB')
+    return True
+
+
+if __name__ == '__main__':
+    os.makedirs('images/small', exist_ok=True)
+    data = json.load(open('games.json', encoding='utf-8'))
+    jobs = {}
+    for s in data['sections']:
+        for g in s['games']:
+            jobs[g['image']] = GAME_W
+        for a in s.get('adsLeft', []) + s.get('adsRight', []):
+            if a.get('image'):
+                jobs.setdefault(a['image'], AD_W)
+    assert len({small_path(p) for p in jobs}) == len(jobs), 'two pictures with the same name in different folders'
+    n = sum(make(p, w) for p, w in jobs.items())
+    print(n, 'made,', len(jobs) - n, 'already up to date')
