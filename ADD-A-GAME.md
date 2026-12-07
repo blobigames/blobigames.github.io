@@ -42,8 +42,8 @@ then "Andere Spiele", then "Apps von Blobigames". Ads per section are in `adsLef
 - **NEU games first** (the ones with `"tag":"neu"`), then all others.
 - Inside the NEU group and inside the rest: the games **clicked most in the last 30 days** come first.
   Same number of clicks = the order in `games.json`.
-- **HOT** (orange 🔥): the 2 most clicked games of the **last 7 days**.
-- **FAVORIT** (green ⭐): the next 2 most clicked games of the **last 30 days**.
+- **HOT** (orange): the 2 most clicked games of the **last 7 days**.
+- **FAVORIT** (green): the next 2 most clicked games of the **last 30 days**.
 - The Apps section is sorted too, but apps never get HOT/FAVORIT (`"awards": false`).
 - On phones and tablets the tags are small pills on the picture; phones only award games they can show.
 - The clicks come from short.io (all game links are short.io links), updated every 6 hours. Nothing extra is tracked on the site.

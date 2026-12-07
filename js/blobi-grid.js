@@ -46,7 +46,6 @@ css.textContent = [
   '.bg-card p.bg-text { margin: 1px 0 0; font: 16px/25.6px Roboto, sans-serif; color: #111 }',
   '.bg-card a.bg-btn { display: inline-block; margin-top: 8px; padding: 12px 33px 14px; border-radius: 6px; background: #0084ff; color: #fff !important; font: 15px/21px "Open Sans", sans-serif; text-decoration: none !important }',
   '.bg-card a.bg-btn:hover { background: #006fd6 }',
-  '.bg-tag-hot::before { content: "\\1F525 " } .bg-tag-favorit::before { content: "\\2B50 " }',
   /* phone + tablet: tags as small pills on the picture (the heart is on the right) */
   '.bg-badges { position: absolute; left: 6px; top: 6px; right: 42px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none }',
   '.bg-badges .bg-tag { margin: 0; padding: 3px 8px; border-radius: 999px; font: 700 12px/14px Roboto, sans-serif; letter-spacing: .5px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35) }',
