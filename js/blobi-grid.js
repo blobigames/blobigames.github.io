@@ -196,7 +196,9 @@ function render(data, pop) {
     });
     sheet.style.minHeight = '0';
     item.classList.remove('u-hidden-lg');           // also show the PC layout on small laptops (995-1199px)
-    all.push(build(sheet, secs[i], { rails: true, first: i === 0, pop: pop, won: wonPc }));
+    var w = build(sheet, secs[i], { rails: true, first: i === 0, pop: pop, won: wonPc });
+    w.slide = item; w.sheet = sheet;
+    all.push(w);
   });
   var tabs = slice(document.querySelectorAll('.u-tabs')).filter(hasGames)[0];
   if (tabs) {
@@ -239,7 +241,23 @@ function render(data, pop) {
     });
   };
   if (carousel) carousel.addEventListener('transitionend', placeArrows);
-  var relayout = function () { all.forEach(layout); placeArrows(); };
+  // every slide as tall as the tallest one, so the page (and its scroll bar) does not jump when switching slides
+  var slides = all.filter(function (w) { return w.slide; });
+  var evenSlides = function () {
+    var act = carousel && carousel.querySelector('.u-carousel-item.u-active');
+    if (!act || !act.clientWidth) return;
+    var max = 0;
+    slides.forEach(function (w) {
+      var st = w.slide.style, hidden = !w.wrap.clientWidth, old = st.cssText;
+      if (hidden) { st.display = 'block'; st.position = 'absolute'; st.visibility = 'hidden'; st.top = '0'; st.left = '0'; st.width = act.clientWidth + 'px'; }
+      w.sheet.style.minHeight = '0';
+      layout(w);                                    // hidden slides get their columns now (picture heights are fixed by CSS)
+      max = Math.max(max, w.sheet.offsetHeight);
+      if (hidden) st.cssText = old;
+    });
+    slides.forEach(function (w) { w.sheet.style.minHeight = max + 'px'; });
+  };
+  var relayout = function () { all.forEach(layout); evenSlides(); placeArrows(); };
   relayout();
   if (window.ResizeObserver) { var ro = new ResizeObserver(relayout); all.forEach(function (w) { ro.observe(w.wrap); }); }
   else window.addEventListener('resize', relayout);
