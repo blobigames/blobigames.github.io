@@ -31,12 +31,13 @@ css.textContent = [
   '.bg-ad img { display: block; width: 100%; height: 100%; object-fit: cover }',
   '.bg-ad-text { display: flex; align-items: center; justify-content: center; color: #555c66 !important; text-decoration: none !important; writing-mode: vertical-rl; line-height: 1.1; text-align: center; font-size: 20px }',
   '.bg-ad-text strong { font-size: 18px }',
+  /* the newsletter form section: Kit moves the form into a slide-in, which left an empty pink strip above the footer */
+  'section:has(> .u-sheet > .u-custom-html.u-hidden-lg.u-hidden-md.u-hidden-sm:only-child) { display: none }',
   '.bg-grid { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: ' + COL_GAP + 'px }',
   '.bg-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: ' + GAP + 'px }',
   '.bg-card { position: relative; border-radius: 10px; background: #e0e5eb; color: #111 }',
   '.bg-pic { position: relative; display: block }',
   '.bg-pic img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px 10px 0 0; cursor: pointer; background: #cfd5dc }',
-  '.bg-43 .bg-pic img { aspect-ratio: 4 / 3 }',
   '.bg-scratch { position: absolute; left: 10px; top: 10px; padding: 0 5px 0 4px; background: #ffcd35; color: #111; font: 16px/22.4px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 1px; pointer-events: none }',
   '.bg-box { padding: 13px 17px 15px }',
   '.bg-head { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 11px; row-gap: 4px }',
@@ -79,8 +80,9 @@ function hasGames(e) { return slice(e.querySelectorAll('[data-href], a[href]')).
 function external(link) { return /^https?:/i.test(link) && new URL(link).host !== location.host; }
 
 function card(g, sec, eager, tags, phone) {
-  var c = el('div', 'bg-card' + (g.format === '4:3' ? ' bg-43' : ''));
+  var c = el('div', 'bg-card');
   var pic = el('div', 'bg-pic', c), img = el('img', '', pic);
+  if (/^\d+:\d+$/.test(g.format || '')) img.style.aspectRatio = g.format.replace(':', ' / ');   // "4:3", "1:1" ...
   img.src = abs(g.image);
   img.alt = g.name;
   if (!eager) img.loading = 'lazy';
@@ -103,7 +105,11 @@ function ad(x) {
   a.href = x.link;
   if (external(x.link)) { a.target = '_blank'; a.rel = 'noopener sponsored'; }
   if (x.image) { var i = el('img', '', a); i.src = abs(x.image); i.alt = 'Werbung'; i.loading = 'lazy'; }
-  else { a.textContent = x.text || 'Hier könnte Ihre Werbung stehen'; }
+  else {
+    var p = el('span', '', a);   // one flex child, so the br makes a second column
+    el('span', '', p).textContent = x.text || 'Hier könnte Ihre Werbung stehen';
+    if (/^mailto:/.test(x.link)) { el('br', '', p); el('strong', '', p).textContent = x.link.slice(7); }   // show the address, like the old Nicepage box
+  }
   return a;
 }
 

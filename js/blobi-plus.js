@@ -844,12 +844,6 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
     index.forEach(function (g) { byKey[g.key] = g; });
     if (index.length < 5) return;            // not the games page
     heartsOnPage();
-    // small link to the new site at the bottom of the page (not on the new site itself)
-    var footer = document.querySelector('footer.u-footer') || document.querySelector('footer');
-    if (footer && window.blobiSearch.newSite) {
-      var p = el('p', 'bm-newsite', null, footer), a = el('a', 'u-text-palette-1-base', 'Zur neuen Blobigames-Seite \u2192', p);
-      a.href = window.blobiSearch.newSite;
-    }
   }
 
   // remember a game when it is opened (cards, pictures, search results)

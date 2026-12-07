@@ -92,7 +92,7 @@
       "games": [
         {"name":"Blobcraft Servers","link":"https://blobigames.short.gy/blobcraft-servers","image":"images/blobcraft-servers-v1.jpg","text":"Dein eigener Minecraft-Server – gratis, ohne Download, für Java & Bedrock. Spiel mit Freunden!","tag":"neu"},
         {"name":"BlobGPT 2 Pro","link":"https://blobgpt.vercel.app/","image":"images/Screenshot2026-12-01071132.png","text":"Offizielle Blobigames-KI","tag":"neu"},
-        {"name":"Blob-Chat","link":"blob-chat.html","image":"images/image5.png","text":"Chatte mit anderen Blobigames-Benutzern!"},
+        {"name":"Blob-Chat","link":"blob-chat.html","image":"images/image5.png","format":"1:1","text":"Chatte mit anderen Blobigames-Benutzern!"},
         {"name":"Blobersetzer","link":"https://blobigames.short.gy/blobersetzer","image":"images/blobersetzer-v1.jpg","text":"Übersetze Texte in die Blob-Sprache und zurück – oder in andere Sprachen!","tag":"neu"}
       ]
     }
