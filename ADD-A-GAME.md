@@ -44,6 +44,8 @@ then "Andere Spiele", then "Apps von Blobigames". Ads per section are in `adsLef
   Same number of clicks = the order in `games.json`.
 - **HOT** (orange): the 2 most clicked games of the **last 7 days**.
 - **FAVORIT** (green): the next 2 most clicked games of the **last 30 days**.
+- **Featured** (row of 3 at the top): every day 3 other games from the less clicked half of the last 30 days
+  (never NEU, HOT or FAVORIT games, never apps; on phones never PC-only games). Same 3 for everyone on the same day.
 - The Apps section is sorted too, but apps never get HOT/FAVORIT (`"awards": false`).
 - On phones and tablets the tags are small pills on the picture; phones only award games they can show.
 - The clicks come from short.io (all game links are short.io links), updated every 6 hours. Nothing extra is tracked on the site.

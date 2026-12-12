@@ -47,6 +47,11 @@ css.textContent = [
   '.bg-card p.bg-text { margin: 1px 0 0; font: 16px/25.6px Roboto, sans-serif; color: #111 }',
   '.bg-card a.bg-btn { display: inline-block; margin-top: 8px; padding: 12px 33px 14px; border-radius: 6px; background: #0084ff; color: #fff !important; font: 15px/21px "Open Sans", sans-serif; text-decoration: none !important }',
   '.bg-card a.bg-btn:hover { background: #006fd6 }',
+  /* featured row above the games */
+  '.bg-featured { box-sizing: border-box; margin: 24px auto 0; max-width: calc(100vw - 24px); text-align: left }',
+  '.bg-featured h2 { margin: 0 0 12px; text-align: center }',
+  '.bg-frow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: ' + COL_GAP + 'px }',
+  '@media (max-width: 575px) { .bg-frow { gap: 8px } .bg-featured .bg-card h4.bg-name { font-size: 13px; line-height: 16px } .bg-featured .bg-card a.bg-btn { padding: 5px 10px 6px } }',
   /* phone + tablet: tags as small pills on the picture (the heart is on the right) */
   '.bg-badges { position: absolute; left: 6px; top: 6px; right: 42px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none }',
   '.bg-badges .bg-tag { margin: 0; padding: 3px 8px; border-radius: 999px; font: 700 12px/14px Roboto, sans-serif; letter-spacing: .5px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35) }',
@@ -165,6 +170,22 @@ function tagsOf(g, won) {
   return t;
 }
 
+// Featured: 3 of the less clicked games (lower half of the last 30 days; no NEU/HOT/FAVORIT), a different 3 every day
+function featured(secs, pop, won, phone) {
+  var pool = [];
+  secs.forEach(function (s) {
+    if (s.awards !== false) s.games.forEach(function (g) { if (!isNew(g) && !won[g.link] && !(phone && g.phone === false)) pool.push({ g: g, s: s }); });
+  });
+  if (pop && pop.month) {
+    var low = pool.slice().sort(function (a, b) { return clicks(pop, 'month', a.g) - clicks(pop, 'month', b.g); })
+      .slice(0, Math.max(3, Math.ceil(pool.length / 2)));
+    pool = pool.filter(function (x) { return low.indexOf(x) >= 0; });   // keep the games.json order, so the daily turn is steady
+  }
+  var d = new Date(), day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), out = [];
+  for (var k = 0; k < Math.min(3, pool.length); k++) out.push(pool[(day * 3 + k) % pool.length]);
+  return out;
+}
+
 function build(host, sec, opts) {
   var wrap = el('div', 'bg-wrap'), w = { wrap: wrap, rails: opts.rails, n: 0, gw: 0 };
   var left = el('div', 'bg-rail', wrap);
@@ -197,7 +218,7 @@ function render(data, pop) {
     sheet.style.minHeight = '0';
     item.classList.remove('u-hidden-lg');           // also show the PC layout on small laptops (995-1199px)
     var w = build(sheet, secs[i], { rails: true, first: i === 0, pop: pop, won: wonPc });
-    w.slide = item; w.sheet = sheet;
+    w.box = item; w.inner = sheet;
     all.push(w);
   });
   var tabs = slice(document.querySelectorAll('.u-tabs')).filter(hasGames)[0];
@@ -209,8 +230,25 @@ function render(data, pop) {
       var host = pane.querySelector('.u-container-layout') || pane;
       host.textContent = '';
       unlock(host, section);
-      all.push(build(host, secs[i], { phone: true, first: i === 0, pop: pop, won: wonPhone }));
+      var w = build(host, secs[i], { phone: true, first: i === 0, pop: pop, won: wonPhone });
+      w.box = pane; w.inner = host;
+      all.push(w);
     });
+  }
+  var first = (carousel || tabs) && (carousel || tabs).closest('section'), fwrap = null;
+  if (first) {
+    var phone = window.matchMedia('(max-width: 991px)').matches;   // phone tabs are shown below 992px
+    var picks = featured(secs, pop, phone ? wonPhone : wonPc, phone);
+    if (picks.length) {
+      var fsec = el('section', 'bg-featured-section');
+      fwrap = el('div', 'bg-featured', fsec);
+      var h = el('h2', '', fwrap), t = document.querySelector('.u-carousel-item h1, .u-tabs .u-tab-link');
+      h.textContent = 'Featured';
+      if (t) { var cs = getComputedStyle(t); h.style.fontFamily = cs.fontFamily; h.style.fontStyle = cs.fontStyle; }
+      var row = el('div', 'bg-frow', fwrap);
+      picks.forEach(function (x) { row.appendChild(card(x.g, x.s, true, tagsOf(x.g, {}), phone)); });
+      first.parentNode.insertBefore(fsec, first);
+    }
   }
   // the old tablet view was a copy of the site in an iframe; the grid covers tablets now
   slice(document.querySelectorAll('section iframe')).forEach(function (f) {
@@ -241,23 +279,28 @@ function render(data, pop) {
     });
   };
   if (carousel) carousel.addEventListener('transitionend', placeArrows);
-  // every slide as tall as the tallest one, so the page (and its scroll bar) does not jump when switching slides
-  var slides = all.filter(function (w) { return w.slide; });
-  var evenSlides = function () {
-    var act = carousel && carousel.querySelector('.u-carousel-item.u-active');
-    if (!act || !act.clientWidth) return;
-    var max = 0;
-    slides.forEach(function (w) {
-      var st = w.slide.style, hidden = !w.wrap.clientWidth, old = st.cssText;
-      if (hidden) { st.display = 'block'; st.position = 'absolute'; st.visibility = 'hidden'; st.top = '0'; st.left = '0'; st.width = act.clientWidth + 'px'; }
-      w.sheet.style.minHeight = '0';
-      layout(w);                                    // hidden slides get their columns now (picture heights are fixed by CSS)
-      max = Math.max(max, w.sheet.offsetHeight);
+  // every slide (PC) / tab (phone) as tall as the tallest one, so the page and its scroll bar don't jump when switching
+  var groups = [all.filter(function (w) { return w.box && w.box.classList.contains('u-carousel-item'); }),
+                all.filter(function (w) { return w.box && !w.box.classList.contains('u-carousel-item'); })];
+  var even = function (ws) {
+    var vis = ws.filter(function (w) { return w.wrap.clientWidth; })[0];
+    if (!vis) return;                               // this layout is not shown at this width
+    var width = vis.box.clientWidth, shown = getComputedStyle(vis.box).display, max = 0;   // tabs are flex: margins don't collapse
+    ws.forEach(function (w) {
+      var st = w.box.style, hidden = !w.wrap.clientWidth, old = st.cssText;
+      if (hidden) { st.display = shown; st.position = 'absolute'; st.visibility = 'hidden'; st.top = '0'; st.left = '0'; st.width = width + 'px'; }
+      w.inner.style.minHeight = '0';
+      layout(w);                                    // hidden ones get their columns now (picture heights are fixed by CSS)
+      max = Math.max(max, w.inner.offsetHeight);
       if (hidden) st.cssText = old;
     });
-    slides.forEach(function (w) { w.sheet.style.minHeight = max + 'px'; });
+    ws.forEach(function (w) { w.inner.style.minHeight = max + 'px'; });
   };
-  var relayout = function () { all.forEach(layout); evenSlides(); placeArrows(); };
+  var fitFeatured = function () {                   // featured row as wide as the visible game columns
+    var vis = all.filter(function (w) { return w.wrap.clientWidth; })[0];
+    if (fwrap && vis) fwrap.style.width = vis.grid.clientWidth + 'px';
+  };
+  var relayout = function () { all.forEach(layout); groups.forEach(even); fitFeatured(); placeArrows(); };
   relayout();
   if (window.ResizeObserver) { var ro = new ResizeObserver(relayout); all.forEach(function (w) { ro.observe(w.wrap); }); }
   else window.addEventListener('resize', relayout);
