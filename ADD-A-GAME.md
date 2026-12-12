@@ -28,7 +28,7 @@ shortest column). You never need to move cards by hand, and you don't need Nicep
 | `link` | yes | Where the picture and the button go |
 | `image` | yes | Picture, e.g. `images/my-game.jpg` |
 | `text` | yes | Description (used by the search and for the categories) |
-| `tag` | no | `"neu"`: red NEU tag, and the game moves to the front. Remove it when the game is no longer new. |
+| `tag` | no | `"neu"`: red NEU tag, and the game moves to the front. Remove it when the game is no longer new. `"neu-top"`: the same NEU tag, but the game goes before the other NEU games (for a game added after a big update). |
 | `format` | no | `"4:3"` or `"1:1"` (square) for a taller picture. Without it the picture is 16:10 and the edges are cut. |
 | `scratch` | no | `true` shows the yellow MADE WITH SCRATCH label (PC and tablet) |
 | `phone` | no | `false` = not shown on phones and tablets (games that need a keyboard or mouse). These games also never get HOT/FAVORIT on phones. |
@@ -40,8 +40,8 @@ then "Andere Spiele", then "Apps von Blobigames". Ads per section are in `adsLef
 
 ## Order and tags (automatic)
 
-- **NEU games first** (the ones with `"tag":"neu"`), then all others.
-- Inside the NEU group and inside the rest: the games **clicked most in the last 30 days** come first.
+- **NEU games first**: those with `"tag":"neu-top"`, then those with `"tag":"neu"`, then all others.
+- Inside each group and inside the rest: the games **clicked most in the last 30 days** come first.
   Same number of clicks = the order in `games.json`.
 - **HOT** (orange): the 2 most clicked games of the **last 7 days**.
 - **FAVORIT** (green): the next 2 most clicked games of the **last 30 days**.

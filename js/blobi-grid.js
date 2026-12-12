@@ -3,7 +3,7 @@
      <script src="https://blobigames.github.io/js/blobi-grid.js" defer></script>
    It replaces the hand-placed cards in the PC carousel slides and the phone tabs (section 1 of games.json = slide 1
    and tab 1, and so on). If games.json cannot be loaded, the old cards stay as they are.
-   Order + tags: NEU games (set by hand in games.json) come first; inside the NEU group and the rest, the games
+   Order + tags: NEU games (set by hand in games.json; "neu-top" ones before "neu" ones) come first; inside the NEU group and the rest, the games
    clicked most in the last 30 days come first. Automatic tags: HOT = top 2 of the last 7 days, FAVORIT = next top 2
    of the last 30 days (counts from short.io via the backup Worker's /popular.json).
    To add a game: edit games.json only (see ADD-A-GAME.md). */
@@ -155,11 +155,13 @@ function layout(w) {
 // ---- order + automatic tags from the click counts
 function key(link) { return /short\.gy\//i.test(link) ? link.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop().toLowerCase() : ''; }
 function clicks(pop, period, g) { return (pop && pop[period] && pop[period][key(g.link)]) || 0; }
-function isNew(g) { return String(g.tag || '').toLowerCase() === 'neu'; }
-// NEU first, then most clicks in 30 days; same count keeps the order of games.json
+// "neu-top" looks like NEU but goes before the other NEU games (a game added after a big update)
+function newRank(g) { return { 'neu-top': 2, neu: 1 }[String(g.tag || '').toLowerCase()] || 0; }
+function isNew(g) { return newRank(g) > 0; }
+// NEU-top first, then NEU, then most clicks in 30 days; same count keeps the order of games.json
 function ordered(games, pop) {
   return games.map(function (g, i) { return { g: g, i: i }; }).sort(function (a, b) {
-    return (isNew(b.g) - isNew(a.g)) || (clicks(pop, 'month', b.g) - clicks(pop, 'month', a.g)) || (a.i - b.i);
+    return (newRank(b.g) - newRank(a.g)) || (clicks(pop, 'month', b.g) - clicks(pop, 'month', a.g)) || (a.i - b.i);
   }).map(function (x) { return x.g; });
 }
 // HOT = 2 most clicked games of the week, FAVORIT = next 2 of the month; only games this layout shows (phones: no PC-only games)
