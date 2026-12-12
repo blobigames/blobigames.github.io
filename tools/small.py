@@ -1,6 +1,7 @@
 # Makes small WebP copies of the game and ad pictures in games.json: images/small/<name>.webp
 # The cards load these (the originals are up to 4 MB). Runs by itself on github.com after every change
 # (.github/workflows/small-pictures.yml); a missing copy is fine, the card then loads the original.
+# Also writes images/small/sizes.json (width x height of every picture), so the cards know their height before the pictures load.
 # By hand: pip install pillow, then: python tools/small.py
 import json, os
 from PIL import Image, ImageSequence
@@ -42,4 +43,7 @@ if __name__ == '__main__':
                 jobs.setdefault(a['image'], AD_W)
     assert len({small_path(p) for p in jobs}) == len(jobs), 'two pictures with the same name in different folders'
     n = sum(make(p, w) for p, w in jobs.items())
+    sizes = {p: list(Image.open(p).size) for p in sorted(jobs) if os.path.exists(p)}
+    with open('images/small/sizes.json', 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(sizes, f, separators=(',', ':'))
     print(n, 'made,', len(jobs) - n, 'already up to date')

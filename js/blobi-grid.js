@@ -41,17 +41,22 @@ css.textContent = [
   '.bg-scratch { position: absolute; left: 10px; top: 10px; padding: 0 5px 0 4px; background: #ffcd35; color: #111; font: 16px/22.4px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 1px; pointer-events: none }',
   '.bg-box { padding: 13px 17px 15px }',
   '.bg-head { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 11px; row-gap: 4px }',
-  '.bg-card h4.bg-name { margin: 0; font: 20px/24px Arial, sans-serif; color: #111 }',
+  '.bg-card h4.bg-name { margin: 0; font: 20px/1.2 Arial, sans-serif; color: #111 }',
   '.bg-tag { flex: none; margin-top: 1px; padding: 0 5px 0 4px; color: #fff; font: 16px/22.4px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 1px }',
   '.bg-tag-neu { background: #f00 } .bg-tag-favorit { background: #00c00d } .bg-tag-hot { background: #ff7a00 }',
-  '.bg-card p.bg-text { margin: 1px 0 0; font: 16px/25.6px Roboto, sans-serif; color: #111 }',
-  '.bg-card a.bg-btn { display: inline-block; margin-top: 8px; padding: 12px 33px 14px; border-radius: 6px; background: #0084ff; color: #fff !important; font: 15px/21px "Open Sans", sans-serif; text-decoration: none !important }',
+  '.bg-card p.bg-text { margin: 1px 0 0; font: 16px/1.6 Roboto, sans-serif; color: #111 }',
+  '.bg-card a.bg-btn { display: inline-block; margin-top: 8px; padding: 12px 33px 14px; border-radius: 6px; background: #0084ff; color: #fff !important; font: 15px/1.4 "Open Sans", sans-serif; text-decoration: none !important }',
   '.bg-card a.bg-btn:hover { background: #006fd6 }',
   /* featured row above the games */
-  '.bg-featured { box-sizing: border-box; margin: 24px auto 0; max-width: calc(100vw - 24px); text-align: left }',
-  '.bg-featured h2 { margin: 0 0 12px; text-align: center }',
+  '.bg-featured { box-sizing: border-box; margin: 24px auto 28px; max-width: calc(100vw - 24px); text-align: left }',
+  '.bg-featured-phone { width: 100%; max-width: none; margin: 16px 0 0 }',
+  '.bg-featured-phone + .u-tabs { margin-top: 28px !important }',   /* the tabs had 37-100px space above them */
+  '.bg-pic:has(.bg-badges) .bg-scratch { top: auto; bottom: 8px; left: 8px }',   /* tags are top-left on phone/tablet */
+  '.bg-featured h2 { margin: 0 0 14px; text-align: center; line-height: 1.2; color: #111 }',
   '.bg-frow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: ' + COL_GAP + 'px }',
-  '@media (max-width: 575px) { .bg-frow { gap: 8px } .bg-featured .bg-card h4.bg-name { font-size: 13px; line-height: 16px } .bg-featured .bg-card a.bg-btn { padding: 5px 10px 6px } }',
+  '.bg-frow .bg-card { display: flex; flex-direction: column } .bg-frow .bg-box { flex: 1; display: flex; flex-direction: column; align-items: flex-start } .bg-frow .bg-btn { margin-top: auto !important }',
+  '.bg-frow .bg-pic img { aspect-ratio: 16 / 10 !important }',   /* the 3 in a row: same picture height */
+  '@media (max-width: 575px) { .bg-frow { gap: 8px } .bg-featured .bg-card h4.bg-name { font-size: 13px; margin-bottom: 6px } .bg-featured .bg-card a.bg-btn { padding: 5px 10px 6px } .bg-featured .bm-heart { display: none } }',
   /* phone + tablet: tags as small pills on the picture (the heart is on the right) */
   '.bg-badges { position: absolute; left: 6px; top: 6px; right: 42px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none }',
   '.bg-badges .bg-tag { margin: 0; padding: 3px 8px; border-radius: 999px; font: 700 12px/14px Roboto, sans-serif; letter-spacing: .5px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35) }',
@@ -69,9 +74,9 @@ css.textContent = [
   '}',
   /* phones: compact cards like before (title + button) */
   '@media (max-width: 575px) {',
-  '  .bg-box { padding: 7px 8px 9px } .bg-card h4.bg-name { font-size: 15px; line-height: 19px }',
+  '  .bg-box { padding: 7px 8px 9px } .bg-card h4.bg-name { font-size: 15px; line-height: 1.25 }',
   '  .bg-card p.bg-text, .bg-scratch { display: none } .bg-tag { font-size: 11px; line-height: 16px; margin-top: 1px }',
-  '  .bg-card a.bg-btn { margin-top: 6px; padding: 6px 16px 7px; font-size: 13px; line-height: 18px }',
+  '  .bg-card a.bg-btn { margin-top: 6px; padding: 6px 16px 7px; font-size: 13px; line-height: 1.4 }',
   '  .bg-grid { gap: 10px } .bg-col { gap: 10px }',
   '}'
 ].join('\n');
@@ -92,7 +97,9 @@ function external(link) { return /^https?:/i.test(link) && new URL(link).host !=
 function card(g, sec, eager, tags, phone) {
   var c = el('div', 'bg-card');
   var pic = el('div', 'bg-pic', c), img = el('img', '', pic);
-  if (/^\d+:\d+$/.test(g.format || '')) img.style.aspectRatio = g.format.replace(':', ' / ');   // "4:3", "1:1" ...
+  // whole picture at its own proportions (sizes.json from tools/small.py); "format" in games.json overrides; else 16:10
+  var wh = /^\d+:\d+$/.test(g.format || '') ? g.format.split(':') : SIZES[g.image];
+  if (wh) img.style.aspectRatio = Math.min(2.4, Math.max(0.75, wh[0] / wh[1])).toFixed(3);
   picture(img, g.image);
   img.alt = g.name;
   if (!eager) img.loading = 'lazy';
@@ -235,21 +242,25 @@ function render(data, pop) {
       all.push(w);
     });
   }
-  var first = (carousel || tabs) && (carousel || tabs).closest('section'), fwrap = null;
-  if (first) {
-    var phone = window.matchMedia('(max-width: 991px)').matches;   // phone tabs are shown below 992px
+  // Featured row at the top of the games area, on the same pink background: in every PC slide (above its title)
+  // and above the phone tabs
+  var fwraps = [];
+  var addFeatured = function (host, before, phone, big) {
     var picks = featured(secs, pop, phone ? wonPhone : wonPc, phone);
-    if (picks.length) {
-      var fsec = el('section', 'bg-featured-section');
-      fwrap = el('div', 'bg-featured', fsec);
-      var h = el('h2', '', fwrap), t = document.querySelector('.u-carousel-item h1, .u-tabs .u-tab-link');
-      h.textContent = 'Featured';
-      if (t) { var cs = getComputedStyle(t); h.style.fontFamily = cs.fontFamily; h.style.fontStyle = cs.fontStyle; }
-      var row = el('div', 'bg-frow', fwrap);
-      picks.forEach(function (x) { row.appendChild(card(x.g, x.s, true, tagsOf(x.g, {}), phone)); });
-      first.parentNode.insertBefore(fsec, first);
-    }
-  }
+    if (!picks.length) return;
+    var f = el('div', 'bg-featured' + (phone ? ' bg-featured-phone' : ''));
+    var h = el('h2', '', f), t = document.querySelector('.u-carousel-item h1');
+    h.textContent = 'Featured';
+    if (t) { var cs = getComputedStyle(t); h.style.fontFamily = cs.fontFamily; h.style.fontStyle = cs.fontStyle; if (big) h.style.fontSize = cs.fontSize; }
+    var row = el('div', 'bg-frow', f);
+    picks.forEach(function (x) { row.appendChild(card(x.g, x.s, true, tagsOf(x.g, {}), phone)); });
+    host.insertBefore(f, before);
+    if (!phone) fwraps.push(f);
+  };
+  all.forEach(function (w) {
+    if (w.box && w.box.classList.contains('u-carousel-item')) addFeatured(w.inner, w.inner.querySelector('h1') || w.inner.firstChild, false, true);
+  });
+  if (tabs) addFeatured(tabs.parentNode, tabs, true, false);
   // the old tablet view was a copy of the site in an iframe; the grid covers tablets now
   slice(document.querySelectorAll('section iframe')).forEach(function (f) {
     if (/blobigames/i.test(f.src)) f.closest('section').remove();
@@ -296,11 +307,11 @@ function render(data, pop) {
     });
     ws.forEach(function (w) { w.inner.style.minHeight = max + 'px'; });
   };
-  var fitFeatured = function () {                   // featured row as wide as the visible game columns
-    var vis = all.filter(function (w) { return w.wrap.clientWidth; })[0];
-    if (fwrap && vis) fwrap.style.width = vis.grid.clientWidth + 'px';
+  var fitFeatured = function () {                   // PC featured rows as wide as the game columns of the visible slide
+    var vis = all.filter(function (w) { return w.wrap.clientWidth && w.box.classList.contains('u-carousel-item'); })[0];
+    if (vis) fwraps.forEach(function (f) { f.style.width = vis.grid.clientWidth + 'px'; });
   };
-  var relayout = function () { all.forEach(layout); groups.forEach(even); fitFeatured(); placeArrows(); };
+  var relayout = function () { all.forEach(layout); fitFeatured(); groups.forEach(even); placeArrows(); };
   relayout();
   if (window.ResizeObserver) { var ro = new ResizeObserver(relayout); all.forEach(function (w) { ro.observe(w.wrap); }); }
   else window.addEventListener('resize', relayout);
@@ -308,6 +319,10 @@ function render(data, pop) {
 }
 
 // the loader in the page head may have started these already (blocked github.io: fetch again from this script's host)
+var SIZES = {};
+var sizesReq = (window.blobiSizesReq || Promise.reject()).catch(function () {
+  return fetch(HOME + 'images/small/sizes.json').then(function (r) { return r.json(); });
+}).then(function (s) { SIZES = s || {}; }, function () {});
 var dataReq = (window.blobiGamesReq || Promise.reject()).catch(function () {
   return fetch(HOME + 'games.json', { cache: 'no-cache' }).then(function (r) {
     if (!r.ok) throw new Error('games.json ' + r.status);
@@ -322,7 +337,7 @@ var popReq = Promise.race([
   window.blobiPopularReq || fetch(POPULAR).then(function (r) { return r.json(); }).catch(function () { return null; }),
   new Promise(function (ok) { setTimeout(ok, 1500, null); })   // the Worker answers from its cache in ~0.2 s
 ]);
-var done = Promise.all([dataReq, domReady, popReq]).then(function (r) { render(r[0], r[2]); })
+var done = Promise.all([dataReq, domReady, popReq, sizesReq]).then(function (r) { render(r[0], r[2]); })
   .catch(function (e) { if (window.console) console.warn('blobi-grid: keeping the old cards', e); })
   .then(function () { document.documentElement.classList.remove('bg-loading'); });
 // the loader in the page head may already have promised blobiGridReady to the search and the tour
