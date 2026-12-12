@@ -47,16 +47,19 @@ css.textContent = [
   '.bg-card p.bg-text { margin: 1px 0 0; font: 16px/1.6 Roboto, sans-serif; color: #111 }',
   '.bg-card a.bg-btn { display: inline-block; margin-top: 8px; padding: 12px 33px 14px; border-radius: 6px; background: #0084ff; color: #fff !important; font: 15px/1.4 "Open Sans", sans-serif; text-decoration: none !important }',
   '.bg-card a.bg-btn:hover { background: #006fd6 }',
-  /* featured row above the games */
-  '.bg-featured { box-sizing: border-box; margin: 24px auto 28px; max-width: calc(100vw - 24px); text-align: left }',
-  '.bg-featured-phone { width: 100%; max-width: none; margin: 16px 0 0 }',
-  '.bg-featured-phone + .u-tabs { margin-top: 28px !important }',   /* the tabs had 37-100px space above them */
-  '.bg-pic:has(.bg-badges) .bg-scratch { top: auto; bottom: 8px; left: 8px }',   /* tags are top-left on phone/tablet */
-  '.bg-featured h2 { margin: 0 0 14px; text-align: center; line-height: 1.2; color: #111 }',
-  '.bg-frow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: ' + COL_GAP + 'px }',
+  /* Featured row on top of each slide/tab's games */
+  '.bg-main { flex: 1; min-width: 0 }',
+  '.bg-featured { margin: 0 0 ' + GAP + 'px; padding: 10px 12px 12px; border-radius: 14px; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 2px #ffc2d1 inset }',
+  '.bg-flabel { margin: 0 0 8px 2px; font: 700 13px/1.2 Roboto, sans-serif; letter-spacing: 1.5px; text-transform: uppercase; color: #b0124c }',
+  '.bg-frow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }',
   '.bg-frow .bg-card { display: flex; flex-direction: column } .bg-frow .bg-box { flex: 1; display: flex; flex-direction: column; align-items: flex-start } .bg-frow .bg-btn { margin-top: auto !important }',
   '.bg-frow .bg-pic img { aspect-ratio: 16 / 10 !important }',   /* the 3 in a row: same picture height */
-  '@media (max-width: 575px) { .bg-frow { gap: 8px } .bg-featured .bg-card h4.bg-name { font-size: 13px; margin-bottom: 6px } .bg-featured .bg-card a.bg-btn { padding: 5px 10px 6px } .bg-featured .bm-heart { display: none } }',
+  '.bg-pic:has(.bg-badges) .bg-scratch { top: auto; bottom: 8px; left: 8px }',   /* tags are top-left on phone/tablet */
+  '.u-tab-pane .bg-frow .bg-scratch, .u-tab-pane .bg-frow .bm-heart { display: none }',
+  /* phone + tablet: Featured cards without the description, so 3 fit in a row */
+  '.u-tab-pane .bg-frow .bg-text { display: none } .u-tab-pane .bg-frow .bg-box { padding: 8px 10px 10px } .u-tab-pane .bg-frow h4.bg-name { font-size: 16px; margin-bottom: 6px }',
+  '.u-tab-pane .bg-frow a.bg-btn { padding: 6px 14px 7px; font-size: 13px }',
+  '@media (max-width: 575px) { .bg-featured { padding: 8px 8px 10px } .bg-frow { gap: 6px } .u-tab-pane .bg-frow h4.bg-name { font-size: 13px } .u-tab-pane .bg-frow a.bg-btn { padding: 5px 10px 6px } .bg-featured .bm-heart { display: none } }',
   /* phone + tablet: tags as small pills on the picture (the heart is on the right) */
   '.bg-badges { position: absolute; left: 6px; top: 6px; right: 42px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none }',
   '.bg-badges .bg-tag { margin: 0; padding: 3px 8px; border-radius: 999px; font: 700 12px/14px Roboto, sans-serif; letter-spacing: .5px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35) }',
@@ -177,33 +180,41 @@ function tagsOf(g, won) {
   return t;
 }
 
-// Featured: 3 of the less clicked games (lower half of the last 30 days; no NEU/HOT/FAVORIT), a different 3 every day
-function featured(secs, pop, won, phone) {
-  var pool = [];
-  secs.forEach(function (s) {
-    if (s.awards !== false) s.games.forEach(function (g) { if (!isNew(g) && !won[g.link] && !(phone && g.phone === false)) pool.push({ g: g, s: s }); });
-  });
+// Featured: 3 of the section's less clicked games (lower half of the last 30 days; no NEU/HOT/FAVORIT),
+// a different 3 every day (the same for everyone)
+function featured(sec, games, pop, won) {
+  var pool = games.filter(function (g) { return !isNew(g) && !won[g.link]; });
+  if (pool.length < 6) return [];                   // too few to turn: no Featured row
   if (pop && pop.month) {
-    var low = pool.slice().sort(function (a, b) { return clicks(pop, 'month', a.g) - clicks(pop, 'month', b.g); })
+    var low = pool.slice().sort(function (a, b) { return clicks(pop, 'month', a) - clicks(pop, 'month', b); })
       .slice(0, Math.max(3, Math.ceil(pool.length / 2)));
-    pool = pool.filter(function (x) { return low.indexOf(x) >= 0; });   // keep the games.json order, so the daily turn is steady
+    pool = sec.games.filter(function (g) { return low.indexOf(g) >= 0; });   // games.json order, so the daily turn is steady
   }
   var d = new Date(), day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), out = [];
-  for (var k = 0; k < Math.min(3, pool.length); k++) out.push(pool[(day * 3 + k) % pool.length]);
+  for (var k = 0; k < 3; k++) out.push(pool[(day * 3 + k) % pool.length]);
   return out;
 }
 
 function build(host, sec, opts) {
   var wrap = el('div', 'bg-wrap'), w = { wrap: wrap, rails: opts.rails, n: 0, gw: 0 };
-  var left = el('div', 'bg-rail', wrap);
-  w.grid = el('div', 'bg-grid', wrap);
+  var left = el('div', 'bg-rail', wrap), main = el('div', 'bg-main', wrap);
   var right = el('div', 'bg-rail', wrap);
   if (opts.rails) {
     (sec.adsLeft || []).forEach(function (x) { left.appendChild(ad(x)); });
     (sec.adsRight || []).forEach(function (x) { right.appendChild(ad(x)); });
   }
-  w.cards = ordered(sec.games, opts.pop).filter(function (g) { return !opts.phone || g.phone !== false; })
-    .map(function (g, i) { return card(g, sec, opts.first && i < 6, tagsOf(g, opts.won), opts.phone); });
+  var games = ordered(sec.games, opts.pop).filter(function (g) { return !opts.phone || g.phone !== false; });
+  // Featured row on top of this slide/tab's games (sections with "awards": false, like the apps, have none)
+  var picks = sec.awards === false ? [] : featured(sec, games, opts.pop, opts.won);
+  if (picks.length) {
+    var f = el('div', 'bg-featured', main);
+    el('div', 'bg-flabel', f).textContent = 'Featured';
+    var row = el('div', 'bg-frow', f);
+    picks.forEach(function (g) { row.appendChild(card(g, sec, opts.first, tagsOf(g, {}), opts.phone)); });
+    games = games.filter(function (g) { return picks.indexOf(g) < 0; });   // not twice on the same slide
+  }
+  w.grid = el('div', 'bg-grid', main);
+  w.cards = games.map(function (g, i) { return card(g, sec, opts.first && i < 6, tagsOf(g, opts.won), opts.phone); });
   var col = el('div', 'bg-col', w.grid);           // in the page right away (search + tour read them); sorted into columns once visible
   w.cards.forEach(function (c) { col.appendChild(c); });
   host.appendChild(wrap);
@@ -232,6 +243,7 @@ function render(data, pop) {
   if (tabs) {
     var section = tabs.closest('section');
     if (section) section.classList.remove('u-hidden-sm', 'u-hidden-md');   // phone layout also on tablets (576-994px)
+    tabs.style.marginTop = '20px';                  // was up to 100px of empty space above the tabs
     slice(tabs.querySelectorAll('.u-tab-pane')).forEach(function (pane, i) {
       if (!secs[i]) return;
       var host = pane.querySelector('.u-container-layout') || pane;
@@ -242,25 +254,6 @@ function render(data, pop) {
       all.push(w);
     });
   }
-  // Featured row at the top of the games area, on the same pink background: in every PC slide (above its title)
-  // and above the phone tabs
-  var fwraps = [];
-  var addFeatured = function (host, before, phone, big) {
-    var picks = featured(secs, pop, phone ? wonPhone : wonPc, phone);
-    if (!picks.length) return;
-    var f = el('div', 'bg-featured' + (phone ? ' bg-featured-phone' : ''));
-    var h = el('h2', '', f), t = document.querySelector('.u-carousel-item h1');
-    h.textContent = 'Featured';
-    if (t) { var cs = getComputedStyle(t); h.style.fontFamily = cs.fontFamily; h.style.fontStyle = cs.fontStyle; if (big) h.style.fontSize = cs.fontSize; }
-    var row = el('div', 'bg-frow', f);
-    picks.forEach(function (x) { row.appendChild(card(x.g, x.s, true, tagsOf(x.g, {}), phone)); });
-    host.insertBefore(f, before);
-    if (!phone) fwraps.push(f);
-  };
-  all.forEach(function (w) {
-    if (w.box && w.box.classList.contains('u-carousel-item')) addFeatured(w.inner, w.inner.querySelector('h1') || w.inner.firstChild, false, true);
-  });
-  if (tabs) addFeatured(tabs.parentNode, tabs, true, false);
   // the old tablet view was a copy of the site in an iframe; the grid covers tablets now
   slice(document.querySelectorAll('section iframe')).forEach(function (f) {
     if (/blobigames/i.test(f.src)) f.closest('section').remove();
@@ -307,11 +300,7 @@ function render(data, pop) {
     });
     ws.forEach(function (w) { w.inner.style.minHeight = max + 'px'; });
   };
-  var fitFeatured = function () {                   // PC featured rows as wide as the game columns of the visible slide
-    var vis = all.filter(function (w) { return w.wrap.clientWidth && w.box.classList.contains('u-carousel-item'); })[0];
-    if (vis) fwraps.forEach(function (f) { f.style.width = vis.grid.clientWidth + 'px'; });
-  };
-  var relayout = function () { all.forEach(layout); fitFeatured(); groups.forEach(even); placeArrows(); };
+  var relayout = function () { all.forEach(layout); groups.forEach(even); placeArrows(); };
   relayout();
   if (window.ResizeObserver) { var ro = new ResizeObserver(relayout); all.forEach(function (w) { ro.observe(w.wrap); }); }
   else window.addEventListener('resize', relayout);
