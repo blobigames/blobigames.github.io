@@ -53,6 +53,25 @@ then "Andere Spiele", then "Apps von Blobigames". Ads per section are in `adsLef
 - The clicks come from short.io (all game links are short.io links), updated every 6 hours. Nothing extra is tracked on the site.
 - Without click data (no API key yet, or the Worker not reachable) the order of `games.json` is used and there is no HOT/FAVORIT.
 
+## Design changes from Nicepage (header, footer, texts, head code)
+
+Games and ads do not need this: they come from `games.json`. For everything else you changed in Nicepage:
+
+1. Nicepage: export the site as HTML into a new, empty folder (e.g. `Documents\Blobigames HTML\Blobigames 2.5`).
+2. Open PowerShell and run (with the path of your export):
+
+   ```
+   cd C:\Users\robot\Desktop\blobigames-thumbnails\blobigames.github.io
+   python tools\from_nicepage.py "C:\Users\robot\Documents\Blobigames HTML\Blobigames 2.5"
+   ```
+
+   This only lists what would change. If the list looks right, run the same line again with ` --push` at the end.
+3. After 1–2 minutes: check the Actions tab on github.com (green ticks) and the site.
+
+The script keeps everything that only GitHub has: the new game cards, the GitHub titles, descriptions and Google
+tags of each page, the game list for Google, and the picture names. It never deletes files, and it refuses to push
+if the folder has changes that are not committed. Never upload a Nicepage export to GitHub by hand.
+
 ## If something goes wrong
 
 - **Page shows the old cards:** `games.json` has a mistake (usually a missing or extra comma, or a missing quote).
