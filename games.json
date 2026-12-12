@@ -39,7 +39,7 @@
         {"image":"images/ad-scootit.gif","link":"https://referral-blobigames.short.gy/scootit"}
       ],
       "games": [
-        {"name":"Bad Piggies","link":"https://blobigames.short.gy/bp","image":"images/bad-piggies.jpg","text":"Baue verrückte Fahrzeuge aus Kisten, Rädern und Raketen und bringe die Schweine ans Ziel!","tag":"neu"},
+        {"name":"Bad Piggies","link":"https://blobigames.short.gy/bp","image":"images/bad_piggies.jpg","text":"Baue verrückte Fahrzeuge aus Kisten, Rädern und Raketen und bringe die Schweine ans Ziel!","tag":"neu"},
         {"name":"Growden.io","link":"https://blobigames.short.gy/gio","image":"images/growden-io.jpg","text":"Pflanze, ernte und erweitere deinen Garten im Multiplayer!","tag":"neu"},
         {"name":"1v1.LOL","link":"https://blobigames.short.gy/1v1","image":"images/1v1-lol.jpg","text":"Baue und schiesse im Battle Royale, 1v1 oder Zone Wars!","tag":"neu"},
         {"name":"Clash of Armour","link":"https://blobigames.short.gy/coa","image":"images/clash-of-armour.jpg","text":"Steuere deinen Panzer und besiege gegnerische Panzer!","tag":"neu"},
