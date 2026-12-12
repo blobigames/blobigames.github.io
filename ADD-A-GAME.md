@@ -8,6 +8,7 @@ shortest column). You never need to move cards by hand, and you don't need Nicep
 
 1. **Short link:** in short.io, create `blobigames.short.gy/<name>` for the game.
 2. **Picture:** open the `images` folder on github.com → **Add file → Upload files** → drop the picture → **Commit changes**.
+   Name it after the game, small letters and dashes: `images/my-game.jpg` (ads: `images/ad-<name>.png`).
    A picture about 620×388 (16:10) is best. 4:3 pictures work too (see `format` below).
 3. **games.json:** open `games.json` → click the **pencil** (Edit). Copy a line of a similar game, paste it where
    the new game should appear, and change it (the order is mostly automatic, see "Order and tags" below):
@@ -44,8 +45,9 @@ then "Andere Spiele", then "Apps von Blobigames". Ads per section are in `adsLef
   Same number of clicks = the order in `games.json`.
 - **HOT** (orange): the 2 most clicked games of the **last 7 days**.
 - **FAVORIT** (green): the next 2 most clicked games of the **last 30 days**.
-- **Featured** (row of 3 at the top): every day 3 other games from the less clicked half of the last 30 days
-  (never NEU, HOT or FAVORIT games, never apps; on phones never PC-only games). Same 3 for everyone on the same day.
+- **Featured** (row of 3 at the top of each slide/tab): every day 3 games of that section from its less clicked half
+  of the last 30 days (never NEU, HOT or FAVORIT games, never apps; on phones never PC-only games). They are not
+  repeated in the grid below. Same 3 for everyone on the same day.
 - The Apps section is sorted too, but apps never get HOT/FAVORIT (`"awards": false`).
 - On phones and tablets the tags are small pills on the picture; phones only award games they can show.
 - The clicks come from short.io (all game links are short.io links), updated every 6 hours. Nothing extra is tracked on the site.
