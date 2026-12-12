@@ -38,11 +38,11 @@ css.textContent = [
   '.bg-card { position: relative; border-radius: 10px; background: #e0e5eb; color: #111 }',
   '.bg-pic { position: relative; display: block }',
   '.bg-pic img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px 10px 0 0; cursor: pointer; background: #cfd5dc }',
-  '.bg-scratch { position: absolute; left: 10px; top: 10px; padding: 0 5px 0 4px; background: #ffcd35; color: #111; font: 16px/22.4px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 1px; pointer-events: none }',
+  '.bg-scratch { position: absolute; left: 10px; top: 10px; padding: 0 6px; border-radius: 5px; background: #ffcd35; color: #111; font: 16px/22.4px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 1px; pointer-events: none }',
   '.bg-box { padding: 13px 17px 15px }',
   '.bg-head { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 11px; row-gap: 4px }',
   '.bg-card h4.bg-name { margin: 0; font: 20px/1.2 Arial, sans-serif; color: #111 }',
-  '.bg-tag { flex: none; margin-top: 1px; padding: 0 5px 0 4px; color: #fff; font: 16px/22.4px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 1px }',
+  '.bg-tag { flex: none; margin-top: 1px; padding: 0 6px; border-radius: 5px; color: #fff; font: 16px/22.4px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 1px }',
   '.bg-tag-neu { background: #f00 } .bg-tag-favorit { background: #00c00d } .bg-tag-hot { background: #ff7a00 }',
   '.bg-card p.bg-text { margin: 1px 0 0; font: 16px/1.6 Roboto, sans-serif; color: #111 }',
   '.bg-card a.bg-btn { display: inline-block; margin-top: 8px; padding: 12px 33px 14px; border-radius: 6px; background: #0084ff; color: #fff !important; font: 15px/1.4 "Open Sans", sans-serif; text-decoration: none !important }',
@@ -62,7 +62,7 @@ css.textContent = [
   '@media (max-width: 575px) { .bg-featured { padding: 8px 8px 10px } .bg-frow { gap: 6px } .u-tab-pane .bg-frow h4.bg-name { font-size: 13px } .u-tab-pane .bg-frow a.bg-btn { padding: 5px 10px 6px } .bg-featured .bm-heart { display: none } }',
   /* phone + tablet: tags as small pills on the picture (the heart is on the right) */
   '.bg-badges { position: absolute; left: 6px; top: 6px; right: 42px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none }',
-  '.bg-badges .bg-tag { margin: 0; padding: 3px 8px; border-radius: 999px; font: 700 12px/14px Roboto, sans-serif; letter-spacing: .5px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35) }',
+  '.bg-badges .bg-tag { margin: 0; padding: 3px 8px; border-radius: 5px; font: 700 12px/14px Roboto, sans-serif; letter-spacing: .5px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35) }',
   '@media (max-width: 575px) { .bg-badges .bg-tag { padding: 3px 6px; font-size: 10px; line-height: 12px } }',
   /* tablet + small laptop header (576-1199px): fish, name and button on one row, no overlap */
   '@media (min-width: 576px) and (max-width: 1199px) {',
@@ -77,6 +77,7 @@ css.textContent = [
   '}',
   /* phones: compact cards like before (title + button) */
   '@media (max-width: 575px) {',
+  '  :not(footer) > .u-sheet { width: calc(100% - 24px) !important }',   /* Nicepage keeps phones at 340px (wide empty sides on bigger phones); its footer is laid out for 340px */
   '  .bg-box { padding: 7px 8px 9px } .bg-card h4.bg-name { font-size: 15px; line-height: 1.25 }',
   '  .bg-card p.bg-text, .bg-scratch { display: none } .bg-tag { font-size: 11px; line-height: 16px; margin-top: 1px }',
   '  .bg-card a.bg-btn { margin-top: 6px; padding: 6px 16px 7px; font-size: 13px; line-height: 1.4 }',
