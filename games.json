@@ -3,11 +3,11 @@
     {
       "title": "Spiele von Blobigames",
       "adsLeft": [
-        {"image":"images/ad-scootit.gif","link":"https://referral-blobigames.short.gy/scootit"},
+        {"image":"images/ad-odesseygames.png","link":"https://referral-blobigames.short.gy/odesseygames"},
         {"image":"images/ad-lm.png","link":"https://referral-blobigames.short.gy/lm"}
       ],
       "adsRight": [
-        {"image":"images/ad-mmlr.png","link":"https://referral-blobigames.short.gy/mmlr"},
+        {"image":"images/ad-odesseygames.png","link":"https://referral-blobigames.short.gy/odesseygames"},
         {"text":"Hier könnte Ihre Werbung stehen","link":"mailto:advert.blobigames@outlook.com"}
       ],
       "games": [
@@ -29,12 +29,12 @@
     {
       "title": "Andere Spiele",
       "adsLeft": [
-        {"image":"images/ad-scootit.gif","link":"https://referral-blobigames.short.gy/scootit"},
+        {"image":"images/ad-odesseygames.png","link":"https://referral-blobigames.short.gy/odesseygames"},
         {"text":"Hier könnte Ihre Werbung stehen","link":"mailto:advert.blobigames@outlook.com"},
         {"image":"images/ad-scootit.gif","link":"https://referral-blobigames.short.gy/scootit"}
       ],
       "adsRight": [
-        {"image":"images/ad-mmlr.png","link":"https://referral-blobigames.short.gy/mmlr"},
+        {"image":"images/ad-odesseygames.png","link":"https://referral-blobigames.short.gy/odesseygames"},
         {"image":"images/ad-sn.png","link":"https://referral-blobigames.short.gy/sn"},
         {"image":"images/ad-scootit.gif","link":"https://referral-blobigames.short.gy/scootit"}
       ],
