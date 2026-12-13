@@ -98,6 +98,9 @@ function picture(img, src) {
 function hasGames(e) { return slice(e.querySelectorAll('[data-href], a[href]')).some(function (a) { return GAME_LINK.test(a.getAttribute('data-href') || a.getAttribute('href')); }); }
 function external(link) { return /^https?:/i.test(link) && new URL(link).host !== location.host; }
 
+// Texts are shown in the visitor's language by blobi-lang.js; T('...') marks texts for tools/translate.py.
+// Tag texts: T('Neu') T('Hot') T('Favorit')
+function T(s) { return window.blobiT ? window.blobiT(s) : s; }
 function card(g, sec, eager, tags, phone) {
   var c = el('div', 'bg-card');
   var pic = el('div', 'bg-pic', c), img = el('img', '', pic);
@@ -109,26 +112,26 @@ function card(g, sec, eager, tags, phone) {
   if (!eager) img.loading = 'lazy';
   img.setAttribute('data-href', g.link);           // Nicepage opens data-href links on click
   if (external(g.link)) img.setAttribute('data-target', '_blank');
-  if (g.scratch) el('span', 'bg-scratch', pic).textContent = 'Made with Scratch';
+  if (g.scratch) el('span', 'bg-scratch', pic).textContent = T('Made with Scratch');
   var box = el('div', 'bg-box', c), head = el('div', 'bg-head', box);
   el('h4', 'bg-name', head).textContent = g.name;
   var tagHost = tags.length && phone ? el('div', 'bg-badges', pic) : head;
-  tags.forEach(function (t) { el('span', 'bg-tag bg-tag-' + t.toLowerCase(), tagHost).textContent = t; });
+  tags.forEach(function (t) { el('span', 'bg-tag bg-tag-' + t.toLowerCase(), tagHost).textContent = T(t); });
   if (g.text) el('p', 'bg-text', box).textContent = g.text;
   var a = el('a', 'bg-btn', box);
   a.href = g.link;
   if (external(g.link)) { a.target = '_blank'; a.rel = 'noopener'; }
-  a.textContent = g.button || sec.button || 'Spielen';
+  a.textContent = T(g.button || sec.button || T('Spielen'));
   return c;
 }
 function ad(x) {
   var a = el('a', 'bg-ad' + (x.image ? '' : ' bg-ad-text'));
   a.href = x.link;
   if (external(x.link)) { a.target = '_blank'; a.rel = 'noopener sponsored'; }
-  if (x.image) { var i = el('img', '', a); picture(i, x.image); i.alt = 'Werbung'; i.loading = 'lazy'; }
+  if (x.image) { var i = el('img', '', a); picture(i, x.image); i.alt = T('Werbung'); i.loading = 'lazy'; }
   else {
     var p = el('span', '', a);   // one flex child, so the br makes a second column
-    el('span', '', p).textContent = x.text || 'Hier könnte Ihre Werbung stehen';
+    el('span', '', p).textContent = T(x.text || T('Hier könnte Ihre Werbung stehen'));
     if (/^mailto:/.test(x.link)) { el('br', '', p); el('strong', '', p).textContent = x.link.slice(7); }   // show the address, like the old Nicepage box
   }
   return a;
@@ -211,7 +214,7 @@ function build(host, sec, opts) {
   var picks = sec.awards === false ? [] : featured(sec, games, opts.pop, opts.won);
   if (picks.length) {
     var f = el('div', 'bg-featured', main);
-    el('div', 'bg-flabel', f).textContent = 'Featured';
+    el('div', 'bg-flabel', f).textContent = T('Featured');
     var row = el('div', 'bg-frow', f);
     picks.forEach(function (g) { row.appendChild(card(g, sec, opts.first, tagsOf(g, {}), opts.phone)); });
     games = games.filter(function (g) { return picks.indexOf(g) < 0; });   // not twice on the same slide

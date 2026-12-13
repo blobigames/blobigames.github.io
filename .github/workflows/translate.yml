@@ -1,0 +1,32 @@
+# Translates new German texts into English + Ukrainian (lang/en.json, lang/uk.json) after every change, and once a day
+# to finish a run that hit the translator's free daily limit. See tools/translate.py.
+name: Translations
+on:
+  push:
+    branches: [main]
+    paths: ['*.html', 'games.json', 'js/*.js', 'tools/translate.py']
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: translations
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/translate.py --check && python tools/translate.py
+        env:
+          MYMEMORY_EMAIL: ${{ secrets.MYMEMORY_EMAIL }}   # optional: raises the free limit to about 50000 characters a day
+      - run: |
+          git add lang
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Translations"
+          git pull --rebase
+          git push

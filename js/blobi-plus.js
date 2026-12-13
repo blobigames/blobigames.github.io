@@ -15,11 +15,14 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
 (function () {
   'use strict';
 
+  // Texts are shown in the visitor's language by blobi-lang.js; T('...') marks texts for tools/translate.py
+  function T(s) { return window.blobiT ? window.blobiT(s) : s; }
+
   /* ================= settings ================= */
   var CONFIG = {
-    placeholder: 'Spiel suchen \u2026',
-    emptyText: 'Kein Spiel gefunden \ud83d\ude15',
-    loadingText: 'Spiele werden geladen \u2026',
+    placeholder: T('Spiel suchen \u2026'),
+    emptyText: T('Kein Spiel gefunden'),   // + \ud83d\ude15
+    loadingText: T('Spiele werden geladen \u2026'),
     maxResults: 8,
     placement: 'header',   // 'header' = centred in the header automatically (no HTML element needed)
                            // 'snippet' = inside your HTML elements with class blobi-search
@@ -43,27 +46,27 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
     // (section), by words in their name + description (words, minus notWords), plus any extra link ends (games).
     // Texts are compared in lower case without accents (\u00fc = u, \u00e4 = a, \u00f6 = o).
     categories: [
-      { id: 'blobfisch', label: 'Blobfisch', icon: '\ud83d\udc1f', section: /spiele von blobigames/, words: /blobfisch|blobfish/ },
-      { id: 'shooter', label: 'Shooter', icon: '\ud83d\udd2b', words: /schiess|shooter|waffe|panzer|pistole|bogen|sniper/,
+      { id: 'blobfisch', label: T('Blobfisch'), icon: '\ud83d\udc1f', section: /spiele von blobigames/, words: /blobfisch|blobfish/ },
+      { id: 'shooter', label: T('Shooter'), icon: '\ud83d\udd2b', words: /schiess|shooter|waffe|panzer|pistole|bogen|sniper/,
         notWords: /fussball|tore\b/, games: ['blobfish-surivors'] },
-      { id: 'minecraft', label: 'Minecraft', icon: '\u26cf\ufe0f', words: /minecraft|blobcraft/ },
-      { id: 'multiplayer', label: 'Multiplayer', icon: '\ud83d\udc65', words: /multiplayer|online|gegen andere|im team|bots und spieler|freunde|1v1/,
+      { id: 'minecraft', label: T('Minecraft'), icon: '\u26cf\ufe0f', words: /minecraft|blobcraft/ },
+      { id: 'multiplayer', label: T('Multiplayer'), icon: '\ud83d\udc65', words: /multiplayer|online|gegen andere|im team|bots und spieler|freunde|1v1/,
         games: ['bs', 'mm', 'dti', 's'] },
-      { id: 'autos', label: 'Autos', icon: '\ud83c\udfce\ufe0f', words: /\bauto|\bfahr|rennen|motorrad|verfolgung|\bbike|\bdrive/,
+      { id: 'autos', label: T('Autos'), icon: '\ud83c\udfce\ufe0f', words: /\bauto|\bfahr|rennen|motorrad|verfolgung|\bbike|\bdrive/,
         notWords: /panzer|weiche autos/ },
-      { id: 'sport', label: 'Sport', icon: '\u26bd', words: /fussball|basketball|soccer|sport|tennis|golf|hockey/ },
-      { id: 'geschick', label: 'Geschick', icon: '\ud83e\udd98', words: /spring|hupf|klick|leertaste|schwing|\brolle\b|zerschneide|plattform|tippe|poppe|jump/,
+      { id: 'sport', label: T('Sport'), icon: '\u26bd', words: /fussball|basketball|soccer|sport|tennis|golf|hockey/ },
+      { id: 'geschick', label: T('Geschick'), icon: '\ud83e\udd98', words: /spring|hupf|klick|leertaste|schwing|\brolle\b|zerschneide|plattform|tippe|poppe|jump/,
         games: ['ld', 'gs'] },
-      { id: 'denken', label: 'Denken', icon: '\ud83e\udde9', words: /puzzle|tetris|schach|chess|kombiniere|blocke|ratsel|2048|verteidig|spielfeld|quiz/ },
-      { id: 'bauen', label: 'Bauen & Farmen', icon: '\ud83c\udf31', words: /\bbaue|bauen|ernte|farm|garten|pflanz|sandkasten|sandbox|fabrik|grabe|verarbeite/,
+      { id: 'denken', label: T('Denken'), icon: '\ud83e\udde9', words: /puzzle|tetris|schach|chess|kombiniere|blocke|ratsel|2048|verteidig|spielfeld|quiz/ },
+      { id: 'bauen', label: T('Bauen & Farmen'), icon: '\ud83c\udf31', words: /\bbaue|bauen|ernte|farm|garten|pflanz|sandkasten|sandbox|fabrik|grabe|verarbeite/,
         notWords: /battle royale|roboter|schiess/ },
-      { id: 'abenteuer', label: 'Abenteuer', icon: '\ud83d\udc7b', words: /horror|abenteuer|erkunde|morder|geheimnis/, notWords: /fahre/ },
-      { id: 'apps', label: 'Apps', icon: '\ud83d\udcf1', section: /\bapps\b/ }
+      { id: 'abenteuer', label: T('Abenteuer'), icon: '\ud83d\udc7b', words: /horror|abenteuer|erkunde|morder|geheimnis/, notWords: /fahre/ },
+      { id: 'apps', label: T('Apps'), icon: '\ud83d\udcf1', section: /\bapps\b/ }
     ],
-    hintText: 'Tippe einen Namen oder w\u00e4hle eine Kategorie.',
-    mineTitle: 'Meine Spiele',
+    hintText: T('Tippe einen Namen oder w\u00e4hle eine Kategorie.'),
+    mineTitle: T('Meine Spiele'),
     newSite: 'https://blobigames.nicepage.io/',   // "Zur neuen Seite" link; hidden on that site itself
-    allText: 'Alle'
+    allText: T('Alle')
   };
 
   /* ================= internals ================= */
@@ -82,7 +85,8 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
 
   function slice(list) { return Array.prototype.slice.call(list); }
   function clean(s) {
-    return (s || '').replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+    s = (s || '').replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+    return window.blobiDe ? window.blobiDe(s) : s;   // translated page (blobi-lang.js): read the German text, so categories still match
   }
   function norm(s) {
     return clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -364,7 +368,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
   function setCategory(id) {
     catId = id;
     var c = CONFIG.categories.filter(function (x) { return x.id === id; })[0];
-    var ph = c ? 'In \u00ab' + c.label + '\u00bb suchen \u2026' : CONFIG.placeholder;
+    var ph = c ? T('In \u00ab{}\u00bb suchen \u2026').replace('{}', T(c.label)) : T(CONFIG.placeholder);
     widgets.forEach(function (w) {
       w.input.placeholder = ph;
       w.input.setAttribute('aria-label', ph);
@@ -423,13 +427,13 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
     var input = document.createElement('input');
     input.className = 'bs-input';
     input.type = 'search';
-    input.placeholder = CONFIG.placeholder;
+    input.placeholder = T(CONFIG.placeholder);
     input.setAttribute('autocomplete', 'off');
     input.setAttribute('autocapitalize', 'off');
     input.setAttribute('spellcheck', 'false');
     input.setAttribute('enterkeyhint', 'search');
     input.setAttribute('role', 'combobox');
-    input.setAttribute('aria-label', CONFIG.placeholder);
+    input.setAttribute('aria-label', T(CONFIG.placeholder));
     input.setAttribute('aria-autocomplete', 'list');
     input.setAttribute('aria-expanded', 'false');
     input.setAttribute('aria-controls', id + '-list');
@@ -500,7 +504,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
       var t = document.createElement('div'); t.className = 'bs-title';
       highlight(t, g.title, query);
       txt.appendChild(t);
-      var subText = [g.cat, g.desc].filter(Boolean).join(' · ');
+      var subText = [T(g.cat), T(g.desc)].filter(Boolean).join(' · ');
       if (subText) {
         var s = document.createElement('div'); s.className = 'bs-sub'; s.textContent = subText;
         txt.appendChild(s);
@@ -529,7 +533,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
       var row = document.createElement('div');
       row.className = 'bs-chips';
       row.setAttribute('role', 'group');
-      row.setAttribute('aria-label', 'Kategorien');
+      row.setAttribute('aria-label', T('Kategorien'));
       var counts = countCats();
       [{ id: '', label: CONFIG.allText }].concat(CONFIG.categories).forEach(function (c) {
         if (c.id && !counts[c.id]) return;
@@ -537,7 +541,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
         b.type = 'button';
         b.className = 'bs-chip';
         b.setAttribute('aria-pressed', c.id === catId ? 'true' : 'false');
-        b.textContent = c.id ? c.icon + ' ' + c.label : c.label;
+        b.textContent = c.id ? c.icon + ' ' + T(c.label) : T(c.label);
         if (c.id) {
           var n = document.createElement('span'); n.className = 'bs-n'; n.textContent = counts[c.id];
           b.appendChild(n);
@@ -556,31 +560,31 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
       box.innerHTML = '';
       items = [];
       active = -1;
-      if (!ready) { if (q) { message(CONFIG.loadingText); open(); } else close(); return; }
+      if (!ready) { if (q) { message(T(CONFIG.loadingText)); open(); } else close(); return; }
       chips();
       if (!catId) box.querySelector('.bs-chips').scrollLeft = chipScroll;
       var results;
       if (q) {
         results = search(query);
-        if (!results.length) message(CONFIG.emptyText);
+        if (!results.length) message(T(CONFIG.emptyText) + ' \ud83d\ude15');
       } else if (catId) {
         results = index.filter(function (g) { return inCat(g) && available(g); });
       } else {
         results = myGames();
         if (results.length) {
-          label(CONFIG.mineTitle, stored('blobi-recent').length ? 'Verlauf l\u00f6schen' : '', function () {
+          label(T(CONFIG.mineTitle), stored('blobi-recent').length ? T('Verlauf l\u00f6schen') : '', function () {
             try { localStorage.removeItem('blobi-recent'); } catch (e) {}
                         render();
             input.focus();
           });
-        } else message(CONFIG.hintText);
+        } else message(T(CONFIG.hintText));
       }
       results.forEach(function (g) { addItem(g, query); });
       if (!q && !catId && newSiteUrl()) {          // small link to the new site at the bottom
         var ns = document.createElement('a');
         ns.className = 'bs-newsite';
         ns.href = CONFIG.newSite;
-        ns.textContent = 'Zur neuen Blobigames-Seite \u2192';
+        ns.textContent = T('Zur neuen Blobigames-Seite') + ' \u2192';
         box.appendChild(ns);
       }
       open();
@@ -715,7 +719,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
       var fab = document.createElement('button');
       fab.type = 'button';
       fab.className = 'bs-fab';
-      fab.setAttribute('aria-label', 'Spiele durchsuchen');
+      fab.setAttribute('aria-label', T('Spiele durchsuchen'));
       fab.innerHTML = SEARCH_SVG;
       document.body.appendChild(fab);
       var w = createWidget(panel, function () { panel.classList.remove('bs-open'); fab.style.display = ''; });
@@ -746,13 +750,15 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
     else init();
   }
   // blobi-grid.js builds the cards from games.json first; read the page once they are in
-  if (window.blobiGridReady) window.blobiGridReady.then(start, start); else start();
+  // and wait for the translations (blobi-lang.js) when the page is shown in another language
+  Promise.all([window.blobiGridReady, window.blobiLangReady]).then(start, start);
 })();
 
 
 /* ================= MEINE SPIELE: hearts + remembering played games (this device only); the search box shows them ================= */
 (function () {
   'use strict';
+  function T(s) { return window.blobiT ? window.blobiT(s) : s; }
   var MAX_RECENT = 12;
   var FAV_STORE = 'blobi-favs', RECENT_STORE = 'blobi-recent';   // the search box reads these too
   var HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" ' +
@@ -801,8 +807,8 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
   function paintHeart(b) {
     var k = b.getAttribute('data-bm-key'), on = favs.indexOf(k) !== -1, g = byKey[k];
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.setAttribute('aria-label', (on ? 'Aus Favoriten entfernen: ' : 'Zu Favoriten hinzufügen: ') + (g ? g.title : ''));
-    b.title = on ? 'Aus Favoriten entfernen' : 'Zu Favoriten';
+    b.setAttribute('aria-label', (on ? T('Aus Favoriten entfernen') : T('Zu Favoriten hinzufügen')) + ': ' + (g ? g.title : ''));
+    b.title = on ? T('Aus Favoriten entfernen') : T('Zu Favoriten');
   }
   function heartsOnPage() {
     var ro = window.ResizeObserver ? new ResizeObserver(function (list) { list.forEach(function (x) { place(x.target); }); }) : null;

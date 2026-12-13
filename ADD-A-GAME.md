@@ -72,6 +72,16 @@ The script keeps everything that only GitHub has: the new game cards, the GitHub
 tags of each page, the game list for Google, and the picture names. It never deletes files, and it refuses to push
 if the folder has changes that are not committed. Never upload a Nicepage export to GitHub by hand.
 
+## English and Ukrainian (automatic)
+
+Visitors see the site in German, English or Ukrainian (the browser's language; a 🌐 menu at the bottom left changes it).
+You write everything in German as before. After every change on GitHub, the "Translations" action translates new texts
+once and saves them in `lang/en.json` and `lang/uk.json` (Actions tab: a run named "Translations").
+- A bad translation: edit it in `lang/en.json` / `lang/uk.json` on github.com. Your fix is kept.
+- Game names are never translated. A text in "quotes" (the team nicknames) neither.
+- Texts changed only in Nicepage are translated after the next export to GitHub (tools/from_nicepage.py).
+- Free translator limit: about 5000 characters a day. If a run hits it, the rest follows the next day by itself.
+
 ## If something goes wrong
 
 - **Page shows the old cards:** `games.json` has a mistake (usually a missing or extra comma, or a missing quote).
@@ -92,3 +102,6 @@ if the folder has changes that are not committed. Never upload a Nicepage export
 - The old hand-placed Nicepage cards stay in the Nicepage project as a fallback; the script replaces them in the browser.
 - The what's-new tour must start after `window.blobiGridReady` and find boxes with `.u-group, .bg-box`.
 - Test page: https://blobigames.github.io/preview/ = repo blobigames/preview, its index.html is a copy of this index.html plus blobi-grid.js (not indexed; builder: Desktop/blobigames-thumbnails/blobigames-thumbnails/tools/mkpreview.py).
+- Languages: js/blobi-lang.js (loads before blobi-grid.js; dictionary lang/<code>.json, made by tools/translate.py via MyMemory,
+  workflow .github/workflows/translate.yml). Texts made by the scripts must be written as T('German text') so the tool finds them.
+  blobi-plus.js reads the German text back (window.blobiDe), so the search categories work in every language.
