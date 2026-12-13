@@ -10,18 +10,23 @@
 #   - per page: <title>, description, robots (index / noindex), canonical, og:* and twitter:* tags of the current GitHub file
 #   - the game cards from games.json (js/head-snippet.html loader instead of the old blobi-plus.js tag) and the what's-new tour patch
 #   - the game list for Google (ItemList), made fresh from games.json
+#   - index: the script that loads the carousel pictures late (fast first paint)
 #   - picture names: a picture that GitHub already has (same content) keeps its GitHub name
+#   - the logo's alt text "Blobigames Logo"; Nicepage's empty "u-backlink" strip is left out
+#   - Nicepage's demo blog/ and products/ pages are not copied (untick "Include Blog Posts" and
+#     "Include E-Commerce Products" when exporting, then they are not even made)
 #   - files Nicepage does not make (games.json, js/, tools/, robots.txt, sitemap.xml, ...) are never touched; nothing is deleted
 import hashlib, json, os, re, subprocess, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + os.sep
 SITE = 'https://blobigames.github.io/'
-COPY_DIRS = ('images', 'intlTelInput', 'blog', 'products')
+COPY_DIRS = ('images', 'intlTelInput')
 NEVER = {'robots.txt', 'sitemap.xml', 'games.json'}
 # head tags that belong to GitHub: taken from the current GitHub file, not from Nicepage
 OWNED = [r'<title>.*?</title>', r'<meta name="(?:description|robots|keywords)"[^>]*>', r'<link rel="canonical"[^>]*>',
          r'<meta property="og:(?!site_name)[^"]*"[^>]*>', r'<meta name="twitter:[^"]*"[^>]*>',
-         r'<script type="application/ld\+json">\s*\{\s*"@context":\s*"https?://schema.org",\s*"@type":\s*"Organization".*?</script>']
+         r'<script type="application/ld\+json">\s*\{\s*"@context":\s*"https?://schema.org",\s*"@type":\s*"Organization".*?</script>',
+         r'<script>/\* Blobigames: carousel images are lazy.*?</script>']
 ITEMLIST = re.compile(r'\s*<script type="application/ld\+json">\s*\{\s*"@context":\s*"https://schema.org",\s*"@type":\s*"ItemList".*?</script>', re.S)
 
 
@@ -55,6 +60,8 @@ def page(name, h, old, pics):
         ohead = old[:old.find('</head>')]
         mine = [m.group(0) for pat in OWNED for m in re.finditer(pat, ohead, re.S)]
         mine.sort(key=ohead.find)
+        if '"Organization"' in head:   # Nicepage's head code already has it (in its "@graph" block)
+            mine = [t for t in mine if '"Organization"' not in t]
         if mine:
             head = head.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n    ' + '\n    '.join(mine), 1)
     head = ITEMLIST.sub('', head)
@@ -74,10 +81,30 @@ def page(name, h, old, pics):
                             "var runInit = function () { setTimeout(init, 300); }, whenReady = function () { if (window.blobiGridReady) window.blobiGridReady.then(runInit, runInit); else runInit(); };\n  if (document.readyState !== 'loading') whenReady(); else document.addEventListener('DOMContentLoaded', whenReady);")
         # old hand-placed cards are hidden behind the new ones: lazy pictures, so they are not downloaded
         body = re.sub(r'<img (?![^>]*loading=)', '<img loading="lazy" ', body)
+    body = re.sub(r'<img (?![^>]*\balt=)([^>]*class="u-logo-image)', r'<img alt="Blobigames Logo" \1', body)
+    body = re.sub(r'\s*<section class="u-backlink[^"]*">.*?</section>', '', body, flags=re.S)
     return pics(head + body)
 
 
+def check():
+    """python tools/from_nicepage.py --check : tests page() on a small made-up page"""
+    org = '<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "B"}</script>'
+    lazy = "<script>/* Blobigames: carousel images are lazy, x */go();</script>"
+    old = '<head><meta charset="utf-8">\n<title>GH</title>\n' + org + '\n' + lazy + '\n</head><body></body>'
+    np = ('<head><meta charset="utf-8">\n<title>NP</title>\n<script type="application/ld+json">{"@graph": [{"@type": "Organization"}]}</script>\n</head>'
+          '<body><img src="images/l.png" class="u-logo-image u-logo-image-1"><img alt="x" src="a.png" class="u-logo-image">'
+          '\n<section class="u-backlink u-clearfix u-grey-80"><a>Website Builder</a></section></body>')
+    out = page('contact.html', np, old, lambda s: s)
+    assert '<title>GH</title>' in out and 'NP' not in out, out
+    assert out.count('"Organization"') == 1 and org not in out, out
+    assert lazy in out and 'u-backlink' not in out, out
+    assert '<img alt="Blobigames Logo" src="images/l.png"' in out and '<img alt="x"' in out, out
+    print('ok')
+
+
 def main():
+    if sys.argv[1:] == ['--check']:
+        return check()
     if len(sys.argv) < 2:
         sys.exit('usage: python tools/from_nicepage.py "<Nicepage export folder>" [--push]')
     src = os.path.abspath(sys.argv[1]) + os.sep

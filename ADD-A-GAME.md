@@ -57,7 +57,13 @@ then "Andere Spiele", then "Apps von Blobigames". Ads per section are in `adsLef
 
 Games and ads do not need this: they come from `games.json`. For everything else you changed in Nicepage:
 
-1. Nicepage: export the site as HTML into a new, empty folder (e.g. `Documents\Blobigames HTML\Blobigames 2.5`).
+1. Nicepage: export the site as HTML into a new, empty folder:
+   - top right **Publish** → **HTML** tab, Export: **Folder**
+   - Folder Name: a new name (e.g. `Blobigames 2.6`), Path: `C:\Users\robot\Documents\Blobigames HTML`
+   - untick **Include Blog Posts**, **Include E-Commerce Products** and **Generate Sitemap** (GitHub has its own sitemap)
+   - **Export HTML** → in the Premium popup click **Export** (the free export is enough) → **OK** on the
+     "Invalid Product" and "Contact Form Submissions" notices. "File already exists. Overwrite?" only comes when the
+     folder name is already used: then Cancel and pick a new name.
 2. Open PowerShell and run (with the path of your export):
 
    ```
@@ -69,7 +75,8 @@ Games and ads do not need this: they come from `games.json`. For everything else
 3. After 1–2 minutes: check the Actions tab on github.com (green ticks) and the site.
 
 The script keeps everything that only GitHub has: the new game cards, the GitHub titles, descriptions and Google
-tags of each page, the game list for Google, and the picture names. It never deletes files, and it refuses to push
+tags of each page, the game list for Google, the picture names, the logo's alt text and the late-loading
+carousel pictures. It leaves out Nicepage's demo blog/shop pages and its empty grey strip under the footer. It never deletes files, and it refuses to push
 if the folder has changes that are not committed. Never upload a Nicepage export to GitHub by hand.
 
 ## English and Ukrainian (automatic)
