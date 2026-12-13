@@ -156,6 +156,7 @@ css.textContent = [
   '.bg-wrap { position: relative; box-sizing: border-box; display: flex; align-items: flex-start; gap: ' + RAIL_GAP + 'px; margin: 20px auto 40px; text-align: left }',
   '.u-carousel .bg-wrap { width: min(' + (3 * 310 + 2 * COL_GAP + 2 * (RAIL + RAIL_GAP)) + 'px, calc(100vw - 40px)); margin-left: 50%; transform: translateX(-50%) }',
   '.u-tab-pane .bg-wrap { width: 100%; margin: 12px 0 24px }',
+  '.u-tab-pane .u-container-layout:has(> .bg-wrap) { min-height: 0 !important }',   // Nicepage kept the old cards\' height (2944px): empty space under the new cards
   '.bg-rail { flex: none; width: ' + RAIL + 'px; display: none; flex-direction: column; gap: ' + GAP + 'px }',
   '.bg-wrap.bg-rails .bg-rail { display: flex }',
   '.bg-ad { display: block; width: ' + RAIL + 'px; height: 490px; box-sizing: border-box; border: 2px solid #b5b9bf; border-radius: 10px; overflow: hidden; background: #e0e5eb }',
