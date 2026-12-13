@@ -62,13 +62,12 @@
 
   function switcher() {
     var css = document.createElement('style');
-    css.textContent = '.bl-lang { position: fixed; left: 14px; bottom: 18px; z-index: 2147481000; margin: 0; padding: 7px 10px;' +
+    css.textContent = '.bl-lang { position: fixed; left: 14px; bottom: calc(18px + var(--bl-up, 0px)); z-index: 2147481000; margin: 0; padding: 7px 10px;' +
       ' border: 2px solid #d9d9e0; border-radius: 999px; background: #fff; color: #1d1d1f; font: 600 14px/1.2 Roboto, Arial, sans-serif;' +
       ' box-shadow: 0 4px 12px rgba(0, 0, 0, .18); cursor: pointer; transition: transform .25s, opacity .25s }' +
       '.bl-lang.bl-away:not(:focus) { transform: translateY(160%); opacity: 0; pointer-events: none }' +
       '.bl-lang:focus-visible { outline: 2px solid #e8508f; outline-offset: 2px }' +
-      'body:has(.bwn-fab.on) .bl-lang { bottom: 72px }' +   /* above the "what's new" tour button */
-      'footer.u-footer { padding-bottom: 60px } body:has(.bwn-fab.on) footer.u-footer { padding-bottom: 116px }';   /* room under the footer text, so the button does not cover it */
+      'body:has(.bwn-fab.on) .bl-lang { bottom: calc(72px + var(--bl-up, 0px)) }';   /* above the "what's new" tour button */
     document.head.appendChild(css);
     var sel = document.createElement('select');
     sel.className = 'bl-lang';
@@ -86,8 +85,14 @@
     });
     document.body.appendChild(sel);
     // out of the way while scrolling down (it would cover text), back when scrolling up or at the top
-    var lastY = scrollY;
+    var lastY = scrollY, foot = document.querySelector('footer.u-footer');
+    function lift() {   // sit on top of the footer instead of covering its email (no extra padding under the footer)
+      var top = foot ? foot.getBoundingClientRect().top : innerHeight;
+      sel.style.setProperty('--bl-up', Math.max(0, innerHeight - top) + 'px');
+    }
+    lift(); addEventListener('resize', lift); addEventListener('load', lift);
     addEventListener('scroll', function () {
+      lift();
       var y = scrollY;
       if (Math.abs(y - lastY) < 8) return;
       sel.classList.toggle('bl-away', y > lastY && y > 80);
@@ -157,6 +162,16 @@ css.textContent = [
   '.u-carousel .bg-wrap { width: min(' + (3 * 310 + 2 * COL_GAP + 2 * (RAIL + RAIL_GAP)) + 'px, calc(100vw - 40px)); margin-left: 50%; transform: translateX(-50%) }',
   '.u-tab-pane .bg-wrap { width: 100%; margin: 12px 0 24px }',
   '.u-tab-pane .u-container-layout:has(> .bg-wrap) { min-height: 0 !important }',   // Nicepage kept the old cards\' height (2944px): empty space under the new cards
+  '.u-tabs > .u-tab-list > li { display: flex } .u-tabs > .u-tab-list > li > .u-tab-link { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center }',   // all tabs as tall as the longest label (2-3 lines in Ukrainian), label centred, active pink fills the tab
+  '.u-carousel .bg-wrap { margin-top: 36px }',   // heading band: as much room below the big heading as above it (34px margin + font space above the letters)
+  /* team page: name + role below the circle, the Greek letter centred in it (Nicepage pulled them over the circle with negative margins, which broke when texts wrap) */
+  '.u-container-layout:has(> .u-image-circle) { display: grid; justify-items: center }',
+  '.u-container-layout:has(> .u-image-circle) > .u-image-circle, .u-container-layout:has(> .u-image-circle) > .u-title { grid-area: 1 / 1; margin: 0 }',
+  '.u-container-layout:has(> .u-image-circle) > .u-title { align-self: center }',
+  '.u-container-layout:has(> .u-image-circle) > .u-group { grid-row: 2; width: 100%; margin: 16px 0 0 }',
+  '.u-container-layout:has(> .u-image-circle) > .u-group .u-text { margin-left: 8px; margin-right: 8px; text-align: center }',
+  /* team page, tablet + phone: the 8 "Code-Name" lines were placed with negative margins and overlapped/wrapped; a plain grid instead */
+  '@media (max-width: 1199px) { .u-layout-cell > .u-container-layout:has(> p.u-text:nth-child(8)) { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 4px 24px; align-content: start } .u-layout-cell > .u-container-layout:has(> p.u-text:nth-child(8)) > p.u-text { margin: 0 !important } .u-layout-row:has(.u-rotation-parent) .u-layout-cell-1 .u-text-1 { font-size: 1.5rem } }',   // + smaller labels, "Code contributions:" ran into the links at 768px
   '.bg-rail { flex: none; width: ' + RAIL + 'px; display: none; flex-direction: column; gap: ' + GAP + 'px }',
   '.bg-wrap.bg-rails .bg-rail { display: flex }',
   '.bg-ad { display: block; width: ' + RAIL + 'px; height: 490px; box-sizing: border-box; border: 2px solid #b5b9bf; border-radius: 10px; overflow: hidden; background: #e0e5eb }',
