@@ -42,10 +42,11 @@ css.textContent = [
   '.bg-box { padding: 13px 17px 15px }',
   '.bg-head { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 11px; row-gap: 4px }',
   '.bg-card h4.bg-name { margin: 0; font: 20px/1.2 Arial, sans-serif; color: #111 }',
-  '.bg-tag { flex: none; margin-top: 2px; padding: 3px 8px; border-radius: 6px; color: #fff; font: 700 12px/14px Roboto, sans-serif; text-transform: uppercase; letter-spacing: .5px }',   /* centred on the first line of the name (24px) */
+  '.bg-tag { flex: none; margin-top: 2px; padding: 3.2px 8px 2.8px; border-radius: 6px; color: #fff; font: 700 12px/14px Roboto, sans-serif; text-transform: uppercase; letter-spacing: .5px }',   /* centred on the first line of the name (24px) */
   '.bg-tag-neu { background: #f00 } .bg-tag-favorit { background: #00c00d } .bg-tag-hot { background: #ff7a00 }',
   '.bg-card p.bg-text { margin: 1px 0 0; font: 16px/1.6 Roboto, sans-serif; color: #111 }',
-  '.bg-card a.bg-btn { display: inline-block; margin-top: 8px; padding: 12px 33px 14px; border-radius: 6px; background: #0084ff; color: #fff !important; font: 15px/1.4 "Open Sans", sans-serif; text-decoration: none !important }',
+  /* text paddings: the fonts leave more room above the letters than below, so top + bottom differ to centre them */
+  '.bg-card a.bg-btn { display: inline-block; margin-top: 8px; padding: 12.85px 33px 13.15px; border-radius: 6px; background: #0084ff; color: #fff !important; font: 15px/1.4 "Open Sans", sans-serif; text-decoration: none !important }',
   '.bg-card a.bg-btn:hover { background: #006fd6 }',
   /* Featured row on top of each slide/tab's games */
   '.bg-main { flex: 1; min-width: 0 }',
@@ -58,12 +59,12 @@ css.textContent = [
   '.u-tab-pane .bg-frow .bg-scratch, .u-tab-pane .bg-frow .bm-heart { display: none }',
   /* phone + tablet: Featured cards without the description, so 3 fit in a row */
   '.u-tab-pane .bg-frow .bg-text { display: none } .u-tab-pane .bg-frow .bg-box { padding: 8px 10px 10px } .u-tab-pane .bg-frow h4.bg-name { font-size: 16px; margin-bottom: 6px }',
-  '.u-tab-pane .bg-frow a.bg-btn { padding: 6px 14px 7px; font-size: 13px }',
-  '@media (max-width: 575px) { .bg-featured { padding: 8px 8px 10px } .bg-frow { gap: 6px } .u-tab-pane .bg-frow h4.bg-name { font-size: 13px } .u-tab-pane .bg-frow a.bg-btn { padding: 5px 10px 6px } .bg-featured .bm-heart { display: none } }',
+  '.u-tab-pane .bg-frow a.bg-btn { padding: 6.75px 14px 6.25px; font-size: 13px }',
+  '@media (max-width: 575px) { .bg-featured { padding: 8px 8px 10px } .bg-frow { gap: 6px } .u-tab-pane .bg-frow h4.bg-name { font-size: 13px } .u-tab-pane .bg-frow a.bg-btn { padding: 5.75px 10px 5.25px } .bg-featured .bm-heart { display: none } }',
   /* phone + tablet: tags as small pills on the picture (the heart is on the right) */
   '.bg-badges { position: absolute; left: 6px; top: 6px; right: 42px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none }',
-  '.bg-badges .bg-tag { margin: 0; padding: 3px 8px; border-radius: 6px; font: 700 12px/14px Roboto, sans-serif; letter-spacing: .5px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35) }',
-  '@media (max-width: 575px) { .bg-badges .bg-tag { padding: 3px 6px; font-size: 10px; line-height: 12px } }',
+  '.bg-badges .bg-tag { margin: 0; padding: 3.2px 8px 2.8px; border-radius: 6px; font: 700 12px/14px Roboto, sans-serif; letter-spacing: .5px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35) }',
+  '@media (max-width: 575px) { .bg-badges .bg-tag { padding: 3.15px 6px 2.85px; font-size: 10px; line-height: 12px } }',
   /* tablet + small laptop header (576-1199px): fish, name and button on one row, no overlap */
   '@media (min-width: 576px) and (max-width: 1199px) {',
   '  #header .u-sheet-1 { min-height: 0 !important }',
@@ -80,19 +81,8 @@ css.textContent = [
   '  :not(footer) > .u-sheet { width: calc(100% - 24px) !important }',   /* Nicepage keeps phones at 340px (wide empty sides on bigger phones); its footer is laid out for 340px */
   '  .bg-box { padding: 7px 8px 9px } .bg-card h4.bg-name { font-size: 15px; line-height: 1.25 }',
   '  .bg-card p.bg-text, .bg-scratch { display: none } .bg-tag { font-size: 11px; line-height: 16px; margin-top: 1px }',
-  '  .bg-card a.bg-btn { margin-top: 6px; padding: 6px 16px 7px; font-size: 13px; line-height: 1.4 }',
+  '  .bg-card a.bg-btn { margin-top: 6px; padding: 6.75px 16px 6.25px; font-size: 13px; line-height: 1.4 }',
   '  .bg-grid { gap: 10px } .bg-col { gap: 10px }',
-  '}',
-  /* button + tag texts exactly in the middle: trim the font's empty space above the capitals and below the baseline,
-     then equal padding (same heights as above). Browsers without text-box (Firefox) keep the rules above. */
-  '@supports (text-box: trim-both cap alphabetic) {',
-  '  .bg-card a.bg-btn, .bg-tag { text-box: trim-both cap alphabetic }',
-  '  .bg-card a.bg-btn { padding: 18px 33px } .bg-tag, .bg-badges .bg-tag { padding: 5.75px 8px }',
-  '  .u-tab-pane .bg-frow a.bg-btn { padding: 11px 14px }',
-  '  @media (max-width: 575px) {',
-  '    .bg-card a.bg-btn { padding: 11px 16px } .u-tab-pane .bg-frow a.bg-btn { padding: 10px }',
-  '    .bg-tag { padding: 7.1px 8px } .bg-badges .bg-tag { padding: 5.45px 6px }',
-  '  }',
   '}'
 ].join('\n');
 (document.head || document.documentElement).appendChild(css);
