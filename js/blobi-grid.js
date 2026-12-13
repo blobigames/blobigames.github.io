@@ -64,9 +64,11 @@
     var css = document.createElement('style');
     css.textContent = '.bl-lang { position: fixed; left: 14px; bottom: 18px; z-index: 2147481000; margin: 0; padding: 7px 10px;' +
       ' border: 2px solid #d9d9e0; border-radius: 999px; background: #fff; color: #1d1d1f; font: 600 14px/1.2 Roboto, Arial, sans-serif;' +
-      ' box-shadow: 0 4px 12px rgba(0, 0, 0, .18); cursor: pointer }' +
+      ' box-shadow: 0 4px 12px rgba(0, 0, 0, .18); cursor: pointer; transition: transform .25s, opacity .25s }' +
+      '.bl-lang.bl-away:not(:focus) { transform: translateY(160%); opacity: 0; pointer-events: none }' +
       '.bl-lang:focus-visible { outline: 2px solid #e8508f; outline-offset: 2px }' +
-      'body:has(.bwn-fab.on) .bl-lang { bottom: 72px }';   /* above the "what's new" tour button */
+      'body:has(.bwn-fab.on) .bl-lang { bottom: 72px }' +   /* above the "what's new" tour button */
+      '@media (max-width: 575px) { footer.u-footer { padding-bottom: 60px } body:has(.bwn-fab.on) footer.u-footer { padding-bottom: 116px } }';   /* phone: room under the footer text, so the button does not cover it */
     document.head.appendChild(css);
     var sel = document.createElement('select');
     sel.className = 'bl-lang';
@@ -83,6 +85,14 @@
       if (u !== location.href) location.href = u; else location.reload();
     });
     document.body.appendChild(sel);
+    // out of the way while scrolling down (it would cover text), back when scrolling up or at the top
+    var lastY = scrollY;
+    addEventListener('scroll', function () {
+      var y = scrollY;
+      if (Math.abs(y - lastY) < 8) return;
+      sel.classList.toggle('bl-away', y > lastY && y > 80);
+      lastY = y;
+    }, { passive: true });
   }
 
   var domReady = new Promise(function (ok) {
