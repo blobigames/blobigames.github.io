@@ -75,8 +75,7 @@ Games and ads do not need this: they come from `games.json`. For everything else
 3. After 1–2 minutes: check the Actions tab on github.com (green ticks) and the site.
 
 The script keeps everything that only GitHub has: the new game cards, the GitHub titles, descriptions and Google
-tags of each page, the game list for Google, the picture names, the logo's alt text and the late-loading
-carousel pictures. It leaves out Nicepage's demo blog/shop pages and its empty grey strip under the footer. It never deletes files, and it refuses to push
+tags of each page, the game list for Google, the picture names and the logo's alt text. It leaves out Nicepage's demo blog/shop pages and its empty grey strip under the footer. It never deletes files, and it refuses to push
 if the folder has changes that are not committed. Never upload a Nicepage export to GitHub by hand.
 
 ## English and Ukrainian (automatic)
