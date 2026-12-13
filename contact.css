@@ -1,93 +1,33 @@
  .u-section-1 {
-  background-image: url("images/image191.png");
-  background-position: 50% 100%;
-  background-size: cover;
-}
-
-.u-section-1 .u-sheet-1 {
-  min-height: 444px;
-}
-
-.u-section-1 .u-text-1 {
-  font-size: 3rem;
-  margin: 36px auto 0;
-}
-
-.u-section-1 .u-custom-html-1 {
-  height: auto;
-  min-height: 288px;
-  width: 527px;
-  margin: 34px auto;
-}
-
-@media (max-width: 1199px) {
-  .u-section-1 .u-sheet-1 {
-    min-height: 366px;
-  }
-
-  .u-section-1 .u-text-1 {
-    margin-top: 98px;
-  }
-}
-
-@media (max-width: 991px) {
-  .u-section-1 .u-sheet-1 {
-    min-height: 280px;
-  }
-}
-
-@media (max-width: 767px) {
-  .u-section-1 .u-sheet-1 {
-    min-height: 210px;
-  }
-
-  .u-section-1 .u-text-1 {
-    margin-top: 92px;
-  }
-}
-
-@media (max-width: 575px) {
-  .u-section-1 .u-sheet-1 {
-    min-height: 132px;
-  }
-
-  .u-section-1 .u-text-1 {
-    font-size: 1.5rem;
-  }
-
-  .u-section-1 .u-custom-html-1 {
-    width: 340px;
-  }
-} .u-section-2 {
   background-image: url("images/image19.png");
   background-position: 50% 0%;
   background-size: cover;
 }
 
-.u-section-2 .u-sheet-1 {
+.u-section-1 .u-sheet-1 {
   min-height: 613px;
 }
 
-.u-section-2 .u-text-1 {
+.u-section-1 .u-text-1 {
   font-size: 3rem;
   width: 579px;
-  margin: 0 auto;
+  margin: 50px auto 0;
 }
 
-.u-section-2 .u-form-1 {
+.u-section-1 .u-form-1 {
   height: 483px;
   background-image: none;
   width: 728px;
   --color-var: #ffffff33;
   --radius: 12px;
-  margin: 33px auto 44px;
+  margin: 34px auto 44px;
 }
 
-.u-section-2 .u-form-group-4 {
+.u-section-1 .u-form-group-4 {
   margin-left: 0;
 }
 
-.u-section-2 .u-btn-1 {
+.u-section-1 .u-btn-1 {
   border-style: none;
   font-weight: 700;
   text-transform: uppercase;
@@ -99,53 +39,52 @@
 }
 
 @media (max-width: 1199px) {
-  .u-section-2 .u-sheet-1 {
+  .u-section-1 .u-sheet-1 {
     min-height: 505px;
   }
 
-  .u-section-2 .u-text-1 {
+  .u-section-1 .u-text-1 {
     margin-top: 98px;
   }
 }
 
 @media (max-width: 991px) {
-  .u-section-2 .u-sheet-1 {
+  .u-section-1 .u-sheet-1 {
     min-height: 387px;
   }
 
-  .u-section-2 .u-form-1 {
+  .u-section-1 .u-form-1 {
     width: 720px;
   }
 }
 
 @media (max-width: 767px) {
-  .u-section-2 .u-sheet-1 {
-    min-height: 290px;
+  .u-section-1 .u-sheet-1 {
+    min-height: 700px;
   }
 
-  .u-section-2 .u-text-1 {
-    margin-top: -72px;
+  .u-section-1 .u-text-1 {
     width: 540px;
+    margin-top: 30px;
   }
 
-  .u-section-2 .u-form-1 {
+  .u-section-1 .u-form-1 {
     width: 540px;
     margin-bottom: -72px;
   }
 }
 
 @media (max-width: 575px) {
-  .u-section-2 .u-sheet-1 {
-    min-height: 183px;
+  .u-section-1 .u-sheet-1 {
+    min-height: 441px;
   }
 
-  .u-section-2 .u-text-1 {
+  .u-section-1 .u-text-1 {
     font-size: 1.5rem;
-    margin-top: 10px;
     width: 340px;
   }
 
-  .u-section-2 .u-form-1 {
+  .u-section-1 .u-form-1 {
     width: 340px;
     margin-bottom: 10px;
   }
