@@ -82,6 +82,17 @@ css.textContent = [
   '  .bg-card p.bg-text, .bg-scratch { display: none } .bg-tag { font-size: 11px; line-height: 16px; margin-top: 1px }',
   '  .bg-card a.bg-btn { margin-top: 6px; padding: 6px 16px 7px; font-size: 13px; line-height: 1.4 }',
   '  .bg-grid { gap: 10px } .bg-col { gap: 10px }',
+  '}',
+  /* button + tag texts exactly in the middle: trim the font's empty space above the capitals and below the baseline,
+     then equal padding (same heights as above). Browsers without text-box (Firefox) keep the rules above. */
+  '@supports (text-box: trim-both cap alphabetic) {',
+  '  .bg-card a.bg-btn, .bg-tag { text-box: trim-both cap alphabetic }',
+  '  .bg-card a.bg-btn { padding: 18px 33px } .bg-tag, .bg-badges .bg-tag { padding: 5.75px 8px }',
+  '  .u-tab-pane .bg-frow a.bg-btn { padding: 11px 14px }',
+  '  @media (max-width: 575px) {',
+  '    .bg-card a.bg-btn { padding: 11px 16px } .u-tab-pane .bg-frow a.bg-btn { padding: 10px }',
+  '    .bg-tag { padding: 7.1px 8px } .bg-badges .bg-tag { padding: 5.45px 6px }',
+  '  }',
   '}'
 ].join('\n');
 (document.head || document.documentElement).appendChild(css);
