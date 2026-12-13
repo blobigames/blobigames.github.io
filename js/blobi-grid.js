@@ -263,7 +263,7 @@ function render(data, pop) {
   }
   // the old tablet view was a copy of the site in an iframe; the grid covers tablets now
   slice(document.querySelectorAll('section iframe')).forEach(function (f) {
-    if (/blobigames/i.test(f.src)) f.closest('section').remove();
+    if (/^https?:\/\/blobigames\.(nicepage|github)\.io\/?$/i.test(f.src)) f.closest('section').remove();   // only the whole-site copy, not e.g. the poll on Kontakt
   });
   var arrows = carousel ? slice(carousel.querySelectorAll('.u-carousel-control')) : [];
   arrows.forEach(function (a) { a.classList.remove('u-hidden-lg'); });
