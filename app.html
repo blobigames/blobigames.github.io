@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blobigames als App</title>
+<meta name="description" content="Blobigames als App für Handy und PC – unsere eigenen Spiele auch ohne Internet.">
+<meta name="theme-color" content="#478ac9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="images/Untitled_design__32_-removebg-preview.png">
+<link rel="apple-touch-icon" href="images/app-icon-192.png">
+<!-- the app page: install button (Android, PC with Chrome/Edge), steps for iPhone/iPad, list of the games that work offline.
+     Written in German; blobi-grid.js shows it in English/Ukrainian (lang/*.json) and registers the app (sw.js). -->
+<style>
+  body { margin: 0; background: #f4f6f9; color: #1d1d1f; font: 16px/1.55 Roboto, Arial, sans-serif }
+  main { box-sizing: border-box; max-width: 760px; margin: 0 auto; padding: 20px 16px 90px }
+  a { color: #0067c7 }
+  .back { display: inline-block; margin-bottom: 18px; font-weight: 600; text-decoration: none }
+  .hero { display: flex; align-items: center; gap: 18px; margin-bottom: 8px }
+  .hero img { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 6px 18px rgba(0, 0, 0, .18) }
+  h1 { margin: 0; font: 800 32px/1.15 Arial, sans-serif }
+  .lead { margin: 10px 0 22px; font-size: 18px }
+  ul.feat { margin: 0 0 26px; padding: 0; list-style: none; display: grid; gap: 8px }
+  ul.feat li { padding-left: 28px; position: relative }
+  ul.feat li::before { content: "✓"; position: absolute; left: 4px; color: #2a9d4a; font-weight: 800 }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px }
+  .card { padding: 18px 18px 20px; border-radius: 14px; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .08); border: 2px solid transparent }
+  .card.yours { border-color: #478ac9 }
+  .card h2 { margin: 0 0 4px; font: 700 21px/1.3 Arial, sans-serif }
+  .tag { display: none; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #478ac9; color: #fff; font-size: 12px; font-weight: 700; vertical-align: middle }
+  .yours .tag { display: inline-block }
+  .card ol { margin: 10px 0 0; padding-left: 22px }
+  .card ol li { margin: 4px 0 }
+  .btn { display: inline-block; margin-top: 12px; padding: 12px 26px; border: 0; border-radius: 8px; background: #0084ff; color: #fff; font: 600 16px/1.4 "Open Sans", Arial, sans-serif; cursor: pointer }
+  .btn:hover { background: #006fd6 }
+  .btn[hidden], .note[hidden] { display: none }
+  .note { margin: 10px 0 0; color: #50505a; font-size: 14.5px }
+  .ok { margin: 12px 0 0; font-weight: 700; color: #2a9d4a }
+  h3 { margin: 30px 0 10px; font: 700 19px/1.3 Arial, sans-serif }
+  .games { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none }
+  .games li { padding: 5px 12px; border-radius: 999px; background: #ffe3ea; color: #b0124c; font-size: 14px; font-weight: 600 }
+  .small { margin-top: 12px; color: #50505a; font-size: 14.5px }
+</style>
+<script src="js/blobi-grid.js"></script>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← Zurück zu Blobigames</a>
+  <div class="hero">
+    <img src="images/app-icon-192.png" alt="Blobigames">
+    <h1>Blobigames als App</h1>
+  </div>
+  <p class="lead">Spiele direkt vom Startbildschirm oder Desktop – ohne Browserleiste. Unsere eigenen Spiele funktionieren sogar ohne Internet.</p>
+  <ul class="feat">
+    <li>Kostenlos und ohne App-Store</li>
+    <li>Startet wie eine normale App vom Startbildschirm oder Desktop</li>
+    <li>Unsere eigenen Spiele laden sich im WLAN herunter und laufen dann auch offline</li>
+    <li>Aktualisiert sich von selbst</li>
+  </ul>
+
+  <p class="ok" id="already" hidden>Du benutzt die App schon. Viel Spaß!</p>
+
+  <div class="cards">
+    <section class="card" id="c-install">
+      <h2>Android &amp; PC <span class="tag">Dein Gerät</span></h2>
+      <div>Mit Chrome, Edge oder Samsung Internet</div>
+      <button class="btn" id="install" hidden>App installieren</button>
+      <p class="note" id="manual">Öffne das Browser-Menü (⋮ oder ⋯) und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“. Firefox auf dem PC kann keine Apps installieren – nimm dort Chrome oder Edge.</p>
+      <p class="ok" id="done" hidden>Installiert! Du findest Blobigames jetzt auf deinem Startbildschirm oder Desktop.</p>
+    </section>
+    <section class="card" id="c-ios">
+      <h2>iPhone &amp; iPad <span class="tag">Dein Gerät</span></h2>
+      <div>In Safari:</div>
+      <ol>
+        <li>Tippe auf das Teilen-Symbol (Quadrat mit Pfeil nach oben)</li>
+        <li>Wähle „Zum Home-Bildschirm“</li>
+        <li>Tippe auf „Hinzufügen“</li>
+      </ol>
+    </section>
+  </div>
+
+  <h3>Diese Spiele gehen auch offline</h3>
+  <ul class="games" id="games"></ul>
+  <p class="small">Mehrspieler-Spiele und Spiele von anderen Seiten brauchen Internet – ohne Verbindung sind sie in der App ausgegraut.</p>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $(ios ? 'c-ios' : 'c-install').classList.add('yours');
+  if (ios) $('c-install').parentNode.appendChild($('c-install'));   // own device first
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) $('already').hidden = false;
+
+  var prompt = null;
+  addEventListener('beforeinstallprompt', function (e) {   // Chrome/Edge/Samsung: our own button instead of the menu steps
+    e.preventDefault(); prompt = e;
+    $('install').hidden = false; $('manual').hidden = true;
+  });
+  $('install').addEventListener('click', function () {
+    if (!prompt) return;
+    prompt.prompt();
+    prompt.userChoice.then(function () { prompt = null; $('install').hidden = true; });
+  });
+  addEventListener('appinstalled', function () { $('install').hidden = true; $('manual').hidden = true; $('done').hidden = false; });
+
+  fetch('games.json').then(function (r) { return r.json(); }).then(function (d) {
+    d.sections.forEach(function (s) { s.games.forEach(function (g) {
+      if (g.offline) $('games').appendChild(document.createElement('li')).textContent = g.name;
+    }); });
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

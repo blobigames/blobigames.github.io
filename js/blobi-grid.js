@@ -195,6 +195,8 @@ css.textContent = [
   /* text paddings: the fonts leave more room above the letters than below, so top + bottom differ to centre them */
   '.bg-card a.bg-btn { display: inline-block; margin-top: 8px; padding: 12.85px 33px 13.15px; border-radius: 6px; background: #0084ff; color: #fff !important; font: 15px/1.4 "Open Sans", sans-serif; text-decoration: none !important }',
   '.bg-card a.bg-btn:hover { background: #006fd6 }',
+  '.bg-app { clear: both; margin: 0; padding: 4px 12px 24px; text-align: center; font: 600 16px/1.4 Roboto, Arial, sans-serif } .bg-app a { color: #0067c7 !important; text-decoration: underline !important }',
+  '.bg-off img, .bg-off .bg-btn { filter: grayscale(1); opacity: .45; pointer-events: none }',   /* app offline: game not saved */
   /* Featured row on top of each slide/tab's games */
   '.bg-main { flex: 1; min-width: 0 }',
   '.bg-featured { margin: 0 0 ' + GAP + 'px; padding: 10px 12px 12px; border-radius: 14px; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 2px #ffc2d1 inset }',
@@ -251,6 +253,7 @@ function external(link) { return /^https?:/i.test(link) && new URL(link).host !=
 function T(s) { return window.blobiT ? window.blobiT(s) : s; }
 function card(g, sec, eager, tags, phone) {
   var c = el('div', 'bg-card');
+  c.bgGame = g;                                    // for the app part at the end
   var pic = el('div', 'bg-pic', c), img = el('img', '', pic);
   // whole picture at its own proportions (sizes.json from tools/small.py); "format" in games.json overrides; else 16:10
   var wh = /^\d+:\d+$/.test(g.format || '') ? g.format.split(':') : SIZES[g.image];
@@ -408,6 +411,13 @@ function render(data, pop) {
       all.push(w);
     });
   }
+  // "get the app" line under the cards of every slide/tab (both sites, not inside the app itself)
+  if (!(matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)) all.forEach(function (w) {
+    var p = el('p', 'bg-app'), a = el('a', '', p);
+    a.href = abs('app.html');
+    a.textContent = T('📲 Blobigames als App holen – auch offline spielen');
+    w.wrap.parentNode.insertBefore(p, w.wrap.nextSibling);
+  });
   // the old tablet view was a copy of the site in an iframe; the grid covers tablets now
   slice(document.querySelectorAll('section iframe')).forEach(function (f) {
     if (/^https?:\/\/blobigames\.(nicepage|github)\.io\/?$/i.test(f.src)) f.closest('section').remove();   // only the whole-site copy, not e.g. the poll on Kontakt
@@ -485,4 +495,57 @@ var done = Promise.all([dataReq, domReady, popReq, sizesReq]).then(function (r) 
   .then(function () { document.documentElement.classList.remove('bg-loading'); });
 // the loader in the page head may already have promised blobiGridReady to the search and the tour
 if (window.blobiGridDone) done.then(window.blobiGridDone); else window.blobiGridReady = done;
+
+// App (PWA, sw.js), only on the site that hosts these scripts (github.io), not on Nicepage.
+// Games with "offline" in games.json are saved in the installed app and then open as play/... (also without internet);
+// while offline, games that are not saved are greyed out.
+var GAME_HOST = 'https://robotik0.github.io/';
+if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && window.caches) {
+  [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'images/app-icon-192.png']].forEach(function (x) {
+    var l = el('link', '', document.head); l.rel = x[0]; l.href = HOME + x[1];
+  });
+  navigator.serviceWorker.register(HOME + 'sw.js').catch(function () {});
+  var inApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var mark = function () {
+    slice(document.querySelectorAll('.bg-card')).forEach(function (c) {
+      var g = c.bgGame, off = g && g.offline && g.offline.indexOf(GAME_HOST) === 0 && g.offline;
+      if (!g) return;
+      (off ? caches.match(off) : Promise.resolve()).then(function (saved) {
+        var local = saved && (inApp || !navigator.onLine), link = local ? HOME + 'play/' + off.slice(GAME_HOST.length) : g.link;
+        var blank = !local && external(g.link);
+        slice(c.querySelectorAll('img[data-href], a.bg-btn')).forEach(function (a) {
+          var isA = a.tagName === 'A';
+          a.setAttribute(isA ? 'href' : 'data-href', link);
+          if (blank) a.setAttribute(isA ? 'target' : 'data-target', '_blank'); else a.removeAttribute(isA ? 'target' : 'data-target');
+        });
+        c.classList.toggle('bg-off', !navigator.onLine && !saved);
+      });
+    });
+  };
+  // in the app on Wi-Fi: download new/changed games one by one (~150 MB the first time) and all game pictures
+  // shortcut: a game removed from games.json stays saved; clear the 'games' cache (new name) if that ever matters
+  var save = function (data) {
+    var conn = navigator.connection;
+    if (!inApp || !navigator.onLine || (conn && (conn.saveData || conn.type === 'cellular'))) return;
+    var games = [];
+    data.sections.forEach(function (s) { s.games.forEach(function (g) {
+      if (g.offline && g.offline.indexOf(GAME_HOST) === 0) games.push(g.offline);
+      var pic = abs('images/small/' + g.image.split('/').pop().replace(/\.[^.]+$/, '') + '.webp');
+      caches.open('site').then(function (c) { return c.match(pic).then(function (m) { return m || c.add(pic); }); }).catch(function () {});
+    }); });
+    caches.open('games').then(function (c) {
+      return games.reduce(function (p, src) {
+        return p.then(function () {
+          return Promise.all([c.match(src), fetch(src, { method: 'HEAD', cache: 'no-store' })]).then(function (r) {
+            if (r[0] && r[1].ok && r[0].headers.get('Last-Modified') === r[1].headers.get('Last-Modified')) return;
+            return fetch(src, { cache: 'no-store' }).then(function (res) { if (res.ok) return c.put(src, res).then(mark); });
+          }).catch(function () {});
+        });
+      }, Promise.resolve());
+    });
+  };
+  done.then(function () { mark(); return dataReq; }).then(save).catch(function () {});
+  addEventListener('offline', mark);
+  addEventListener('online', function () { mark(); dataReq.then(save).catch(function () {}); });
+}
 })();

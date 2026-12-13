@@ -33,6 +33,7 @@ shortest column). You never need to move cards by hand, and you don't need Nicep
 | `scratch` | no | `true` shows the yellow MADE WITH SCRATCH label (PC and tablet) |
 | `phone` | no | `false` = not shown on phones and tablets (games that need a keyboard or mouse). These games also never get HOT/FAVORIT on phones. |
 | `button` | no | Button text if not "Spielen" (the Apps section uses "Öffnen" for all) |
+| `offline` | no | Only for our own one-file games on robotik0.github.io, e.g. `"https://robotik0.github.io/flappy-blob/"`. The installed Blobigames app (PWA, `sw.js`) downloads it on Wi-Fi and plays it without internet. Games without it are greyed out while offline. Not for multiplayer games or other people's games. |
 
 Sections: the 1st section in the file is the 1st carousel slide and the 1st phone tab ("Spiele von Blobigames"),
 then "Andere Spiele", then "Apps von Blobigames". Ads per section are in `adsLeft` / `adsRight`
