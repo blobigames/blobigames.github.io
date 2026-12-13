@@ -59,7 +59,7 @@ Games and ads do not need this: they come from `games.json`. For everything else
 
 1. Nicepage: export the site as HTML into a new, empty folder:
    - top right **Publish** → **HTML** tab, Export: **Folder**
-   - Folder Name: a new name (e.g. `Blobigames 2.6`), Path: `C:\Users\robot\Documents\Blobigames HTML`
+   - Folder Name: a new name, e.g. the next version (`Blobigames 2.5`), Path: `C:\Users\robot\Documents\Blobigames HTML`
    - untick **Include Blog Posts**, **Include E-Commerce Products** and **Generate Sitemap** (GitHub has its own sitemap)
    - **Export HTML** → in the Premium popup click **Export** (the free export is enough) → **OK** on the
      "Invalid Product" and "Contact Form Submissions" notices. "File already exists. Overwrite?" only comes when the
