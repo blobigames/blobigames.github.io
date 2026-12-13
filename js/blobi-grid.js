@@ -68,7 +68,7 @@
       '.bl-lang.bl-away:not(:focus) { transform: translateY(160%); opacity: 0; pointer-events: none }' +
       '.bl-lang:focus-visible { outline: 2px solid #e8508f; outline-offset: 2px }' +
       'body:has(.bwn-fab.on) .bl-lang { bottom: 72px }' +   /* above the "what's new" tour button */
-      '@media (max-width: 575px) { footer.u-footer { padding-bottom: 60px } body:has(.bwn-fab.on) footer.u-footer { padding-bottom: 116px } }';   /* phone: room under the footer text, so the button does not cover it */
+      'footer.u-footer { padding-bottom: 60px } body:has(.bwn-fab.on) footer.u-footer { padding-bottom: 116px }';   /* room under the footer text, so the button does not cover it */
     document.head.appendChild(css);
     var sel = document.createElement('select');
     sel.className = 'bl-lang';
