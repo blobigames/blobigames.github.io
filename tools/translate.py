@@ -1,12 +1,13 @@
 # Translates the site's German texts into English and Ukrainian, once, and saves them in lang/<code>.json.
-# js/blobi-lang.js shows the page in the visitor's language with these files; visitors never call the translator.
+# js/blobi-grid.js (language part) shows the page in the visitor's language with these files; visitors never call the translator.
 #
 #   python tools/translate.py          -> collects the texts, translates only the new ones, drops ones no longer on the site
 #   python tools/translate.py --check  -> self-test of the text collecting, translates nothing
 #
 # Runs by itself on GitHub after every push (.github/workflows/translate.yml) and once a day.
 # Texts come from: the pages (text + placeholder/title/aria-label/alt), games.json (not the game names),
-# and T('...') in the scripts. Fix a bad translation by editing lang/en.json or lang/uk.json: it is kept.
+# T('...') in the scripts, and the what's-new tour in index.html's head. A number in a text is written {n}
+# ("Schritt {n} von {n}" also translates "Schritt 2 von 5"). Fix a bad translation by editing lang/en.json or lang/uk.json: it is kept.
 # Translator: MyMemory (free, no key, about 5000 characters a day; with the MYMEMORY_EMAIL secret about 50000).
 # A run that hits the limit saves what it has; the next run goes on.
 import glob, html, json, os, re, sys, time, urllib.parse, urllib.request
@@ -16,11 +17,11 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 LANGS = ['en', 'uk']
 PAGES = [p for p in glob.glob(REPO + '*.html') if not re.search(r'[\\/](dev|google|Home\.)', p)]
 SCRIPTS = ['js/blobi-grid.js', 'js/blobi-plus.js']
-ATTRS = {'placeholder', 'title', 'aria-label', 'alt'}   # the same list as in blobi-lang.js
+ATTRS = {'placeholder', 'title', 'aria-label', 'alt'}   # the same list as in the language part of blobi-grid.js
 SKIP = {'script', 'style', 'noscript', 'textarea', 'code', 'pre', 'svg', 'template'}
 
 
-def norm(s):   # the same as norm() in blobi-lang.js: the key a text is found by
+def norm(s):   # the same as norm() in the language part of blobi-grid.js: the key a text is found by
     return re.sub(r'\s+', ' ', re.sub('[\u200b-\u200d\ufeff]', '', s)).strip()
 
 
@@ -37,10 +38,10 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         if tag == 'body': self.body = True
-        if tag in SKIP: self.skip += 1
-        if self.body and not self.skip:
+        if self.body and not self.skip:   # before SKIP: a textarea's placeholder is shown, only its contents are not
             for k, v in attrs:
                 if k in ATTRS and v and wanted(norm(v), self.names): self.out.add(norm(v))
+        if tag in SKIP: self.skip += 1
 
     def handle_endtag(self, tag):
         if tag in SKIP and self.skip: self.skip -= 1
@@ -58,6 +59,22 @@ def js_texts(src):
     return out
 
 
+TOUR_PIECES = ['Schritt {n} von {n}']   # built from pieces in the tour code ('Schritt ' + n + ' von ' + total)
+
+
+def tour_texts(page):   # the quoted texts of the what's-new tour script in the page's head
+    i = page.find('whats-new tour.')
+    if i < 0: return []
+    src = page[page.rfind('<script', 0, i):page.find('</script>', i)]
+    out = []
+    for q, s in re.findall(r"(['\"])((?:\\.|(?!\1).)*)\1", src):
+        s = s.replace("\\'", "'").replace('\\"', '"')
+        if (s == s.strip() and re.search(r'[a-zäöü]{2}', s) and not re.search(r'[<>;=#()\[\]]|\{(?!n\})|^[.#]|^(bwn-|header )|^Escape$', s)
+                and (' ' in s or re.fullmatch(r'[A-ZÄÖÜ][a-zäöü]+', s))):   # a sentence, or one word like 'Suche' (not 'ArrowLeft', 'Escape')
+            out.append(s)
+    return out + TOUR_PIECES
+
+
 def collect():
     data = json.load(open(REPO + 'games.json', encoding='utf-8'))
     names, texts = set(), set()
@@ -72,6 +89,7 @@ def collect():
     texts = {norm(t) for t in texts if t}
     for p in PAGES:
         Page(texts, names).feed(open(p, encoding='utf-8').read())
+    texts.update(norm(t) for t in tour_texts(open(REPO + 'index.html', encoding='utf-8').read()))
     for s in SCRIPTS:
         texts.update(norm(t) for t in js_texts(open(REPO + s, encoding='utf-8').read()))
     return sorted(t for t in texts if t and wanted(t, names))
@@ -127,10 +145,12 @@ def check():
     out, names = set(), {'Hay Day'}
     Page(out, names).feed('<head><title>Kopf</title></head><body><h1 title="Ein Titel"> Hallo\n  Welt </h1>'
                           '<script>var a = "nein"</script><p>Hay Day</p><p>12</p><a href="#">https://x.y</a>'
-                          '<svg><text>Bild</text></svg><img alt="Werbung"></body>')
-    assert out == {'Ein Titel', 'Hallo Welt', 'Werbung'}, out
+                          '<svg><text>Bild</text></svg><img alt="Werbung"><textarea placeholder="Ideen">Inhalt</textarea></body>')
+    assert out == {'Ein Titel', 'Hallo Welt', 'Werbung', 'Ideen'}, out
     assert js_texts("T('Zu Favoriten') + T(\"Spiel suchen \\u2026\") + T('Bauen & Farmen')") == \
         ['Zu Favoriten', 'Spiel suchen \u2026', 'Bauen & Farmen']
+    assert tour_texts("<script>/* whats-new tour. */ x({ title: 'Neue Apps', text: '{n} neue Hits: Rennen', cls: 'bwn-btn bwn-pri', k: 'Escape', q: 'header img', a: 'click', b: 'ArrowLeft', c: ' von ', d: '.u-group, .bg-box', e: 'Suche' })</script>") == \
+        ['Neue Apps', '{n} neue Hits: Rennen', 'Suche'] + TOUR_PIECES
     assert norm(' a\u00a0 b\u200b ') == 'a b'
     print('ok')
 

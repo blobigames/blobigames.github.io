@@ -15,7 +15,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
 (function () {
   'use strict';
 
-  // Texts are shown in the visitor's language by blobi-lang.js; T('...') marks texts for tools/translate.py
+  // Texts are shown in the visitor's language by the language part of blobi-grid.js; T('...') marks texts for tools/translate.py
   function T(s) { return window.blobiT ? window.blobiT(s) : s; }
 
   /* ================= settings ================= */
@@ -86,7 +86,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
   function slice(list) { return Array.prototype.slice.call(list); }
   function clean(s) {
     s = (s || '').replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/g, ' ').trim();
-    return window.blobiDe ? window.blobiDe(s) : s;   // translated page (blobi-lang.js): read the German text, so categories still match
+    return window.blobiDe ? window.blobiDe(s) : s;   // translated page (language part of blobi-grid.js): read the German text, so categories still match
   }
   function norm(s) {
     return clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -750,7 +750,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
     else init();
   }
   // blobi-grid.js builds the cards from games.json first; read the page once they are in
-  // and wait for the translations (blobi-lang.js) when the page is shown in another language
+  // and wait for the translations (language part of blobi-grid.js) when the page is shown in another language
   Promise.all([window.blobiGridReady, window.blobiLangReady]).then(start, start);
 })();
 

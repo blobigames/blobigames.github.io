@@ -102,6 +102,6 @@ once and saves them in `lang/en.json` and `lang/uk.json` (Actions tab: a run nam
 - The old hand-placed Nicepage cards stay in the Nicepage project as a fallback; the script replaces them in the browser.
 - The what's-new tour must start after `window.blobiGridReady` and find boxes with `.u-group, .bg-box`.
 - Test page: https://blobigames.github.io/preview/ = repo blobigames/preview, its index.html is a copy of this index.html plus blobi-grid.js (not indexed; builder: Desktop/blobigames-thumbnails/blobigames-thumbnails/tools/mkpreview.py).
-- Languages: js/blobi-lang.js (loads before blobi-grid.js; dictionary lang/<code>.json, made by tools/translate.py via MyMemory,
+- Languages: the first part of js/blobi-grid.js (runs before the cards; dictionary lang/<code>.json, made by tools/translate.py via MyMemory,
   workflow .github/workflows/translate.yml). Texts made by the scripts must be written as T('German text') so the tool finds them.
   blobi-plus.js reads the German text back (window.blobiDe), so the search categories work in every language.
