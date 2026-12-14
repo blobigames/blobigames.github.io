@@ -164,7 +164,8 @@ css.textContent = [
   '.u-carousel .bg-wrap { width: min(' + (3 * 310 + 2 * COL_GAP + 2 * (RAIL + RAIL_GAP)) + 'px, calc(100vw - 40px)); margin-left: 50%; transform: translateX(-50%) }',
   '.u-tab-pane .bg-wrap { width: 100%; margin: 12px 0 24px }',
   '.u-tabs > .u-tab-list > li { display: flex } .u-tabs > .u-tab-list > li > .u-tab-link { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center }',   // all tabs as tall as the longest label (2-3 lines in Ukrainian), label centred, active pink fills the tab
-  '.u-carousel .bg-wrap { margin-top: 36px }',   // heading band: as much room below the big heading as above it (34px margin + font space above the letters)
+  '.u-carousel .bg-wrap { margin-top: 36px }',
+  '@media (min-width: 992px) and (max-width: 1199px) { .u-carousel-item h1.bg-title { margin-top: 34px !important } }',   // that title\'s Nicepage margin there was -232px (it was never meant to show); 34px like "Andere Spiele"   // heading band: as much room below the big heading as above it (34px margin + font space above the letters)
   /* team page: name + role below the circle, the Greek letter centred in it (Nicepage pulled them over the circle with negative margins, which broke when texts wrap) */
   '.u-container-layout:has(> .u-image-circle) { display: grid; justify-items: center }',
   '.u-container-layout:has(> .u-image-circle) > .u-image-circle, .u-container-layout:has(> .u-image-circle) > .u-title { grid-area: 1 / 1; margin: 0 }',
@@ -393,6 +394,7 @@ function render(data, pop) {
     });
     sheet.style.minHeight = '0';
     item.classList.remove('u-hidden-lg');           // also show the PC layout on small laptops (995-1199px)
+    slice(item.querySelectorAll('h1.u-hidden-lg')).forEach(function (h) { h.classList.remove('u-hidden-lg'); h.classList.add('bg-title'); });   // the Apps title was hidden there: no title, and the arrows (placed beside it) jumped off the top
     var w = build(sheet, secs[i], { rails: true, first: i === 0, pop: pop, won: wonPc });
     w.box = item; w.inner = sheet;
     all.push(w);
