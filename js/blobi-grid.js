@@ -198,7 +198,8 @@ css.textContent = [
   '.bg-card a.bg-btn { display: inline-block; margin-top: 8px; padding: 12.85px 33px 13.15px; border-radius: 6px; background: #0084ff; color: #fff !important; font: 15px/1.4 "Open Sans", sans-serif; text-decoration: none !important }',
   '.bg-card a.bg-btn:hover { background: #006fd6 }',
   '.bg-app { clear: both; margin: 0; padding: 4px 12px 24px; text-align: center; font: 600 16px/1.4 Roboto, Arial, sans-serif } .bg-app a { color: #0067c7 !important; text-decoration: underline !important }',
-  '.bg-off .bg-pic, .bg-off .bg-tag, .bg-off .bg-btn { filter: grayscale(1); opacity: .45; pointer-events: none }',   /* app offline: game not saved (picture with its labels + heart, tags, button) */
+  '.bg-card .bg-dl { display: block; margin: 8px 0 0; padding: 0; border: 0; background: none; color: #0067c7; font: 600 13.5px/1.4 Roboto, Arial, sans-serif; text-decoration: underline; cursor: pointer } .bg-card .bg-dl:disabled { color: #2a7d3f; text-decoration: none; cursor: default }',
+  '.bg-off .bg-pic, .bg-off .bg-tag, .bg-off .bg-btn, .bg-off .bg-dl { filter: grayscale(1); opacity: .45; pointer-events: none }',   /* app offline: game not saved (picture with its labels + heart, tags, button) */
   /* Featured row on top of each slide/tab's games */
   '.bg-main { flex: 1; min-width: 0 }',
   '.bg-featured { margin: 0 0 ' + GAP + 'px; padding: 10px 12px 12px; border-radius: 14px; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 2px #ffc2d1 inset }',
@@ -509,7 +510,10 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   });
   navigator.serviceWorker.register(HOME + 'sw.js').catch(function () {});
   var inApp = IN_APP;
+  // Windows tray app (site-preload.js): other sites' games with "download" in games.json can be saved there by playing them once
+  var APP = window.blobiApp;
   var mark = function () {
+    var appSaved = APP ? APP.saved() : [];
     slice(document.querySelectorAll('.bg-card')).forEach(function (c) {
       var g = c.bgGame, off = g && g.offline && g.offline.indexOf(GAME_HOST) === 0 && g.offline;
       if (!g) return;
@@ -521,7 +525,14 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
           a.setAttribute(isA ? 'href' : 'data-href', link);
           if (blank) a.setAttribute(isA ? 'target' : 'data-target', '_blank'); else a.removeAttribute(isA ? 'target' : 'data-target');
         });
-        c.classList.toggle('bg-off', !navigator.onLine && !saved);
+        var k = key(g.link), inAppStore = appSaved.indexOf(k) >= 0;
+        c.classList.toggle('bg-off', !navigator.onLine && !saved && !inAppStore);
+        if (!APP || !g.download || !k) return;
+        var b = c.querySelector('.bg-dl') || el('button', 'bg-dl', c.querySelector('.bg-box'));
+        b.type = 'button';
+        b.textContent = inAppStore ? T('✓ Offline gespeichert') : T('⬇ Für offline speichern');
+        b.disabled = inAppStore || !navigator.onLine;
+        b.onclick = function () { APP.save(k, g.name); location.href = g.link; };   // the app saves what the game loads while it is played
       });
     });
   };
