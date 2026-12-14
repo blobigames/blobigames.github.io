@@ -199,10 +199,21 @@ css.textContent = [
   '.bg-card a.bg-btn:hover { background: #006fd6 }',
   '.bg-app { clear: both; margin: 0; padding: 4px 12px 24px; text-align: center; font: 600 16px/1.4 Roboto, Arial, sans-serif } .bg-app a { color: #0067c7 !important; text-decoration: underline !important }',
   '.bg-card .bg-dl { display: block; margin: 8px 0 0; padding: 0; border: 0; background: none; color: #0067c7; font: 600 13.5px/1.4 Roboto, Arial, sans-serif; text-decoration: underline; cursor: pointer } .bg-card .bg-dl:disabled { color: #2a7d3f; text-decoration: none; cursor: default }',
-  /* app offline: games that are not saved leave the grid and become one row of grey names under it */
-  '.bg-offlist { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: ' + GAP + 'px 0 0 } .bg-offlist:empty { display: none }',
-  '.bg-offlabel { flex-basis: 100%; margin: 0 0 2px 2px; font: 700 13px/1.2 Roboto, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #6b7280 }',
-  '.bg-offname { padding: 4px 10px; border-radius: 999px; background: #e5e7eb; color: #6b7280; font: 13px/1.3 Roboto, sans-serif }',
+  /* app offline: the playable games stay in the grid under a count; the others fold into a list of small pictures + names */
+  '.bg-offhead { display: flex; align-items: center; gap: 8px; margin: 0 0 12px 2px; font: 700 13px/1.2 Roboto, sans-serif; letter-spacing: 1.5px; text-transform: uppercase; color: #b0124c }',
+  '.bg-offhead::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #1f8a4c; box-shadow: 0 0 0 3px rgba(31, 138, 76, .2) }',
+  '.bg-offn { flex: none; min-width: 22px; box-sizing: border-box; padding: 3px 7px; border-radius: 999px; background: #e8508f; color: #fff; font: 700 12px/1 Roboto, sans-serif; letter-spacing: 0; text-align: center }',
+  '.bg-offempty { padding: 16px; border-radius: 14px; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 2px #ffc2d1 inset; text-align: center; font: 600 15px/1.45 Roboto, sans-serif; color: #77606a }',
+  '.bg-offlist { margin: ' + GAP + 'px 0 0; border-radius: 14px; background: rgba(255, 255, 255, .45); box-shadow: 0 0 0 2px rgba(176, 18, 76, .12) inset }',
+  '.bg-offempty + .bg-grid + .bg-offlist { margin-top: 10px }',
+  '.bg-offlist > summary { display: flex; align-items: center; gap: 8px; padding: 11px 14px; cursor: pointer; list-style: none; font: 700 13px/1.2 Roboto, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #77606a; -webkit-tap-highlight-color: transparent }',
+  '.bg-offlist > summary::-webkit-details-marker { display: none }',
+  '.bg-offlist > summary .bg-offn { background: #e7dde1; color: #77606a }',
+  '.bg-offlist > summary::after { content: ""; width: 7px; height: 7px; margin: -3px 4px 0 auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s }',
+  '.bg-offlist[open] > summary::after { margin-top: 3px; transform: rotate(-135deg) }',
+  '.bg-offchips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px }',
+  '.bg-offname { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 3px; border-radius: 999px; background: rgba(255, 255, 255, .85); color: #77606a; font: 13px/1.3 Roboto, sans-serif }',
+  '.bg-offname img { flex: none; width: 34px; height: 24px; border-radius: 999px; object-fit: cover; filter: grayscale(1); opacity: .7 }',
   '.bg-off .bg-pic, .bg-off .bg-tag, .bg-off .bg-btn, .bg-off .bg-dl { filter: grayscale(1); opacity: .45; pointer-events: none }',   /* app offline: game not saved (picture with its labels + heart, tags, button) */
   /* Featured row on top of each slide/tab's games */
   '.bg-main { flex: 1; min-width: 0 }',
@@ -471,7 +482,8 @@ function render(data, pop) {
       max = Math.max(max, w.inner.offsetHeight);
       if (hidden) st.cssText = old;
     });
-    ws.forEach(function (w) { w.inner.style.minHeight = max + 'px'; });
+    var own = document.documentElement.classList.contains('bg-offline');   // app offline: the slides differ a lot (Apps: nothing playable), no tall empty area
+    ws.forEach(function (w) { w.inner.style.minHeight = own ? '0' : max + 'px'; });
   };
   var relayout = relayoutAll = function () { all.forEach(layout); groups.forEach(even); placeArrows(); };
   relayout();
@@ -517,19 +529,41 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   var inApp = IN_APP;
   // Windows tray app (site-preload.js): other sites' games with "download" in games.json can be saved there by playing them once
   var APP = window.blobiApp;
-  // offline: the grid keeps only the playable games; the others become a row of names under it (Featured cards just turn grey)
+  // offline: the grid shows only the playable games (Featured ones too) under a count; the others fold into a list of small pictures + names.
+  // Back online everything returns from w.allCards / w.featCards.
   var compact = function () {
-    var changed = false;
+    var offline = !navigator.onLine, changed = false;
+    document.documentElement.classList.toggle('bg-offline', offline);
     allWraps.forEach(function (w) {
+      var f = w.wrap.querySelector('.bg-featured'), row = f && f.querySelector('.bg-frow'), main = w.grid.parentNode;
       w.allCards = w.allCards || w.cards;
-      var on = w.allCards.filter(function (c) { return !c.classList.contains('bg-off'); });
-      var off = w.allCards.filter(function (c) { return c.classList.contains('bg-off'); });
-      if (on.length === w.cards.length) return;
-      w.cards = on; w.n = 0; changed = true;
-      w.offList = w.offList || el('div', 'bg-offlist', w.grid.parentNode);
-      w.offList.textContent = '';
-      if (off.length) el('div', 'bg-offlabel', w.offList).textContent = T('Ohne Internet nicht verfügbar');
-      off.forEach(function (c) { el('span', 'bg-offname', w.offList).textContent = c.bgGame.name; });
+      w.featCards = w.featCards || (row ? slice(row.children) : []);
+      var isOff = function (c) { return c.classList.contains('bg-off'); };
+      var both = w.featCards.concat(w.allCards), off = offline ? both.filter(isOff) : [], sig = offline + '/' + off.length;
+      if (sig === w.sig) return;
+      w.sig = sig; w.n = 0; changed = true;
+      w.cards = offline ? both.filter(function (c) { return !isOff(c); }) : w.allCards;
+      if (f) { f.hidden = offline; if (!offline) w.featCards.forEach(function (c) { row.appendChild(c); }); }
+      if (w.offHead) w.offHead.remove();
+      if (w.offList) w.offList.remove();
+      w.offHead = w.offList = null;
+      if (!offline) return;
+      w.offHead = el('div', w.cards.length ? 'bg-offhead' : 'bg-offempty');
+      main.insertBefore(w.offHead, w.grid);
+      if (!w.cards.length) w.offHead.textContent = T('Ohne Internet ist hier nichts spielbar.');
+      else { el('span', '', w.offHead).textContent = T('Ohne Internet spielbar'); el('span', 'bg-offn', w.offHead).textContent = w.cards.length; }
+      if (!off.length) return;
+      w.offList = el('details', 'bg-offlist', main);
+      w.offList.open = !w.cards.length;
+      var sum = el('summary', '', w.offList), chips = el('div', 'bg-offchips', w.offList);
+      el('span', '', sum).textContent = T('Brauchen Internet');
+      el('span', 'bg-offn', sum).textContent = off.length;
+      off.forEach(function (c) {
+        var s = el('span', 'bg-offname', chips), pic = c.querySelector('.bg-pic img'), i = el('img', '', s);
+        i.alt = ''; i.loading = 'lazy'; i.onerror = function () { i.remove(); };   // picture not saved: name only
+        i.src = pic.currentSrc || pic.src;
+        s.appendChild(document.createTextNode(c.bgGame.name));
+      });
     });
     if (changed) relayoutAll();
   };
