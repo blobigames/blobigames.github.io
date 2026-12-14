@@ -2,7 +2,7 @@
    Site files: network first (updates show at once), the saved copy when offline.
    play/<path> = the game at https://robotik0.github.io/<path>, from the saved copy (blobi-grid.js downloads them in the app). */
 var GAME_HOST = 'https://robotik0.github.io/';
-var BACK = '<a href="HOME" aria-label="Blobigames" style="position:fixed;left:6px;top:6px;z-index:2147483647;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font:22px/34px Arial,sans-serif;text-align:center;text-decoration:none">&#8592;</a>';
+var BACK = '<a href="HOME" aria-label="Blobigames" style="position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));z-index:2147483647;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:36px;border:2px solid #ffc2d1;border-radius:50%;background:rgba(255,247,249,.92);box-shadow:0 2px 8px rgba(176,18,76,.25);-webkit-tap-highlight-color:transparent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b0124c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
