@@ -52,7 +52,7 @@
         {"name":"Farm Town","link":"https://blobigames.short.gy/ft","image":"images/farm-town.jpg","text":"Baue Pflanzen an, ernte und erweitere deinen Bauernhof!","tag":"neu","download":true},
         {"name":"Rocket Soccer","link":"https://blobigames.short.gy/rs","image":"images/rocket-soccer.jpg","text":"Fussball mit Autos! Schiesse möglichst viele Tore.","tag":"neu","phone":false,"download":true},
         {"name":"Melon Playground","link":"https://blobigames.short.gy/mp","image":"images/melon-playground.jpg","text":"2D-Sandkasten mit Ragdoll-Physik: Probiere alles aus!","tag":"neu","download":true},
-        {"name":"Blobcraft 26.2","link":"https://blobigames.short.gy/blobcraft","image":"images/blobcraft-26-2.png","text":"Spiele Minecraft 26.2 online!","tag":"neu"},
+        {"name":"Blobcraft 26.2","link":"https://blobigames.short.gy/blobcraft","image":"images/blobcraft-26-2.png","text":"Spiele Minecraft 26.2 online!","tag":"neu","download":true},
         {"name":"Drive Quest","link":"https://blobigames.short.gy/dq","image":"images/drive-quest.webp","text":"Erkunde eine detailreiche 3D-Welt und fahre über Autobahnen, durch Städte, Häfen und versteckte Zonen.","tag":"neu","phone":false,"download":true},
         {"name":"Soccer Real","link":"https://blobigames.short.gy/sr","image":"images/soccer-real.png","text":"Spiele Fussball und schiesse möglichst viele Tore!","download":true},
         {"name":"Basketball Real","link":"https://blobigames.short.gy/br","image":"images/basketball-real.jpg","text":"Wirf den Ball in den Korb und erziele möglichst viele Punkte!","download":true},
