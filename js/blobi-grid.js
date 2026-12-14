@@ -199,6 +199,10 @@ css.textContent = [
   '.bg-card a.bg-btn:hover { background: #006fd6 }',
   '.bg-app { clear: both; margin: 0; padding: 4px 12px 24px; text-align: center; font: 600 16px/1.4 Roboto, Arial, sans-serif } .bg-app a { color: #0067c7 !important; text-decoration: underline !important }',
   '.bg-card .bg-dl { display: block; margin: 8px 0 0; padding: 0; border: 0; background: none; color: #0067c7; font: 600 13.5px/1.4 Roboto, Arial, sans-serif; text-decoration: underline; cursor: pointer } .bg-card .bg-dl:disabled { color: #2a7d3f; text-decoration: none; cursor: default }',
+  /* app offline: games that are not saved leave the grid and become one row of grey names under it */
+  '.bg-offlist { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: ' + GAP + 'px 0 0 } .bg-offlist:empty { display: none }',
+  '.bg-offlabel { flex-basis: 100%; margin: 0 0 2px 2px; font: 700 13px/1.2 Roboto, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #6b7280 }',
+  '.bg-offname { padding: 4px 10px; border-radius: 999px; background: #e5e7eb; color: #6b7280; font: 13px/1.3 Roboto, sans-serif }',
   '.bg-off .bg-pic, .bg-off .bg-tag, .bg-off .bg-btn, .bg-off .bg-dl { filter: grayscale(1); opacity: .45; pointer-events: none }',   /* app offline: game not saved (picture with its labels + heart, tags, button) */
   /* Featured row on top of each slide/tab's games */
   '.bg-main { flex: 1; min-width: 0 }',
@@ -384,8 +388,9 @@ function unlock(e, stop) {                          // fixed heights from the ol
   for (; e && e !== stop; e = e.parentElement) { e.style.minHeight = '0'; e.style.height = 'auto'; }
 }
 
+var allWraps = [], relayoutAll = function () {};   // for the app part at the end
 function render(data, pop) {
-  var secs = data.sections, all = [], wonPc = awards(secs, pop, false), wonPhone = awards(secs, pop, true);
+  var secs = data.sections, all = allWraps, wonPc = awards(secs, pop, false), wonPhone = awards(secs, pop, true);
   var carousel = slice(document.querySelectorAll('.u-carousel')).filter(hasGames)[0];
   if (carousel) slice(carousel.querySelectorAll('.u-carousel-item')).forEach(function (item, i) {
     if (!secs[i]) return;
@@ -468,7 +473,7 @@ function render(data, pop) {
     });
     ws.forEach(function (w) { w.inner.style.minHeight = max + 'px'; });
   };
-  var relayout = function () { all.forEach(layout); groups.forEach(even); placeArrows(); };
+  var relayout = relayoutAll = function () { all.forEach(layout); groups.forEach(even); placeArrows(); };
   relayout();
   if (window.ResizeObserver) { var ro = new ResizeObserver(relayout); all.forEach(function (w) { ro.observe(w.wrap); }); }
   else window.addEventListener('resize', relayout);
@@ -512,12 +517,30 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   var inApp = IN_APP;
   // Windows tray app (site-preload.js): other sites' games with "download" in games.json can be saved there by playing them once
   var APP = window.blobiApp;
+  // offline: the grid keeps only the playable games; the others become a row of names under it (Featured cards just turn grey)
+  var compact = function () {
+    var changed = false;
+    allWraps.forEach(function (w) {
+      w.allCards = w.allCards || w.cards;
+      var on = w.allCards.filter(function (c) { return !c.classList.contains('bg-off'); });
+      var off = w.allCards.filter(function (c) { return c.classList.contains('bg-off'); });
+      if (on.length === w.cards.length) return;
+      w.cards = on; w.n = 0; changed = true;
+      w.offList = w.offList || el('div', 'bg-offlist', w.grid.parentNode);
+      w.offList.textContent = '';
+      if (off.length) el('div', 'bg-offlabel', w.offList).textContent = T('Ohne Internet nicht verfügbar');
+      off.forEach(function (c) { el('span', 'bg-offname', w.offList).textContent = c.bgGame.name; });
+    });
+    if (changed) relayoutAll();
+  };
   var mark = function () {
     var appSaved = APP ? APP.saved() : [];
-    slice(document.querySelectorAll('.bg-card')).forEach(function (c) {
+    var cards = slice(document.querySelectorAll('.bg-card'));
+    allWraps.forEach(function (w) { (w.allCards || []).forEach(function (c) { if (cards.indexOf(c) < 0) cards.push(c); }); });   // + the ones compact() took out of the page
+    Promise.all(cards.map(function (c) {
       var g = c.bgGame, off = g && g.offline && g.offline.indexOf(GAME_HOST) === 0 && g.offline;
       if (!g) return;
-      (off ? caches.match(off) : Promise.resolve()).then(function (saved) {
+      return (off ? caches.match(off) : Promise.resolve()).then(function (saved) {
         var local = saved && (inApp || !navigator.onLine), link = local ? HOME + 'play/' + off.slice(GAME_HOST.length) : g.link;
         var blank = !local && external(g.link);
         slice(c.querySelectorAll('img[data-href], a.bg-btn')).forEach(function (a) {
@@ -534,7 +557,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
         b.disabled = inAppStore || !navigator.onLine;
         b.onclick = function () { APP.save(k, g.name); location.href = g.link; };   // the app saves what the game loads while it is played
       });
-    });
+    })).then(compact);
   };
   // in the app on Wi-Fi: download new/changed games one by one (~150 MB the first time) and all game pictures
   // shortcut: a game removed from games.json stays saved; clear the 'games' cache (new name) if that ever matters
