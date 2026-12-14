@@ -153,6 +153,8 @@ var HOME = me && me.src ? new URL('../', me.src).href : 'https://blobigames.gith
 var GAP = 20, COL_GAP = 19, RAIL = 174, RAIL_GAP = 13, MIN_COL = 230;
 var POPULAR = 'https://blobigames-games.blobigames.workers.dev/popular.json';
 var GAME_LINK = /blobigames\.short\.gy\/|blob-chat\.html|blobgpt\.vercel\.app/i;
+// inside the app: installed from app.html (phone/PC browser) or the Windows tray app (blobigames-app, adds BlobigamesApp/ to its user agent)
+var IN_APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || /BlobigamesApp\//.test(navigator.userAgent);
 
 var css = document.createElement('style');
 css.textContent = [
@@ -411,7 +413,7 @@ function render(data, pop) {
     });
   }
   // "get the app" line under the cards of every slide/tab (both sites, not inside the app itself)
-  if (!(matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)) all.forEach(function (w) {
+  if (!IN_APP) all.forEach(function (w) {
     var p = el('p', 'bg-app'), a = el('a', '', p);
     a.href = abs('app.html');
     a.textContent = T('📲 Blobigames als App holen – auch offline spielen');
@@ -504,7 +506,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     var l = el('link', '', document.head); l.rel = x[0]; l.href = HOME + x[1];
   });
   navigator.serviceWorker.register(HOME + 'sw.js').catch(function () {});
-  var inApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var inApp = IN_APP;
   var mark = function () {
     slice(document.querySelectorAll('.bg-card')).forEach(function (c) {
       var g = c.bgGame, off = g && g.offline && g.offline.indexOf(GAME_HOST) === 0 && g.offline;
