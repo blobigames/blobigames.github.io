@@ -161,7 +161,6 @@ css.textContent = [
   '.bg-wrap { position: relative; box-sizing: border-box; display: flex; align-items: flex-start; gap: ' + RAIL_GAP + 'px; margin: 20px auto 40px; text-align: left }',
   '.u-carousel .bg-wrap { width: min(' + (3 * 310 + 2 * COL_GAP + 2 * (RAIL + RAIL_GAP)) + 'px, calc(100vw - 40px)); margin-left: 50%; transform: translateX(-50%) }',
   '.u-tab-pane .bg-wrap { width: 100%; margin: 12px 0 24px }',
-  '.u-tab-pane .u-container-layout:has(> .bg-wrap) { min-height: 0 !important }',   // Nicepage kept the old cards\' height (2944px): empty space under the new cards
   '.u-tabs > .u-tab-list > li { display: flex } .u-tabs > .u-tab-list > li > .u-tab-link { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center }',   // all tabs as tall as the longest label (2-3 lines in Ukrainian), label centred, active pink fills the tab
   '.u-carousel .bg-wrap { margin-top: 36px }',   // heading band: as much room below the big heading as above it (34px margin + font space above the letters)
   /* team page: name + role below the circle, the Greek letter centred in it (Nicepage pulled them over the circle with negative margins, which broke when texts wrap) */
