@@ -19,6 +19,7 @@ PAGES = [p for p in glob.glob(REPO + '*.html') if not re.search(r'[\\/](dev|goog
 SCRIPTS = ['js/blobi-grid.js', 'js/blobi-plus.js']
 ATTRS = {'placeholder', 'title', 'aria-label', 'alt'}   # the same list as in the language part of blobi-grid.js
 SKIP = {'script', 'style', 'noscript', 'textarea', 'code', 'pre', 'svg', 'template'}
+VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 
 
 def norm(s):   # the same as norm() in the language part of blobi-grid.js: the key a text is found by
@@ -35,20 +36,30 @@ class Page(HTMLParser):
     def __init__(self, out, names):
         super().__init__(convert_charrefs=True)
         self.out, self.names, self.skip, self.body = out, names, 0, False
+        self.nt, self.nt_tag = 0, ''   # inside an element with translate="no" (stays in its language, like the casting role sheets)
 
     def handle_starttag(self, tag, attrs):
         if tag == 'body': self.body = True
+        if self.nt:
+            if tag == self.nt_tag: self.nt += 1
+            return
+        if dict(attrs).get('translate') == 'no':
+            if tag not in VOID: self.nt, self.nt_tag = 1, tag
+            return
         if self.body and not self.skip:   # before SKIP: a textarea's placeholder is shown, only its contents are not
             for k, v in attrs:
                 if k in ATTRS and v and wanted(norm(v), self.names): self.out.add(norm(v))
         if tag in SKIP: self.skip += 1
 
     def handle_endtag(self, tag):
+        if self.nt:
+            if tag == self.nt_tag: self.nt -= 1
+            return
         if tag in SKIP and self.skip: self.skip -= 1
 
     def handle_data(self, data):
         s = norm(data)
-        if self.body and not self.skip and s and wanted(s, self.names): self.out.add(s)
+        if self.body and not self.skip and not self.nt and s and wanted(s, self.names): self.out.add(s)
 
 
 def js_texts(src):
@@ -147,6 +158,10 @@ def check():
                           '<script>var a = "nein"</script><p>Hay Day</p><p>12</p><a href="#">https://x.y</a>'
                           '<svg><text>Bild</text></svg><img alt="Werbung"><textarea placeholder="Ideen">Inhalt</textarea></body>')
     assert out == {'Ein Titel', 'Hallo Welt', 'Werbung', 'Ideen'}, out
+    out = set()
+    Page(out, set()).feed('<body><div translate="no"><div><p>Lines</p></div><img alt="Fish"><p title="Tipp">Hi there</p></div>'
+                          '<p>Danach</p><img translate="no" alt="Bild"><span translate="no">Old Kettle</span><b>Rolle</b></body>')
+    assert out == {'Danach', 'Rolle'}, out
     assert js_texts("T('Zu Favoriten') + T(\"Spiel suchen \\u2026\") + T('Bauen & Farmen')") == \
         ['Zu Favoriten', 'Spiel suchen \u2026', 'Bauen & Farmen']
     assert tour_texts("<script>/* whats-new tour. */ x({ title: 'Neue Apps', text: '{n} neue Hits: Rennen', cls: 'bwn-btn bwn-pri', k: 'Escape', q: 'header img', a: 'click', b: 'ArrowLeft', c: ' von ', d: '.u-group, .bg-box', e: 'Suche' })</script>") == \

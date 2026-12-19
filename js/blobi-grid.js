@@ -42,11 +42,13 @@
   window.blobiT = function (s) { return (s && find(s)) || s; };
   window.blobiDe = function (s) { return rev[s] || s; };     // blobi-plus.js reads the German text with this
 
+  function keep(el) { return el.closest && el.closest('[translate="no"]'); }   // stays in its language (the English casting role sheets)
   function text(n) {
-    var p = n.parentNode, t = p && !SKIP.test(p.nodeName) && find(n.data);
+    var p = n.parentNode, t = p && !SKIP.test(p.nodeName) && !keep(p) && find(n.data);
     if (t) n.data = /^\s*/.exec(n.data)[0] + t + /\s*$/.exec(n.data)[0];
   }
   function attrs(el) {
+    if (keep(el)) return;
     for (var i = 0; i < ATTRS.length; i++) {
       var v = el.getAttribute(ATTRS[i]), t = v && find(v);
       if (t) el.setAttribute(ATTRS[i], t);
