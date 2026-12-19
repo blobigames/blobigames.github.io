@@ -390,6 +390,11 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 .gtb .gtb-go { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 13px 20px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; cursor: pointer;
   font: 800 15px/1.2 Roboto, Arial, sans-serif !important; box-shadow: 0 8px 20px rgba(0, 132, 255, .28); transition: background .15s, transform .15s }
 .gtb .gtb-go:hover { background: var(--blue-d); transform: translateX(2px) }
+.gtb-mirror { max-width: 620px; margin: 18px auto 0; padding: 22px 24px; border-radius: 18px; background: #fff6f8; border: 1px solid #f3d3df; text-align: center }
+.gtb-mirror p { margin: 0 0 14px !important; color: #1f1a24; font: 600 16px/1.5 Roboto, Arial, sans-serif }
+.gtb-mirror .gtb-go { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 12px; background: #0084ff; color: #fff !important; text-decoration: none !important;
+  font: 800 15px/1.2 Roboto, Arial, sans-serif !important; box-shadow: 0 8px 20px rgba(0, 132, 255, .28) }
+.gtb-mirror .gtb-go svg { width: 18px; height: 18px }
 .gtb .gtb-go svg { width: 18px; height: 18px }
 .gtb .gtb-panel .gtb-less { margin-top: 22px }
 
@@ -809,6 +814,8 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
   <!-- 3: the form -->
   <div class="gtb-pane" id="gtb-p3" role="tabpanel" aria-labelledby="gtb-t3" hidden>
     <p class="gtb-sub">Hast du deine Zeilen aufgenommen? Dann lade sie hier hoch.</p>
+    <div class="gtb-mirror m-cast" hidden><p>Hier kann das Formular leider nicht senden. Auf unserer Hauptseite klappt es.</p><a class="gtb-go" href="https://blobigames.nicepage.io/contact.html#gtb-apply"><span>Formular auf der Hauptseite öffnen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <div class="gtb-mirror m-ideas" hidden><p>Hier kann das Formular leider nicht senden. Auf unserer Hauptseite klappt es.</p><a class="gtb-go" href="https://blobigames.nicepage.io/contact.html#ideas"><span>Formular auf der Hauptseite öffnen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     <div class="gtb-form-wrap" id="gtb-apply">
       <form class="gtb-f" id="gtb-form" novalidate>
         <div class="gtb-fld" data-f="name">
@@ -905,6 +912,16 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 <script>
 (function () {
   var root = document.getElementById('gtb');
+  /* reCAPTCHA only works on the Nicepage domain: on copies of this page (github.io) the forms can't send, so they link to the main site */
+  if (!/(^|\.)nicepage\.io$/.test(location.hostname)) {
+    root.querySelector('.m-cast').hidden = false;
+    root.querySelector('#gtb-apply').hidden = true;
+    var noIdeas = function () {   /* the ideas form comes after this script */
+      var ideas = document.querySelector('#ideas form'), m = root.querySelector('.m-ideas');
+      if (ideas && m) { ideas.parentNode.insertBefore(m, ideas); ideas.style.display = 'none'; m.hidden = false; }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', noIdeas); else noIdeas();
+  }
   if (!root || root.getAttribute('data-ready')) return;
   root.setAttribute('data-ready', '1');
   var form = document.getElementById('gtb-form');
