@@ -404,11 +404,12 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 .gtb .gtb-whob.cur { background: var(--c); color: #fff }
 .gtb .gtb-whob.cur i { background: #fff }
 .gtb .gtb-whob.on::after { content: "✓"; font-weight: 900 }
-.gtb .gtb-nav { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff;
-  color: var(--ink); box-shadow: 0 4px 14px rgba(60, 20, 50, .1); cursor: pointer; transition: opacity .15s, background .15s }
-.gtb .gtb-nav:hover { background: #f7f5f9 }
-.gtb .gtb-nav:disabled { opacity: .3; cursor: default }
-.gtb .gtb-nav svg { width: 20px; height: 20px }
+.gtb .gtb-nav { flex: none; display: grid; place-items: center; width: 50px; height: 50px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+  background: linear-gradient(135deg, #ff8fb3, var(--pink)); color: #fff; box-shadow: 0 6px 16px rgba(232, 80, 143, .4); cursor: pointer; transition: opacity .15s, transform .15s, box-shadow .15s }
+.gtb .gtb-nav:hover { transform: scale(1.08); box-shadow: 0 8px 20px rgba(232, 80, 143, .5) }
+.gtb .gtb-nav:disabled { background: #e6e1ea; color: #a59fab; box-shadow: none; transform: none; cursor: default }
+.gtb .gtb-nav svg { width: 24px; height: 24px }
+.gtb .gtb-n { margin-right: auto; align-self: center; color: var(--muted); font: 700 14px/1 Roboto, Arial, sans-serif; letter-spacing: .5px }
 .gtb .gtb-track { display: flex; align-items: flex-start; gap: 16px; margin-top: 14px; padding: 4px 2px 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; overscroll-behavior-x: contain }
 .gtb .gtb-track .gtb-role { flex: 0 0 100%; scroll-snap-align: start; box-shadow: 0 6px 18px rgba(60, 20, 50, .06) }
 .gtb .gtb-track .gtb-role:hover { transform: none }
@@ -416,8 +417,8 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
   .gtb .gtb-track .gtb-rb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 28px; align-items: start }
   .gtb .gtb-track .gtb-rb > dl, .gtb .gtb-track .gtb-rb > .gtb-key { grid-column: 1 }
   .gtb .gtb-track .gtb-rb > .gtb-lines { grid-column: 2; grid-row: 1 / span 2; margin-top: 4px !important }
-  .gtb .gtb-track .gtb-rf { display: flex; justify-content: flex-end }
-  .gtb .gtb-track .gtb-pick { width: auto; min-width: 240px }
+  .gtb .gtb-track .gtb-rf { display: flex; justify-content: flex-end; gap: 16px }
+  .gtb .gtb-track .gtb-pick { flex: none; width: auto; min-width: 240px }
 }
 .gtb .gtb-bottom p { max-width: 42em; font-size: 16px; color: #d7f3f8 }
 .gtb .gtb-bottom p + p { margin-top: 10px !important }
@@ -468,7 +469,8 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 .gtb .gtb-lines em { display: block; margin-bottom: 2px; color: var(--c); font-size: 12.5px; font-style: italic; font-weight: 600 }
 .gtb .gtb-lines em.mid { display: block; margin-top: 4px }
 .gtb .gtb-child { margin: 12px 20px 0 !important; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--c); color: #2c5f5c; font-size: 13.5px }
-.gtb .gtb-rf { padding: 16px 20px 20px }
+.gtb .gtb-rf { display: flex; align-items: center; gap: 14px; padding: 16px 20px 20px }
+.gtb .gtb-rf .gtb-pick { flex: 1 }
 .gtb .gtb-pick { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 16px; border-radius: 12px; border: 2px solid var(--c);
   background: #fff; color: var(--c); font: 800 15px/1.2 Roboto, Arial, sans-serif !important; transition: background .15s, color .15s }
 .gtb .gtb-pick:hover { background: var(--c2) }
@@ -624,7 +626,7 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
   .gtb .gtb-pane .gtb-form-wrap { padding: 20px 14px 20px; border: 0; box-shadow: none }
   .gtb .gtb-next { justify-content: stretch }
   .gtb .gtb-go { flex: 1; justify-content: center }
-  .gtb .gtb-nav { width: 38px; height: 38px }
+  .gtb .gtb-nav { width: 42px; height: 42px }
   .gtb .gtb-whos { justify-content: flex-start }
   .gtb .gtb-f { grid-template-columns: 1fr }
 }
@@ -685,7 +687,7 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 
   <!-- 2: the six roles as a carousel (English: the auditions are in English) -->
   <div class="gtb-pane" id="gtb-p2" role="tabpanel" aria-labelledby="gtb-t2" hidden>
-    <p class="gtb-sub">Die Rollen und Vorsprech-Zeilen sind auf Englisch, weil zuerst die englische Version aufgenommen wird.</p>
+    <p class="gtb-sub">Die Vorsprech-Zeilen sind auf Englisch, weil zuerst die englische Version aufgenommen wird.</p>
     <div class="gtb-car">
       <div class="gtb-who">
         <button type="button" class="gtb-nav" data-d="-1" aria-label="Vorherige Rolle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -702,102 +704,102 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
       <div class="gtb-track">
 
       <article class="gtb-role" data-role="Blobia">
-        <div class="gtb-rw" translate="no">
+        <div class="gtb-rw">
           <div class="gtb-rh"><svg viewBox="0 0 64 64" aria-hidden="true" style="color:#ff8fb6"><path d="M7 35c0-15 11.5-25 25-25s25 10 25 25c0 11-9 18-25 18S7 46 7 35z" fill="currentColor"/><ellipse cx="23" cy="19" rx="11" ry="5.5" fill="#fff" opacity=".35" transform="rotate(-14 23 19)"/><ellipse cx="21" cy="29" rx="3.2" ry="3.6" fill="#241a22"/><ellipse cx="43" cy="29" rx="3.2" ry="3.6" fill="#241a22"/><circle cx="22.1" cy="27.8" r="1.1" fill="#fff"/><circle cx="44.1" cy="27.8" r="1.1" fill="#fff"/><path d="M26.5 33c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5c0 7-2.4 13-5.5 13s-5.5-6-5.5-13z" fill="#000" opacity=".16"/><path d="M26.5 32c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5c0 7-2.4 12-5.5 12s-5.5-5-5.5-12z" fill="currentColor"/><path d="M28 30.5q4-3 8 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><path d="M19 47.5q3.5-2.5 7-1M45 47.5q-3.5-2.5-7-1" fill="none" stroke="#241a22" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/><path d="M12 54l20 8 20-8-6-6-14 6-14-6z" fill="#2d2a4a"/><path d="M26 56l6 3 6-3-6-3z" fill="#fff"/></svg>
-            <div><h4>Blobia</h4><span class="gtb-pill">Lead</span></div></div>
+            <div><h4 translate="no">Blobia</h4><span class="gtb-pill">Hauptrolle</span></div></div>
           <div class="gtb-rb"><dl>
-            <dt>Age and feel</dt><dd>Late twenties. A warm, low voice with a street edge.</dd>
-            <dt>Personality</dt><dd>Sharp, funny under pressure, guarded, and fiercely loyal. She was born bare in the Sump and now passes as rich in a stolen Nacre suit.</dd></dl>
-            <p class="gtb-key"><b>The key skill:</b> she has two voices. Her fake, polished “surface voice” and her real Sump voice. The audition should show both.</p>
+            <dt>Alter und Klang</dt><dd>Ende zwanzig. Eine warme, tiefe Stimme mit Strassen-Kante.</dd>
+            <dt>Charakter</dt><dd>Schlagfertig, witzig unter Druck, verschlossen und unerschütterlich loyal. Sie wurde ohne Anzug im Sump geboren und gibt sich jetzt in einem gestohlenen Nacre-Anzug als reich aus.</dd></dl>
+            <p class="gtb-key"><b>Das Wichtigste:</b> <span>sie hat zwei Stimmen: ihre falsche, polierte „Oberflächen-Stimme“ und ihre echte Sump-Stimme. Die Aufnahme sollte beide zeigen.</span></p>
             <ol class="gtb-lines">
-              <li><em>Surface voice, posh and sweet</em>“Oh, the party is lovely. I simply adore the... little things on sticks.” <em class="mid">Dropping to her real voice, under her breath</em>“Kettle, I'm in. Where's his suit?”</li>
-              <li><em>Quiet, hard</em>“Up here they think the Sump is a rumour. Flop isn't a rumour. He's my brother.”</li>
-              <li><em>Shouting, driving</em>“Go, go, go! They're closing the bridge!”</li>
+              <li><em>Oberflächen-Stimme, vornehm und süss</em><span class="gtb-q" translate="no">“Oh, the party is lovely. I simply adore the... little things on sticks.”</span> <em class="mid">Wechselt in ihre echte Stimme, leise vor sich hin</em><span class="gtb-q" translate="no">“Kettle, I'm in. Where's his suit?”</span></li>
+              <li><em>Leise, hart</em><span class="gtb-q" translate="no">“Up here they think the Sump is a rumour. Flop isn't a rumour. He's my brother.”</span></li>
+              <li><em>Rufend, antreibend</em><span class="gtb-q" translate="no">“Go, go, go! They're closing the bridge!”</span></li>
             </ol></div>
         </div>
-        <div class="gtb-rf"><button type="button" class="gtb-pick"><span class="no">Diese Rolle wählen</span><span class="yes">✓ Ausgewählt</span></button></div>
+        <div class="gtb-rf"><span class="gtb-n" aria-hidden="true">1 / 6</span><button type="button" class="gtb-pick"><span class="no">Diese Rolle wählen</span><span class="yes">✓ Ausgewählt</span></button></div>
       </article>
 
       <article class="gtb-role" data-role="Blobson Nacre">
-        <div class="gtb-rw" translate="no">
+        <div class="gtb-rw">
           <div class="gtb-rh"><svg viewBox="0 0 64 64" aria-hidden="true" style="color:#ffb3c4"><path d="M7 35c0-15 11.5-25 25-25s25 10 25 25c0 11-9 18-25 18S7 46 7 35z" fill="currentColor"/><ellipse cx="23" cy="19" rx="11" ry="5.5" fill="#fff" opacity=".35" transform="rotate(-14 23 19)"/><ellipse cx="21" cy="29" rx="3.2" ry="3.6" fill="#241a22"/><ellipse cx="43" cy="29" rx="3.2" ry="3.6" fill="#241a22"/><circle cx="22.1" cy="27.8" r="1.1" fill="#fff"/><circle cx="44.1" cy="27.8" r="1.1" fill="#fff"/><path d="M26.5 33c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5c0 7-2.4 13-5.5 13s-5.5-6-5.5-13z" fill="#000" opacity=".16"/><path d="M26.5 32c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5c0 7-2.4 12-5.5 12s-5.5-5-5.5-12z" fill="currentColor"/><path d="M28 30.5q4-3 8 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><path d="M19 47.5q3.5-2.5 7-1M45 47.5q-3.5-2.5-7-1" fill="none" stroke="#241a22" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/><path d="M22 52l10 4-10 5zM42 52l-10 4 10 5z" fill="#2f74d0"/><circle cx="32" cy="56" r="2.6" fill="#1d4f96"/></svg>
-            <div><h4>Blobson Nacre</h4><span class="gtb-pill">Co-lead</span></div></div>
+            <div><h4 translate="no">Blobson Nacre</h4><span class="gtb-pill">Zweite Hauptrolle</span></div></div>
           <div class="gtb-rb"><dl>
-            <dt>Age and feel</dt><dd>Mid-twenties. A light, educated, polished voice that gets rougher as the story goes on.</dd>
-            <dt>Personality</dt><dd>Dry humour, a guilty conscience, and a need to prove he's more than his family's money. He's the son of the Nacre brand's owner.</dd></dl>
+            <dt>Alter und Klang</dt><dd>Mitte zwanzig. Eine helle, gebildete, polierte Stimme, die im Lauf der Geschichte rauer wird.</dd>
+            <dt>Charakter</dt><dd>Trockener Humor, ein schlechtes Gewissen und das Bedürfnis zu beweisen, dass er mehr ist als das Geld seiner Familie. Er ist der Sohn des Besitzers der Marke Nacre.</dd></dl>
             <ol class="gtb-lines">
-              <li><em>Amused, not angry</em>“You stole my suit. Honestly? Best thing that's happened to me all year.”</li>
-              <li><em>Shaken, realising</em>“That voice on the line... I know that voice. I grew up with that voice.”</li>
-              <li><em>Firm</em>“I'm not down here for a thrill, Blobia. I'm here because you're right.”</li>
+              <li><em>Amüsiert, nicht wütend</em><span class="gtb-q" translate="no">“You stole my suit. Honestly? Best thing that's happened to me all year.”</span></li>
+              <li><em>Erschüttert, begreift es gerade</em><span class="gtb-q" translate="no">“That voice on the line... I know that voice. I grew up with that voice.”</span></li>
+              <li><em>Bestimmt</em><span class="gtb-q" translate="no">“I'm not down here for a thrill, Blobia. I'm here because you're right.”</span></li>
             </ol></div>
         </div>
-        <div class="gtb-rf"><button type="button" class="gtb-pick"><span class="no">Diese Rolle wählen</span><span class="yes">✓ Ausgewählt</span></button></div>
+        <div class="gtb-rf"><span class="gtb-n" aria-hidden="true">2 / 6</span><button type="button" class="gtb-pick"><span class="no">Diese Rolle wählen</span><span class="yes">✓ Ausgewählt</span></button></div>
       </article>
 
       <article class="gtb-role" data-role="Blob Nacre">
-        <div class="gtb-rw" translate="no">
+        <div class="gtb-rw">
           <div class="gtb-rh"><svg viewBox="0 0 64 64" aria-hidden="true" style="color:#e9a6b8"><path d="M7 35c0-15 11.5-25 25-25s25 10 25 25c0 11-9 18-25 18S7 46 7 35z" fill="currentColor"/><ellipse cx="23" cy="19" rx="11" ry="5.5" fill="#fff" opacity=".35" transform="rotate(-14 23 19)"/><ellipse cx="21" cy="29" rx="3.2" ry="3.6" fill="#241a22"/><ellipse cx="43" cy="29" rx="3.2" ry="3.6" fill="#241a22"/><circle cx="22.1" cy="27.8" r="1.1" fill="#fff"/><circle cx="44.1" cy="27.8" r="1.1" fill="#fff"/><path d="M26.5 33c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5c0 7-2.4 13-5.5 13s-5.5-6-5.5-13z" fill="#000" opacity=".16"/><path d="M26.5 32c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5c0 7-2.4 12-5.5 12s-5.5-5-5.5-12z" fill="currentColor"/><path d="M28 30.5q4-3 8 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><path d="M19 47.5q3.5-2.5 7-1M45 47.5q-3.5-2.5-7-1" fill="none" stroke="#241a22" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/><rect x="20" y="0" width="24" height="15" rx="2" fill="#2b2238"/><rect x="20" y="10" width="24" height="3.5" fill="#6a46c9"/><rect x="13" y="13.5" width="38" height="4" rx="2" fill="#2b2238"/><circle cx="43" cy="29" r="5" fill="none" stroke="#c9a227" stroke-width="1.6"/><path d="M47 32l4 12" stroke="#c9a227" stroke-width="1"/></svg>
-            <div><h4>Blob Nacre</h4><span class="gtb-pill">Main villain</span></div></div>
+            <div><h4 translate="no">Blob Nacre</h4><span class="gtb-pill">Hauptschurke</span></div></div>
           <div class="gtb-rb"><dl>
-            <dt>Age and feel</dt><dd>Fifties or sixties. Deep, smooth and calm. He never raises his voice, and he's menacing through politeness.</dd>
-            <dt>Personality</dt><dd>Head of Nacre and Blobson's father. He secretly funds Magnat.</dd></dl>
-            <p class="gtb-key"><b>The key skill:</b> his voice must be recognisable even through a phone (the plot turns on Blobson recognising it). The audition includes one line read as if over a bad line.</p>
+            <dt>Alter und Klang</dt><dd>Fünfzig oder sechzig. Tief, weich und ruhig. Er wird nie laut und wirkt gerade durch seine Höflichkeit bedrohlich.</dd>
+            <dt>Charakter</dt><dd>Chef von Nacre und Blobsons Vater. Er finanziert heimlich Magnat.</dd></dl>
+            <p class="gtb-key"><b>Das Wichtigste:</b> <span>seine Stimme muss sogar am Telefon erkennbar sein (die Handlung hängt daran, dass Blobson sie erkennt). Eine Zeile wird wie über eine schlechte Leitung gesprochen.</span></p>
             <ol class="gtb-lines">
-              <li><em>Relaxed, smiling</em>“Everyone in this city wears something I made. Even the ones who hate me.”</li>
-              <li><em>Over the phone, as an anonymous client</em>“Bring me the prototype, and the boy goes home. Simple.”</li>
-              <li><em>Cold, fatherly</em>“Son. Sit down. You don't understand what holds this city together.”</li>
+              <li><em>Entspannt, lächelnd</em><span class="gtb-q" translate="no">“Everyone in this city wears something I made. Even the ones who hate me.”</span></li>
+              <li><em>Am Telefon, als anonymer Auftraggeber</em><span class="gtb-q" translate="no">“Bring me the prototype, and the boy goes home. Simple.”</span></li>
+              <li><em>Kalt, väterlich</em><span class="gtb-q" translate="no">“Son. Sit down. You don't understand what holds this city together.”</span></li>
             </ol></div>
         </div>
-        <div class="gtb-rf"><button type="button" class="gtb-pick"><span class="no">Diese Rolle wählen</span><span class="yes">✓ Ausgewählt</span></button></div>
+        <div class="gtb-rf"><span class="gtb-n" aria-hidden="true">3 / 6</span><button type="button" class="gtb-pick"><span class="no">Diese Rolle wählen</span><span class="yes">✓ Ausgewählt</span></button></div>
       </article>
 
       <article class="gtb-role" data-role="Old Kettle">
-        <div class="gtb-rw" translate="no">
+        <div class="gtb-rw">
           <div class="gtb-rh"><svg viewBox="0 0 64 64" aria-hidden="true" style="color:#e7a3a8"><path d="M7 35c0-15 11.5-25 25-25s25 10 25 25c0 11-9 18-25 18S7 46 7 35z" fill="currentColor"/><ellipse cx="23" cy="19" rx="11" ry="5.5" fill="#fff" opacity=".35" transform="rotate(-14 23 19)"/><ellipse cx="21" cy="29" rx="3.2" ry="3.6" fill="#241a22"/><ellipse cx="43" cy="29" rx="3.2" ry="3.6" fill="#241a22"/><circle cx="22.1" cy="27.8" r="1.1" fill="#fff"/><circle cx="44.1" cy="27.8" r="1.1" fill="#fff"/><path d="M26.5 33c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5c0 7-2.4 13-5.5 13s-5.5-6-5.5-13z" fill="#000" opacity=".16"/><path d="M26.5 32c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5c0 7-2.4 12-5.5 12s-5.5-5-5.5-12z" fill="currentColor"/><path d="M28 30.5q4-3 8 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><path d="M19 47.5q3.5-2.5 7-1M45 47.5q-3.5-2.5-7-1" fill="none" stroke="#241a22" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/><path d="M8 22q24-9 48 0" fill="none" stroke="#5a3a22" stroke-width="3"/><circle cx="23" cy="18" r="6.5" fill="#f0c27a" stroke="#5a3a22" stroke-width="2.5"/><circle cx="41" cy="18" r="6.5" fill="#f0c27a" stroke="#5a3a22" stroke-width="2.5"/><circle cx="21.5" cy="16.5" r="1.6" fill="#fff"/><circle cx="39.5" cy="16.5" r="1.6" fill="#fff"/></svg>
-            <div><h4>Old Kettle</h4><span class="gtb-pill">Mentor</span></div></div>
+            <div><h4 translate="no">Old Kettle</h4><span class="gtb-pill">Mentorin</span></div></div>
           <div class="gtb-rb"><dl>
-            <dt>Age and feel</dt><dd>Seventies. Raspy and gravelly, warm but no-nonsense, and she loves gossip.</dd>
-            <dt>Personality</dt><dd>An old Sump tech-dealer who fitted Blobia's first stolen implants. She remembers the human era.</dd></dl>
+            <dt>Alter und Klang</dt><dd>Um die siebzig. Rau und kratzig, warm, aber ohne Firlefanz, und sie liebt Klatsch.</dd>
+            <dt>Charakter</dt><dd>Eine alte Tech-Händlerin aus dem Sump, die Blobia ihre ersten gestohlenen Implantate eingesetzt hat. Sie erinnert sich an die Zeit der Menschen.</dd></dl>
             <ol class="gtb-lines">
-              <li><em>Working, gruff</em>“Hold still, girl. The last fool who twitched got his eye fitted sideways.”</li>
-              <li><em>Storytelling, softer</em>“Before us fish, there were humans down here. They dug these tunnels, then left them to us.”</li>
-              <li><em>Flat</em>“Pearls first, then implants. Kettle doesn't do credit.”</li>
+              <li><em>Bei der Arbeit, brummig</em><span class="gtb-q" translate="no">“Hold still, girl. The last fool who twitched got his eye fitted sideways.”</span></li>
+              <li><em>Erzählend, weicher</em><span class="gtb-q" translate="no">“Before us fish, there were humans down here. They dug these tunnels, then left them to us.”</span></li>
+              <li><em>Nüchtern</em><span class="gtb-q" translate="no">“Pearls first, then implants. Kettle doesn't do credit.”</span></li>
             </ol></div>
         </div>
-        <div class="gtb-rf"><button type="button" class="gtb-pick"><span class="no">Diese Rolle wählen</span><span class="yes">✓ Ausgewählt</span></button></div>
+        <div class="gtb-rf"><span class="gtb-n" aria-hidden="true">4 / 6</span><button type="button" class="gtb-pick"><span class="no">Diese Rolle wählen</span><span class="yes">✓ Ausgewählt</span></button></div>
       </article>
 
       <article class="gtb-role" data-role="The Ninja">
-        <div class="gtb-rw" translate="no">
+        <div class="gtb-rw">
           <div class="gtb-rh"><svg viewBox="0 0 64 64" aria-hidden="true" style="color:#d996aa"><path d="M7 35c0-15 11.5-25 25-25s25 10 25 25c0 11-9 18-25 18S7 46 7 35z" fill="currentColor"/><ellipse cx="23" cy="19" rx="11" ry="5.5" fill="#fff" opacity=".35" transform="rotate(-14 23 19)"/><ellipse cx="21" cy="29" rx="3.2" ry="3.6" fill="#241a22"/><ellipse cx="43" cy="29" rx="3.2" ry="3.6" fill="#241a22"/><circle cx="22.1" cy="27.8" r="1.1" fill="#fff"/><circle cx="44.1" cy="27.8" r="1.1" fill="#fff"/><path d="M26.5 33c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5c0 7-2.4 13-5.5 13s-5.5-6-5.5-13z" fill="#000" opacity=".16"/><path d="M26.5 32c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5c0 7-2.4 12-5.5 12s-5.5-5-5.5-12z" fill="currentColor"/><path d="M28 30.5q4-3 8 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><path d="M19 47.5q3.5-2.5 7-1M45 47.5q-3.5-2.5-7-1" fill="none" stroke="#241a22" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/><path d="M8.5 23h47v11h-47z" fill="#25212c"/><path d="M15 27.5q6-2.4 12 0M37 27.5q6-2.4 12 0" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M55 25l8-6-2 9zM55 30l9 2-8 4z" fill="#25212c"/></svg>
-            <div><h4>The Ninja</h4><span class="gtb-pill">Rival hitman</span></div></div>
+            <div><h4 translate="no">The Ninja</h4><span class="gtb-pill">Rivalisierender Auftragskiller</span></div></div>
           <div class="gtb-rb"><dl>
-            <dt>Age and feel</dt><dd>Unplaceable. Cold, close to a whisper, and he speaks very little. It's a small part where presence matters more than lines.</dd>
-            <dt>Personality</dt><dd>The ninja from Blobfisch Destructor, back from the crash planet, and a hunter of his own kind.</dd></dl>
+            <dt>Alter und Klang</dt><dd>Nicht einzuordnen. Kalt, fast geflüstert, und er spricht sehr wenig. Eine kleine Rolle, bei der Präsenz mehr zählt als Text.</dd>
+            <dt>Charakter</dt><dd>Der Ninja aus Blobfisch Destructor, zurück vom Absturzplaneten, und ein Jäger seiner eigenen Art.</dd></dl>
             <ol class="gtb-lines">
-              <li><em>Almost gentle</em>“Destructed.”</li>
-              <li><em>Slow, certain</em>“I have cut down a thousand of you. You will not be different.”</li>
-              <li><em>A short, quiet laugh, no words.</em></li>
+              <li><em>Fast sanft</em><span class="gtb-q" translate="no">“Destructed.”</span></li>
+              <li><em>Langsam, sicher</em><span class="gtb-q" translate="no">“I have cut down a thousand of you. You will not be different.”</span></li>
+              <li><em>Ein kurzes, leises Lachen, ohne Worte.</em></li>
             </ol></div>
         </div>
-        <div class="gtb-rf"><button type="button" class="gtb-pick"><span class="no">Diese Rolle wählen</span><span class="yes">✓ Ausgewählt</span></button></div>
+        <div class="gtb-rf"><span class="gtb-n" aria-hidden="true">5 / 6</span><button type="button" class="gtb-pick"><span class="no">Diese Rolle wählen</span><span class="yes">✓ Ausgewählt</span></button></div>
       </article>
 
       <article class="gtb-role" data-role="Flop">
-        <div class="gtb-rw" translate="no">
+        <div class="gtb-rw">
           <div class="gtb-rh"><svg viewBox="0 0 64 64" aria-hidden="true" style="color:#ffc1cf"><g transform="translate(6 8) scale(.82)"><path d="M7 35c0-15 11.5-25 25-25s25 10 25 25c0 11-9 18-25 18S7 46 7 35z" fill="currentColor"/><ellipse cx="23" cy="19" rx="11" ry="5.5" fill="#fff" opacity=".35" transform="rotate(-14 23 19)"/><ellipse cx="21" cy="29" rx="3.2" ry="3.6" fill="#241a22"/><ellipse cx="43" cy="29" rx="3.2" ry="3.6" fill="#241a22"/><circle cx="22.1" cy="27.8" r="1.1" fill="#fff"/><circle cx="44.1" cy="27.8" r="1.1" fill="#fff"/><path d="M26.5 33c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5c0 7-2.4 13-5.5 13s-5.5-6-5.5-13z" fill="#000" opacity=".16"/><path d="M26.5 32c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5c0 7-2.4 12-5.5 12s-5.5-5-5.5-12z" fill="currentColor"/><path d="M28 30.5q4-3 8 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><path d="M19 47.5q3.5-2.5 7-1M45 47.5q-3.5-2.5-7-1" fill="none" stroke="#241a22" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/></g><path d="M32 15q-1-8 6-10" fill="none" stroke="#128f88" stroke-width="2.6" stroke-linecap="round"/><circle cx="38.5" cy="5" r="3" fill="#7fd6cf"/></svg>
-            <div><h4>Flop</h4><span class="gtb-pill">Child part</span></div></div>
+            <div><h4 translate="no">Flop</h4><span class="gtb-pill">Kinderrolle</span></div></div>
           <div class="gtb-rb"><dl>
-            <dt>Age and feel</dt><dd>A child of about eight to ten. Bright, curious and eager. After Magnat changes him he sounds quieter and flatter, a little wrong.</dd>
-            <dt>Who he is</dt><dd>Blobia's little brother.</dd></dl>
-            <p class="gtb-key"><b>The key skill:</b> both versions, before and after.</p>
+            <dt>Alter und Klang</dt><dd>Ein Kind von etwa acht bis zehn Jahren. Fröhlich, neugierig und eifrig. Nachdem Magnat ihn verändert hat, klingt er leiser und flacher, ein bisschen falsch.</dd>
+            <dt>Wer er ist</dt><dd>Blobias kleiner Bruder.</dd></dl>
+            <p class="gtb-key"><b>Das Wichtigste:</b> <span>beide Versionen, vorher und nachher.</span></p>
             <ol class="gtb-lines">
-              <li><em>Excited</em>“They said I'd get a suit! A real one, Blobia, like yours!”</li>
-              <li><em>After the rescue, quiet and a little flat</em>“I'm okay. They made me better. That's what they said.”</li>
+              <li><em>Aufgeregt</em><span class="gtb-q" translate="no">“They said I'd get a suit! A real one, Blobia, like yours!”</span></li>
+              <li><em>Nach der Rettung, leise und ein bisschen flach</em><span class="gtb-q" translate="no">“I'm okay. They made me better. That's what they said.”</span></li>
             </ol></div>
         </div>
         <p class="gtb-child">Flop ist eine Kinderrolle. Sie kann von einer erwachsenen Person mit überzeugender Kinderstimme gesprochen werden, oder von einer minderjährigen Person mit schriftlicher Erlaubnis der Eltern oder eines Vormunds.</p>
-        <div class="gtb-rf"><button type="button" class="gtb-pick"><span class="no">Diese Rolle wählen</span><span class="yes">✓ Ausgewählt</span></button></div>
+        <div class="gtb-rf"><span class="gtb-n" aria-hidden="true">6 / 6</span><button type="button" class="gtb-pick"><span class="no">Diese Rolle wählen</span><span class="yes">✓ Ausgewählt</span></button></div>
       </article>
       </div>
     </div>
@@ -1141,12 +1143,12 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
     if (val('gtb-link')) rec.unshift(val('gtb-link'));
     data.append('name', val('gtb-name'));
     data.append('email', val('gtb-email'));
-    data.append('Formular', 'Sprecher-Casting Grand Theft Blobfish');
-    data.append('Rolle', roles.join(', '));
-    data.append('Aufnahme', rec.join(', ') + (got.length ? ' (' + got.length + ' Datei' + (got.length > 1 ? 'en' : '') + ' im Anhang)' : ''));
-    data.append('Deutsche Version', document.getElementById('gtb-de').checked ? 'Ja' : 'Nein');
-    data.append('18+ oder Erlaubnis', 'Ja');
-    data.append('Unbezahlt mit Credit', 'Ja');
+    data.append('formular', 'Sprecher-Casting Grand Theft Blobfish');
+    data.append('rolle', roles.join(', '));
+    data.append('aufnahme', rec.join(', ') + (got.length ? ' (' + got.length + ' Datei' + (got.length > 1 ? 'en' : '') + ' im Anhang)' : ''));
+    data.append('deutsch', document.getElementById('gtb-de').checked ? 'Ja' : 'Nein');
+    data.append('alter_ok', 'Ja');
+    data.append('unbezahlt_ok', 'Ja');
     data.append('message', val('gtb-msg') || '-');
     if (got.length) data.append('uploadedFiles', JSON.stringify(got.map(function (x) { return x.key; })));
     /* the hidden fields Nicepage puts in its own Kontakt form (service, site, page, reCAPTCHA key) */
