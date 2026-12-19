@@ -878,6 +878,11 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
   'use strict';
   function T(s) { return window.blobiT ? window.blobiT(s) : s; }
   var FIRST = 30000, EVERY = 180000, OFF = 'blobi-casting-ad', LAST = 'blobi-casting-ad-last', LINK = '/contact.html#casting';
+  // the old YouTube popup: pages published before 2026-12-19 still have a timer that clicks this hidden button every 3 minutes
+  function noYoutube() { [].forEach.call(document.querySelectorAll('a[href="#popup-569d"]'), function (b) { b.remove(); }); }
+  noYoutube();
+  document.addEventListener('DOMContentLoaded', noYoutube);
+  window.addEventListener('load', noYoutube);
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   if (window.self !== window.top || /contact/i.test(location.pathname) || get(OFF) === 'off') return;

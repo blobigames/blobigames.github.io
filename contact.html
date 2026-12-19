@@ -366,6 +366,59 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 .gtb .gtb-less svg { transform: rotate(180deg) }
 .gtb.open .gtb-x { animation: gtb-in .35s ease both }
 @keyframes gtb-in { from { opacity: 0; transform: translateY(-8px) } }
+
+/* ---------- opened: the banner turns into the top of one panel with three tabs ---------- */
+.gtb .gtb-poster { transition: border-radius .2s }
+.gtb.open .gtb-poster { border-radius: 26px 26px 0 0; box-shadow: none }
+.gtb .gtb-panel { position: relative; padding: 0 32px 26px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 26px 26px; background: #fff;
+  box-shadow: 0 24px 60px rgba(120, 30, 70, .16); scroll-margin-top: 90px }
+.gtb .gtb-tabs { display: flex; gap: 4px; margin: 0 -32px; padding: 6px 18px 0; background: #fff6f8; border-bottom: 1px solid var(--line) }
+.gtb .gtb-tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 -1px; padding: 15px 8px 14px; border: 0; border-bottom: 3px solid transparent;
+  background: none; color: var(--muted); font: 700 16px/1.2 Roboto, Arial, sans-serif !important; cursor: pointer; transition: color .15s, border-color .15s }
+.gtb .gtb-tab b { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #ece6ee; color: var(--muted); font: 800 14px/1 Roboto, Arial, sans-serif }
+.gtb .gtb-tab:hover { color: var(--ink) }
+.gtb .gtb-tab[aria-selected=true] { color: var(--ink); border-bottom-color: var(--pink) }
+.gtb .gtb-tab[aria-selected=true] b { background: linear-gradient(135deg, #ff8fb3, var(--pink)); color: #fff; box-shadow: 0 4px 10px rgba(232, 80, 143, .35) }
+.gtb .gtb-pane { padding-top: 26px }
+.gtb .gtb-pane:not([hidden]) { animation: gtb-in .3s ease both }
+.gtb .gtb-pane > .gtb-sub { margin-top: 0 !important }
+.gtb .gtb-pane .gtb-bottom { border-radius: 18px; padding: 26px 30px 28px }
+.gtb .gtb-pane .gtb-h { margin-top: 30px !important; font-size: 24px !important }
+.gtb .gtb-pane .gtb-steps { margin-top: 18px !important }
+.gtb .gtb-pane .gtb-form-wrap { margin-top: 18px; box-shadow: 0 10px 30px rgba(60, 20, 50, .07) }
+.gtb .gtb-next { display: flex; justify-content: flex-end; margin-top: 24px }
+.gtb .gtb-go { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 13px 20px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; cursor: pointer;
+  font: 800 15px/1.2 Roboto, Arial, sans-serif !important; box-shadow: 0 8px 20px rgba(0, 132, 255, .28); transition: background .15s, transform .15s }
+.gtb .gtb-go:hover { background: var(--blue-d); transform: translateX(2px) }
+.gtb .gtb-go svg { width: 18px; height: 18px }
+.gtb .gtb-panel .gtb-less { margin-top: 22px }
+
+/* roles carousel: names on top, one role at a time, swipe or arrows */
+.gtb .gtb-who { display: flex; align-items: center; gap: 10px; margin-top: 16px }
+.gtb .gtb-whos { flex: 1; display: flex; justify-content: safe center; gap: 8px; padding: 4px 2px; overflow-x: auto; scrollbar-width: none }
+.gtb .gtb-whos::-webkit-scrollbar, .gtb .gtb-track::-webkit-scrollbar { display: none }
+.gtb .gtb-whob { flex: none; display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 8px 14px; border: 2px solid transparent; border-radius: 999px; background: #f3f2f6;
+  color: var(--ink); font: 700 14px/1.2 Roboto, Arial, sans-serif !important; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s }
+.gtb .gtb-whob i { width: 9px; height: 9px; border-radius: 50%; background: var(--c) }
+.gtb .gtb-whob:hover { border-color: var(--c) }
+.gtb .gtb-whob.cur { background: var(--c); color: #fff }
+.gtb .gtb-whob.cur i { background: #fff }
+.gtb .gtb-whob.on::after { content: "✓"; font-weight: 900 }
+.gtb .gtb-nav { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff;
+  color: var(--ink); box-shadow: 0 4px 14px rgba(60, 20, 50, .1); cursor: pointer; transition: opacity .15s, background .15s }
+.gtb .gtb-nav:hover { background: #f7f5f9 }
+.gtb .gtb-nav:disabled { opacity: .3; cursor: default }
+.gtb .gtb-nav svg { width: 20px; height: 20px }
+.gtb .gtb-track { display: flex; align-items: flex-start; gap: 16px; margin-top: 14px; padding: 4px 2px 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; overscroll-behavior-x: contain }
+.gtb .gtb-track .gtb-role { flex: 0 0 100%; scroll-snap-align: start; box-shadow: 0 6px 18px rgba(60, 20, 50, .06) }
+.gtb .gtb-track .gtb-role:hover { transform: none }
+@media (min-width: 768px) {
+  .gtb .gtb-track .gtb-rb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 28px; align-items: start }
+  .gtb .gtb-track .gtb-rb > dl, .gtb .gtb-track .gtb-rb > .gtb-key { grid-column: 1 }
+  .gtb .gtb-track .gtb-rb > .gtb-lines { grid-column: 2; grid-row: 1 / span 2; margin-top: 4px !important }
+  .gtb .gtb-track .gtb-rf { display: flex; justify-content: flex-end }
+  .gtb .gtb-track .gtb-pick { width: auto; min-width: 240px }
+}
 .gtb .gtb-bottom p { max-width: 42em; font-size: 16px; color: #d7f3f8 }
 .gtb .gtb-bottom p + p { margin-top: 10px !important }
 .gtb .gtb-bottom p b { color: #fff }
@@ -560,6 +613,19 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
   .gtb .gtb-sec { margin-top: 42px }
   .gtb .gtb-roles { grid-template-columns: 1fr }
   .gtb .gtb-form-wrap { padding: 26px 18px 24px; border-radius: 22px }
+  .gtb.open .gtb-poster { border-radius: 20px 20px 0 0 }
+  .gtb .gtb-panel { padding: 0 14px 20px; border-radius: 0 0 20px 20px }
+  .gtb .gtb-tabs { margin: 0 -14px; padding: 4px 4px 0; gap: 0 }
+  .gtb .gtb-tab { flex-direction: column; gap: 5px; padding: 11px 2px 10px; font-size: 13px !important }
+  .gtb .gtb-tab b { width: 24px; height: 24px; font-size: 12.5px }
+  .gtb .gtb-pane { padding-top: 18px }
+  .gtb .gtb-pane .gtb-bottom { padding: 20px 18px 22px; border-radius: 16px }
+  .gtb .gtb-pane .gtb-h { font-size: 21px !important }
+  .gtb .gtb-pane .gtb-form-wrap { padding: 20px 14px 20px; border: 0; box-shadow: none }
+  .gtb .gtb-next { justify-content: stretch }
+  .gtb .gtb-go { flex: 1; justify-content: center }
+  .gtb .gtb-nav { width: 38px; height: 38px }
+  .gtb .gtb-whos { justify-content: flex-start }
   .gtb .gtb-f { grid-template-columns: 1fr }
 }
 @media (prefers-reduced-motion: reduce) { .gtb *, .gtb *::before, .gtb *::after { animation: none !important; transition: none !important } }
@@ -585,35 +651,55 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
       </div>
       <button type="button" class="gtb-open" aria-expanded="false" aria-controls="gtb-more"><span class="o">Rollen ansehen und bewerben</span><span class="c">Weniger anzeigen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
-    <div class="gtb-bottom gtb-x" hidden>
-      <i class="gtb-bub" style="left:6%;width:14px;height:14px;animation-duration:7s" aria-hidden="true"></i>
-      <i class="gtb-bub" style="left:24%;width:8px;height:8px;animation-duration:5s;animation-delay:-2s" aria-hidden="true"></i>
-      <i class="gtb-bub" style="left:62%;width:18px;height:18px;animation-duration:9s;animation-delay:-4s" aria-hidden="true"></i>
-      <i class="gtb-bub" style="left:80%;width:10px;height:10px;animation-duration:6s;animation-delay:-1s" aria-hidden="true"></i>
-      <i class="gtb-bub" style="left:92%;width:13px;height:13px;animation-duration:8s;animation-delay:-5s" aria-hidden="true"></i>
-      <span class="gtb-tag" translate="no" aria-hidden="true">The Sump</span>
-      <p>Grand Theft Blobfish ist ein kostenloses Open-World-Krimispiel für den Browser. Es spielt in Marcidus Bay, einer sonnigen Paradiesstadt reicher Blobfische in Alltags-Exoskeletten, gebaut über einer überfluteten Unterstadt, in der die Armen ohne Anzug leben.</p>
-      <p>Wir suchen <b>freiwillige Stimmen für die Hauptrollen.</b> Es ist unbezahlt, dafür kommst du in den Abspann des Spiels. Zuerst wird auf Englisch aufgenommen. Wenn du auch die deutsche Version sprechen kannst, sag es uns.</p>
-    </div>
   </div>
 
-  <div class="gtb-x" id="gtb-more" hidden>
-  <!-- how to audition -->
-  <div class="gtb-sec">
+  <!-- opened: three tabs -->
+  <div class="gtb-panel gtb-x" id="gtb-more" hidden>
+    <div class="gtb-tabs" role="tablist">
+      <button type="button" class="gtb-tab" role="tab" id="gtb-t1" aria-controls="gtb-p1" aria-selected="true" data-tab="1"><b>1</b><span>Über das Spiel</span></button>
+      <button type="button" class="gtb-tab" role="tab" id="gtb-t2" aria-controls="gtb-p2" aria-selected="false" data-tab="2" tabindex="-1"><b>2</b><span>Rollen</span></button>
+      <button type="button" class="gtb-tab" role="tab" id="gtb-t3" aria-controls="gtb-p3" aria-selected="false" data-tab="3" tabindex="-1"><b>3</b><span>Bewerben</span></button>
+    </div>
+
+  <!-- 1: the game + how to audition -->
+  <div class="gtb-pane" id="gtb-p1" role="tabpanel" aria-labelledby="gtb-t1">
+      <div class="gtb-bottom">
+        <i class="gtb-bub" style="left:6%;width:14px;height:14px;animation-duration:7s" aria-hidden="true"></i>
+        <i class="gtb-bub" style="left:24%;width:8px;height:8px;animation-duration:5s;animation-delay:-2s" aria-hidden="true"></i>
+        <i class="gtb-bub" style="left:62%;width:18px;height:18px;animation-duration:9s;animation-delay:-4s" aria-hidden="true"></i>
+        <i class="gtb-bub" style="left:80%;width:10px;height:10px;animation-duration:6s;animation-delay:-1s" aria-hidden="true"></i>
+        <i class="gtb-bub" style="left:92%;width:13px;height:13px;animation-duration:8s;animation-delay:-5s" aria-hidden="true"></i>
+        <span class="gtb-tag" translate="no" aria-hidden="true">The Sump</span>
+        <p>Grand Theft Blobfish ist ein kostenloses Open-World-Krimispiel für den Browser. Es spielt in Marcidus Bay, einer sonnigen Paradiesstadt reicher Blobfische in Alltags-Exoskeletten, gebaut über einer überfluteten Unterstadt, in der die Armen ohne Anzug leben.</p>
+        <p>Wir suchen <b>freiwillige Stimmen für die Hauptrollen.</b> Es ist unbezahlt, dafür kommst du in den Abspann des Spiels. Zuerst wird auf Englisch aufgenommen. Wenn du auch die deutsche Version sprechen kannst, sag es uns.</p>
+      </div>
     <h3 class="gtb-h">So bewirbst du dich</h3>
     <ol class="gtb-steps">
-      <li><h4>Rolle aussuchen</h4><p>Lies die Rollen unten durch und wähle eine oder mehrere.</p></li>
+      <li><h4>Rolle aussuchen</h4><p>Sieh dir die Rollen an und wähle eine oder mehrere.</p></li>
       <li><h4>Zeilen aufnehmen</h4><p>Nimm die Vorsprech-Zeilen der Rolle auf: WAV oder MP3, in einem ruhigen Raum, ohne Musik.</p></li>
-      <li><h4>Aufnahme hochladen</h4><p>Lade die Aufnahme im Formular ganz unten hoch. Ein Link geht auch.</p></li>
+      <li><h4>Aufnahme hochladen</h4><p>Lade die Aufnahme im Formular hoch. Ein Link geht auch.</p></li>
     </ol>
     <p class="gtb-note"><span aria-hidden="true">🛠️</span>Das Spiel ist noch in Arbeit. Das Skript kommt später, bis zu den echten Aufnahmen können also ein paar Monate vergehen.</p>
+    <div class="gtb-next"><button type="button" class="gtb-go" data-go="2"><span>Weiter zu den Rollen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   </div>
 
-  <!-- the six roles (English: the auditions are in English) -->
-  <div class="gtb-sec">
-    <h3 class="gtb-h">Die Rollen</h3>
+  <!-- 2: the six roles as a carousel (English: the auditions are in English) -->
+  <div class="gtb-pane" id="gtb-p2" role="tabpanel" aria-labelledby="gtb-t2" hidden>
     <p class="gtb-sub">Die Rollen und Vorsprech-Zeilen sind auf Englisch, weil zuerst die englische Version aufgenommen wird.</p>
-    <div class="gtb-roles">
+    <div class="gtb-car">
+      <div class="gtb-who">
+        <button type="button" class="gtb-nav" data-d="-1" aria-label="Vorherige Rolle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="gtb-whos">
+          <button type="button" class="gtb-whob" data-i="0" style="--c:#e0407f" translate="no"><i aria-hidden="true"></i>Blobia</button>
+          <button type="button" class="gtb-whob" data-i="1" style="--c:#2f74d0" translate="no"><i aria-hidden="true"></i>Blobson Nacre</button>
+          <button type="button" class="gtb-whob" data-i="2" style="--c:#6a46c9" translate="no"><i aria-hidden="true"></i>Blob Nacre</button>
+          <button type="button" class="gtb-whob" data-i="3" style="--c:#c8661c" translate="no"><i aria-hidden="true"></i>Old Kettle</button>
+          <button type="button" class="gtb-whob" data-i="4" style="--c:#2b2733" translate="no"><i aria-hidden="true"></i>The Ninja</button>
+          <button type="button" class="gtb-whob" data-i="5" style="--c:#128f88" translate="no"><i aria-hidden="true"></i>Flop</button>
+        </div>
+        <button type="button" class="gtb-nav" data-d="1" aria-label="Nächste Rolle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="gtb-track">
 
       <article class="gtb-role" data-role="Blobia">
         <div class="gtb-rw" translate="no">
@@ -713,12 +799,13 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
         <p class="gtb-child">Flop ist eine Kinderrolle. Sie kann von einer erwachsenen Person mit überzeugender Kinderstimme gesprochen werden, oder von einer minderjährigen Person mit schriftlicher Erlaubnis der Eltern oder eines Vormunds.</p>
         <div class="gtb-rf"><button type="button" class="gtb-pick"><span class="no">Diese Rolle wählen</span><span class="yes">✓ Ausgewählt</span></button></div>
       </article>
+      </div>
     </div>
+    <div class="gtb-next"><button type="button" class="gtb-go" data-go="3"><span>Weiter zur Bewerbung</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   </div>
 
-  <!-- the form -->
-  <div class="gtb-sec">
-    <h3 class="gtb-h">Deine Bewerbung</h3>
+  <!-- 3: the form -->
+  <div class="gtb-pane" id="gtb-p3" role="tabpanel" aria-labelledby="gtb-t3" hidden>
     <p class="gtb-sub">Hast du deine Zeilen aufgenommen? Dann lade sie hier hoch.</p>
     <div class="gtb-form-wrap" id="gtb-apply">
       <form class="gtb-f" id="gtb-form" novalidate>
@@ -827,24 +914,86 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
   var any = form.querySelector('[data-any]');
   var files = [];
 
-  /* ---- compact: only the banner until someone opens it ---- */
+  /* ---- compact: only the banner until someone opens it; opened = one panel with three tabs ---- */
   var openBtn = root.querySelector('.gtb-open');
+  var tabs = [].slice.call(root.querySelectorAll('.gtb-tab'));
   function section() { return root.closest('section') || root; }
+  function scrollTo(el) {   /* bring el near the top of the screen, below a fixed header if there is one */
+    var y = el.getBoundingClientRect().top + window.pageYOffset - 16;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  }
   function setOpen(on) {
     root.classList.toggle('open', on);
     [].forEach.call(root.querySelectorAll('.gtb-x'), function (x) { x.hidden = !on; });
     openBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
   }
-  openBtn.addEventListener('click', function () { setOpen(!root.classList.contains('open')); });
+  function tab(n, scroll) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === String(n);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (n === 2) setTimeout(function () { show(cur, true); }, 0);   /* the carousel has no width while its tab is hidden */
+    if (scroll) {   /* the new tab's top must be on screen */
+      var t = root.querySelector('.gtb-tabs').getBoundingClientRect().top;
+      if (t < 0 || t > window.innerHeight * .4) scrollTo(root.querySelector('.gtb-tabs'));
+    }
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { tab(+t.getAttribute('data-tab'), true); });
+    t.addEventListener('keydown', function (e) {   /* arrow keys move between tabs */
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      var n = (i + d + tabs.length) % tabs.length;
+      tab(n + 1); tabs[n].focus();
+    });
+  });
+  [].forEach.call(root.querySelectorAll('.gtb-go'), function (b) {
+    b.addEventListener('click', function () { tab(+b.getAttribute('data-go'), true); });
+  });
+  openBtn.addEventListener('click', function () {
+    var on = !root.classList.contains('open');
+    setOpen(on);
+    if (on) { tab(1); scrollTo(root); }   /* the banner on top, the tabs right under it */
+  });
   root.querySelector('.gtb-less').addEventListener('click', function () {
     setOpen(false);
-    section().scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollTo(section());
   });
-  function fromLink() {   /* the casting popup and shared links open it: contact.html#casting */
-    if (!/^#(casting|gtb|gtb-apply)$/.test(location.hash)) return;
+  function fromLink() {   /* the casting popup and shared links open it: contact.html#casting (#gtb-apply: straight to the form) */
+    var h = location.hash;
+    if (!/^#(casting|gtb|gtb-apply)$/.test(h)) return;
     setOpen(true);
-    setTimeout(function () { section().scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+    tab(h === '#gtb-apply' ? 3 : 1);
+    setTimeout(function () { scrollTo(h === '#gtb-apply' ? root.querySelector('.gtb-tabs') : section()); }, 150);
   }
+
+  /* ---- roles carousel ---- */
+  var track = root.querySelector('.gtb-track'), cards = [].slice.call(track.querySelectorAll('.gtb-role'));
+  var whos = [].slice.call(root.querySelectorAll('.gtb-whob')), navs = [].slice.call(root.querySelectorAll('.gtb-nav'));
+  var whoRow = root.querySelector('.gtb-whos'), cur = 0, ticking = 0;
+  function step() { return cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth; }
+  function mark(i) {
+    cur = i;
+    whos.forEach(function (w, k) { w.classList.toggle('cur', k === i); w.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+    navs[0].disabled = i === 0; navs[1].disabled = i === cards.length - 1;
+    var w = whos[i];   /* keep the current name visible in its row (phones), without moving the page */
+    if (w && whoRow.scrollWidth > whoRow.clientWidth) whoRow.scrollTo({ left: w.offsetLeft - whoRow.offsetLeft - (whoRow.clientWidth - w.offsetWidth) / 2, behavior: 'smooth' });
+  }
+  function show(i, now) {
+    i = Math.max(0, Math.min(cards.length - 1, i));
+    if (now) { track.style.scrollBehavior = 'auto'; track.scrollLeft = i * step(); track.style.scrollBehavior = ''; }
+    else track.scrollTo({ left: i * step(), behavior: 'smooth' });
+    mark(i);
+  }
+  whos.forEach(function (w, i) { w.addEventListener('click', function () { show(i); }); });
+  navs.forEach(function (n) { n.addEventListener('click', function () { show(cur + (+n.getAttribute('data-d'))); }); });
+  track.addEventListener('scroll', function () {   /* swiping */
+    clearTimeout(ticking);
+    ticking = setTimeout(function () { var i = Math.round(track.scrollLeft / step()); if (i !== cur) mark(i); }, 60);
+  });
+  mark(0);
   fromLink();
   window.addEventListener('hashchange', fromLink);
 
@@ -855,6 +1004,8 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
     [].forEach.call(root.querySelectorAll('.gtb-role'), function (card) {
       var c = chips.filter(function (x) { return x.value === card.getAttribute('data-role'); })[0];
       card.classList.toggle('on', !!(c && c.checked));
+      var w = whos[cards.indexOf(card)];
+      if (w) w.classList.toggle('on', !!(c && c.checked));
     });
     if (chips.some(function (x) { return x.checked; })) bad('roles', false);
   }
@@ -872,7 +1023,6 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
       c.checked = !c.checked;
       if (c.checked) any.checked = false;
       sync();
-      if (c.checked) document.getElementById('gtb-apply').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
   [].forEach.call(form.querySelectorAll('input, textarea'), function (el) {
