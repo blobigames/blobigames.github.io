@@ -891,6 +891,7 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 
         <div class="gtb-fld wide">
           <p class="gtb-fail" id="gtb-fail" hidden>Das Senden hat nicht geklappt. Bitte versuche es in einer Minute nochmals.</p>
+          <p class="gtb-fail" id="gtb-cap" hidden>Die Sicherheitsprüfung (reCAPTCHA) hat nicht geladen. Schalte bitte Werbe- oder Tracking-Blocker für diese Seite aus und versuche es nochmals.</p>
         </div>
         <div class="gtb-fld wide">
           <button type="submit" class="gtb-send" id="gtb-send"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><span class="gtb-spin" hidden></span><span class="l">Bewerbung senden</span><span class="w" hidden>Wird gesendet …</span></button>
@@ -1144,7 +1145,27 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
     b.querySelector('.ic').hidden = on; b.querySelector('.gtb-spin').hidden = !on;
     b.querySelector('.l').hidden = on; b.querySelector('.w').hidden = !on;
   }
-  function fail() { busy(false); document.getElementById('gtb-fail').hidden = false; }
+  function fail(cap) { busy(false); document.getElementById(cap ? 'gtb-cap' : 'gtb-fail').hidden = false; }
+  /* reCAPTCHA token: without one Nicepage files the application under Spam (Captcha Required), so never send without it */
+  function token(ok, bad) {
+    var key = (document.querySelector('input[name=siteKey]') || {}).value;
+    function put(t) {
+      if (!t) { bad(); return; }
+      var i = form.querySelector('input[name=recaptchaResponse]');
+      if (!i) { i = document.createElement('input'); i.type = 'hidden'; i.name = 'recaptchaResponse'; form.appendChild(i); }
+      i.value = t; ok();
+    }
+    function run() {
+      try { window.grecaptcha.ready(function () { window.grecaptcha.execute(key, { action: 'contact' }).then(put, bad); }); } catch (e) { bad(); }
+    }
+    if (window.recaptchaObject && window.recaptchaObject.executeContact) { window.recaptchaObject.executeContact(ok); return; }
+    if (!key) { bad(); return; }
+    if (window.grecaptcha && window.grecaptcha.execute) { run(); return; }
+    var sc = document.createElement('script');   /* Nicepage's loader didn't run (blocked or late): load it ourselves */
+    sc.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(key);
+    sc.onload = run; sc.onerror = bad;
+    document.body.appendChild(sc);
+  }
   function done() {
     form.hidden = true;
     var d = document.getElementById('gtb-done');
@@ -1185,17 +1206,20 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 
   form.addEventListener('submit', function (e) {
     e.preventDefault(); e.stopPropagation();
-    document.getElementById('gtb-fail').hidden = true;
+    document.getElementById('gtb-fail').hidden = true; document.getElementById('gtb-cap').hidden = true;
     if (!check()) return;
     if (val('gtb-web')) { done(); return; }   /* a bot filled the hidden field */
     busy(true);
     Promise.all(uploading().map(function (x) { return x.wait; })).then(function () {   /* wait for uploads still running */
       if (!val('gtb-link') && !uploaded().length) { busy(false); bad('rec', true); fld('rec').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-      var sent = false, go = function () { if (!sent) { sent = true; send(); } };
-      if (window.recaptchaObject && window.recaptchaObject.executeContact) {
-        window.recaptchaObject.executeContact(go);   /* puts a fresh token into every form on the page, then calls go */
-        setTimeout(function () { if (!sent) { sent = true; fail(); } }, 20000);
-      } else go();
+      var sent = false;
+      var go = function () {
+        if (sent) return; sent = true;
+        var t = form.querySelector('input[name=recaptchaResponse]');
+        if (t && t.value) send(); else fail(true);
+      };
+      token(go, function () { if (!sent) { sent = true; fail(true); } });
+      setTimeout(function () { if (!sent) { sent = true; fail(true); } }, 20000);
     });
   });
 })();
