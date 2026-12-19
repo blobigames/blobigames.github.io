@@ -226,6 +226,9 @@ css.textContent = [
   '.bg-frow .bg-pic img { aspect-ratio: 16 / 10 !important }',   /* the 3 in a row: same picture height */
   '.bg-pic:has(.bg-badges) .bg-scratch { top: auto; bottom: 8px; left: 8px }',   /* tags are top-left on phone/tablet */
   '.u-tab-pane .bg-frow .bg-scratch, .u-tab-pane .bg-frow .bm-heart { display: none }',
+  /* PC Featured cards are smaller: a smaller Scratch label (it covered the picture), and at most 2 lines of text so a short one leaves no big gap above Play (full text on hover) */
+  '.bg-frow .bg-scratch { top: 8px; left: 8px; padding: 0 5px; border-radius: 4px; font-size: 12px; line-height: 18px; letter-spacing: .5px }',
+  '.bg-frow p.bg-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden }',
   /* phone + tablet: Featured cards without the description, so 3 fit in a row */
   '.u-tab-pane .bg-frow .bg-text { display: none } .u-tab-pane .bg-frow .bg-box { padding: 8px 10px 10px } .u-tab-pane .bg-frow h4.bg-name { font-size: 16px; margin-bottom: 6px }',
   '.u-tab-pane .bg-frow a.bg-btn { padding: 6.75px 14px 6.25px; font-size: 13px }',
@@ -387,7 +390,10 @@ function build(host, sec, opts) {
     var f = el('div', 'bg-featured', main);
     el('div', 'bg-flabel', f).textContent = T('Featured');
     var row = el('div', 'bg-frow', f);
-    picks.forEach(function (g) { row.appendChild(card(g, sec, opts.first, tagsOf(g, {}), opts.phone)); });
+    picks.forEach(function (g) {
+      var c = row.appendChild(card(g, sec, opts.first, tagsOf(g, {}), opts.phone)), p = c.querySelector('p.bg-text');
+      if (p) p.title = p.textContent;               // the text is cut to 2 lines here
+    });
     games = games.filter(function (g) { return picks.indexOf(g) < 0; });   // not twice on the same slide
   }
   w.grid = el('div', 'bg-grid', main);

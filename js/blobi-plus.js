@@ -869,4 +869,93 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
   api.onReady(build);
 })();
 
+
+/* ================= CASTING POPUP: ad for the Grand Theft Blobfish voice casting (it replaced the YouTube popup) =================
+   First 30 s after a page opens, then every 3 minutes, at most once in 3 minutes across pages (this device).
+   Not on the Kontakt page (the casting is there), not in the app or in frames, not while typing or in full screen.
+   Never again once the visitor clicked through or sent an application (the casting form sets the same key). */
+(function () {
+  'use strict';
+  function T(s) { return window.blobiT ? window.blobiT(s) : s; }
+  var FIRST = 30000, EVERY = 180000, OFF = 'blobi-casting-ad', LAST = 'blobi-casting-ad-last', LINK = '/contact.html#casting';
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  if (window.self !== window.top || /contact/i.test(location.pathname) || get(OFF) === 'off') return;
+  if (window.matchMedia && matchMedia('(display-mode: standalone)').matches) return;
+
+  var css = '.bc-ad{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(40,10,30,.55);animation:bc-fade .25s ease both}' +
+    '.bc-card{position:relative;width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:22px;background:#fff;box-shadow:0 30px 80px rgba(60,10,40,.4);font-family:Roboto,Arial,sans-serif;text-align:left;animation:bc-pop .4s cubic-bezier(.2,1.4,.4,1) both}' +
+    '.bc-sky{position:relative;overflow:hidden;padding:22px 22px 64px;background:linear-gradient(180deg,#ff9fae 0%,#ffb7a8 50%,#ffe2c4 100%)}' +
+    '.bc-sun{position:absolute;right:8%;bottom:16px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff7d6 0 42%,rgba(255,240,200,.55) 43%,rgba(255,230,200,0) 70%)}' +
+    '.bc-city{position:absolute;left:0;bottom:0;width:100%;height:56px;color:#e46a8f;opacity:.5}' +
+    '.bc-kick{position:relative;display:inline-flex;align-items:center;gap:7px;padding:4px 12px 4px 9px;border-radius:999px;background:rgba(255,255,255,.8);color:#b0124c;font:800 12px/1.5 Roboto,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}' +
+    '.bc-kick i{width:8px;height:8px;border-radius:50%;background:#ff3b6b;box-shadow:0 0 0 4px rgba(255,59,107,.2);animation:bc-rec 1.6s ease-in-out infinite}' +
+    '.bc-title{position:relative;margin:12px 0 0;font:900 34px/1 Roboto,Arial,sans-serif;letter-spacing:-.02em;text-transform:uppercase;color:#2b1530}' +
+    '.bc-title span{display:block;color:#fff;text-shadow:0 2px 0 #e4527f,0 4px 0 #b0124c,0 10px 24px rgba(176,18,76,.35)}' +
+    '.bc-body{padding:18px 22px 22px}' +
+    '.bc-body p{margin:0;color:#3d3443;font:600 16px/1.45 Roboto,Arial,sans-serif}' +
+    '.bc-facts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}' +
+    '.bc-facts li{padding:5px 10px;border-radius:10px;background:#fde7f0;color:#8a1840;font:700 13px/1.3 Roboto,Arial,sans-serif}' +
+    '.bc-go{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 0;padding:14px 18px;border-radius:12px;background:#0084ff;color:#fff!important;text-decoration:none!important;font:800 16px/1.2 Roboto,Arial,sans-serif;box-shadow:0 10px 24px rgba(0,132,255,.3)}' +
+    '.bc-go:hover{background:#006fd6}' +
+    '.bc-later{display:block;width:100%;margin:8px 0 0;padding:10px;border:0;border-radius:12px;background:none;color:#6c6372;font:600 14px/1.2 Roboto,Arial,sans-serif;cursor:pointer}' +
+    '.bc-later:hover{background:#f3f2f6}' +
+    '.bc-x{position:absolute;right:12px;top:12px;z-index:2;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.75);color:#5a2a40;font:400 22px/1 Arial,sans-serif;cursor:pointer}' +
+    '.bc-x:hover{background:#fff}' +
+    '.bc-card :focus-visible{outline:3px solid rgba(0,132,255,.5);outline-offset:2px}' +
+    '@keyframes bc-fade{from{opacity:0}}@keyframes bc-pop{from{opacity:0;transform:translateY(16px) scale(.96)}}@keyframes bc-rec{50%{opacity:.25}}' +
+    '@media (prefers-reduced-motion:reduce){.bc-ad,.bc-card,.bc-kick i{animation:none}}';
+  var box = null, timer = 0, before = null;
+
+  function busy() {   // typing, another popup or the search open, full screen, tab in the background
+    var a = document.activeElement;
+    return document.hidden || document.fullscreenElement || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !a.closest('.bc-ad')) ||
+      document.querySelector('.u-dialog-visible, .bs-float.bs-open, .bs-results.bs-open');
+  }
+  function later(ms) { clearTimeout(timer); timer = setTimeout(show, ms); }
+  function show() {
+    if (get(OFF) === 'off' || box) return;
+    var wait = (+get(LAST) || 0) + EVERY - Date.now();
+    if (wait > 1000) return later(wait);              // just shown on another page
+    if (busy()) return later(15000);
+    set(LAST, String(Date.now()));
+    open();
+    later(EVERY);
+  }
+  function close() {
+    if (!box) return;
+    box.remove(); box = null;
+    document.removeEventListener('keydown', onKey, true);
+    if (before && before.focus) before.focus({ preventScroll: true });
+  }
+  function onKey(e) { if (e.key === 'Escape') close(); }
+  function el(tag, cls, to, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; if (to) to.appendChild(e); return e; }
+  function open() {
+    if (!document.getElementById('bc-css')) { var st = el('style', '', document.head); st.id = 'bc-css'; st.textContent = css; }
+    before = document.activeElement;
+    box = el('div', 'bc-ad', document.body);
+    var card = el('div', 'bc-card', box);
+    card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'bc-title');
+    var x = el('button', 'bc-x', card, '×'); x.type = 'button'; x.setAttribute('aria-label', T('Schliessen'));
+    var sky = el('div', 'bc-sky', card);
+    el('div', 'bc-sun', sky);
+    sky.insertAdjacentHTML('beforeend', '<svg class="bc-city" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 150V112h40V84h26v28h22V58h18V40h8v18h18v92h20V96h30V70h14v26h24v54h22V30l14-14 14 14v120h26V88h40v62h18V64h30V48h10v16h26v86h20V104h36v46h24V24h6V8h6v16h6v126h28V80h34v70h22V100h24V60h16l12-14 12 14v90h30V92h28v58h20V70h36v80h22V40h20v-8h10v8h18v110h26V96h30v54h24V78h40v72h18V56h12v-6h10v6h12v94h28V100h32v50h26V86h30v64h22V118h40V150z"/></svg>');
+    var k = el('span', 'bc-kick', sky); el('i', '', k); k.appendChild(document.createTextNode(T('Stimmen gesucht!')));
+    var h = el('div', 'bc-title', sky, 'Grand Theft '); h.id = 'bc-title'; h.setAttribute('translate', 'no'); el('span', '', h, 'Blobfish');
+    var body = el('div', 'bc-body', card);
+    el('p', '', body, T('Leih einer Figur deine Stimme und komm in den Abspann.'));
+    var facts = el('ul', 'bc-facts', body);
+    el('li', '', facts, T('Freiwilliges Sprecher-Casting')); el('li', '', facts, T('6 Hauptrollen')); el('li', '', facts, T('Unbezahlt, mit Credit im Spiel'));
+    var go = el('a', 'bc-go', body, T('Rollen ansehen und bewerben') + ' →'); go.href = LINK;
+    var no = el('button', 'bc-later', body, T('Später')); no.type = 'button';
+    go.addEventListener('click', function () { set(OFF, 'off'); });
+    x.addEventListener('click', close); no.addEventListener('click', close);
+    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    document.addEventListener('keydown', onKey, true);
+    go.focus({ preventScroll: true });
+  }
+  window.blobiCastingAd = open;   // for testing: blobiCastingAd()
+  later(FIRST);
+})();
+
 })();

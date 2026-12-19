@@ -207,22 +207,6 @@
 }
 </style>
 <script>
-if (window.self === window.top) {
-    document.addEventListener("DOMContentLoaded", function () {
-        const popupId = "popup-569d";
-        const interval = 180000;
-
-        setInterval(function () {
-            const popup = document.getElementById(popupId);
-            if (popup) {
-                const button = document.querySelector('a[href="#' + popupId + '"]');
-                if (button) button.click();
-            }
-        }, interval);
-    });
-}
-</script>
-<script>
 if (window.self !== window.top) {
     const style = document.createElement('style');
     style.textContent = `
@@ -348,13 +332,14 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 
 /* ---------- poster: Marcidus Bay above, the Sump below ---------- */
 .gtb .gtb-poster { position: relative; z-index: 0; overflow: hidden; border-radius: 26px; background: #0b3a4b; box-shadow: 0 24px 60px rgba(120, 30, 70, .18) }
-.gtb .gtb-top { position: relative; overflow: hidden; padding: 38px 44px 150px; background: linear-gradient(180deg, #ff9fae 0%, #ffb7a8 45%, #ffe2c4 100%) }
+.gtb .gtb-top { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 28px;
+  padding: 30px 40px 70px; background: linear-gradient(180deg, #ff9fae 0%, #ffb7a8 45%, #ffe2c4 100%) }
 .gtb .gtb-bottom { position: relative; overflow: hidden; padding: 34px 44px 40px; color: #e9fbff; background: linear-gradient(180deg, #3fb3c2 0%, #17788c 38%, #0b3a4b 100%) }
 .gtb .gtb-top > *, .gtb .gtb-bottom > * { position: relative; z-index: 1 }
 .gtb .gtb-top > .gtb-sun, .gtb .gtb-top > .gtb-city, .gtb .gtb-bottom > .gtb-bub, .gtb .gtb-tag { position: absolute; z-index: 0 }
-.gtb .gtb-sun { right: 13%; bottom: 40px; width: 230px; height: 230px; border-radius: 50%;
+.gtb .gtb-sun { right: 7%; bottom: 22px; width: 200px; height: 200px; border-radius: 50%;
   background: radial-gradient(circle, #fff7d6 0 42%, rgba(255, 240, 200, .55) 43%, rgba(255, 230, 200, 0) 70%) }
-.gtb .gtb-city { left: 0; bottom: 0; width: 100%; height: 150px; color: #e46a8f; opacity: .5 }
+.gtb .gtb-city { left: 0; bottom: 0; width: 100%; height: 84px; color: #e46a8f; opacity: .5 }
 .gtb .gtb-bottom::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85), transparent) }
 .gtb .gtb-bub { bottom: -20px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .35);
   background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 60%); animation: gtb-rise linear infinite }
@@ -363,9 +348,24 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
   color: #b0124c; font: 800 12.5px/1.5 Roboto, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase }
 .gtb .gtb-kicker i { width: 8px; height: 8px; border-radius: 50%; background: #ff3b6b; box-shadow: 0 0 0 4px rgba(255, 59, 107, .2); animation: gtb-rec 1.6s ease-in-out infinite }
 @keyframes gtb-rec { 50% { opacity: .25 } }
-.gtb .gtb-title { margin-top: 16px !important; font-size: clamp(36px, 6vw, 64px) !important; font-weight: 900 !important; letter-spacing: -.02em; color: #2b1530 !important; text-transform: uppercase; line-height: .95 !important }
-.gtb .gtb-title span { display: block; color: #fff; text-shadow: 0 2px 0 #e4527f, 0 4px 0 #b0124c, 0 10px 24px rgba(176, 18, 76, .35) }
-.gtb .gtb-tagline { margin-top: 14px !important; max-width: 24em; color: #5a2a40; font: 600 17px/1.45 Roboto, Arial, sans-serif }
+.gtb .gtb-title { margin-top: 14px !important; font-size: clamp(30px, 4.2vw, 50px) !important; font-weight: 900 !important; letter-spacing: -.02em; color: #2b1530 !important; text-transform: uppercase; line-height: 1 !important }
+.gtb .gtb-title span { color: #fff; text-shadow: 0 2px 0 #e4527f, 0 4px 0 #b0124c, 0 10px 24px rgba(176, 18, 76, .35) }
+.gtb .gtb-tagline { margin-top: 10px !important; max-width: 30em; color: #5a2a40; font: 600 17px/1.45 Roboto, Arial, sans-serif }
+.gtb .gtb-top .gtb-facts { margin-top: 16px !important }
+.gtb .gtb-top .gtb-facts li { padding: 6px 12px; border-radius: 12px; background: rgba(255, 255, 255, .62); border-color: rgba(255, 255, 255, .9); color: #5a2a40; font-size: 13.5px }
+.gtb .gtb-top .gtb-facts li span { font-size: 15px }
+.gtb .gtb-open, .gtb .gtb-less { display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin: 0; border: 0; cursor: pointer; font: 800 16px/1.2 Roboto, Arial, sans-serif !important }
+.gtb .gtb-open { padding: 16px 22px; border-radius: 14px; background: var(--blue); color: #fff; box-shadow: 0 10px 24px rgba(0, 84, 170, .3); transition: background .15s, transform .15s }
+.gtb .gtb-open:hover { background: var(--blue-d); transform: translateY(-1px) }
+.gtb .gtb-open svg, .gtb .gtb-less svg { flex: none; width: 18px; height: 18px; transition: transform .25s }
+.gtb .gtb-open .c, .gtb.open .gtb-open .o { display: none }
+.gtb.open .gtb-open .c { display: inline }
+.gtb.open .gtb-open svg { transform: rotate(180deg) }
+.gtb .gtb-less { display: flex; margin: 34px auto 0; padding: 10px 18px; border-radius: 999px; background: #f3f2f6; color: var(--muted) }
+.gtb .gtb-less:hover { background: #e9e5ee; color: var(--ink) }
+.gtb .gtb-less svg { transform: rotate(180deg) }
+.gtb.open .gtb-x { animation: gtb-in .35s ease both }
+@keyframes gtb-in { from { opacity: 0; transform: translateY(-8px) } }
 .gtb .gtb-bottom p { max-width: 42em; font-size: 16px; color: #d7f3f8 }
 .gtb .gtb-bottom p + p { margin-top: 10px !important }
 .gtb .gtb-bottom p b { color: #fff }
@@ -450,6 +450,40 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 .gtb .gtb-hint { margin-top: 6px !important; color: var(--muted); font-size: 13px; line-height: 1.45 }
 .gtb .gtb-err { margin-top: 6px !important; color: var(--bad); font: 700 13px/1.4 Roboto, Arial, sans-serif; display: none }
 .gtb .gtb-fld.bad .gtb-err { display: block }
+.gtb .gtb-fld.bad[data-why=link] .gtb-err.e-none, .gtb .gtb-fld.bad[data-why=none] .gtb-err.e-link { display: none }
+
+/* upload */
+.gtb .gtb-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden }
+.gtb .gtb-drop { display: flex; align-items: center; gap: 16px; margin: 0; padding: 18px 20px; border: 2px dashed #c9c0d2; border-radius: 16px; background: #faf8fc;
+  cursor: pointer; transition: border-color .15s, background .15s }
+.gtb .gtb-drop:hover, .gtb .gtb-drop.over { border-color: var(--blue); background: #f0f7ff }
+.gtb .gtb-file:focus-visible + .gtb-drop { outline: 3px solid rgba(0, 132, 255, .45); outline-offset: 2px }
+.gtb .gtb-fld.bad .gtb-drop { border-color: var(--bad); background: #fff6f7 }
+.gtb .gtb-drop .ic { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: linear-gradient(135deg, #ff8fb3, var(--pink));
+  color: #fff; box-shadow: 0 6px 14px rgba(232, 80, 143, .3) }
+.gtb .gtb-drop .ic svg { width: 24px; height: 24px }
+.gtb .gtb-drop b { display: block; font: 700 16px/1.35 Roboto, Arial, sans-serif; color: var(--ink) }
+.gtb .gtb-drop small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px }
+.gtb .gtb-files { margin: 0 !important; list-style: none }
+.gtb .gtb-files li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 8px; padding: 10px 10px 10px 12px;
+  border-radius: 12px; background: #f3f2f6 }
+.gtb .gtb-files .no { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #fff; color: var(--pink); font-size: 17px }
+.gtb .gtb-files .nm { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 14px/1.35 Roboto, Arial, sans-serif; color: var(--ink) }
+.gtb .gtb-files .st { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4 }
+.gtb .gtb-files .bar { display: block; height: 4px; margin-top: 5px; border-radius: 4px; background: #e2dde7; overflow: hidden }
+.gtb .gtb-files .bar i { display: block; width: 0; height: 100%; background: var(--blue); transition: width .2s }
+.gtb .gtb-files li.ok .st { color: #1f9d57; font-weight: 700 }
+.gtb .gtb-files li.ok .bar, .gtb .gtb-files li.err .bar { display: none }
+.gtb .gtb-files li.err { background: #fff6f7 }
+.gtb .gtb-files li.err .st { color: var(--bad); font-weight: 700 }
+.gtb .gtb-files .x { display: grid; place-items: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 20px; line-height: 1 }
+.gtb .gtb-files .x:hover { background: #e6e1ea; color: var(--ink) }
+.gtb .gtb-alt { margin-top: 12px }
+.gtb .gtb-alt summary { display: inline-block; cursor: pointer; color: var(--blue); font: 700 14px/1.4 Roboto, Arial, sans-serif; list-style: none }
+.gtb .gtb-alt summary::-webkit-details-marker { display: none }
+.gtb .gtb-alt summary::before { content: "+ " }
+.gtb .gtb-alt[open] summary::before { content: "– " }
+.gtb .gtb-alt[open] summary { margin-bottom: 8px }
 
 .gtb .gtb-chips { display: flex; flex-wrap: wrap; gap: 8px }
 .gtb .gtb-chip { position: relative; margin: 0 }
@@ -505,15 +539,19 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 
 @media (max-width: 991px) {
   .gtb .gtb-steps { grid-template-columns: 1fr }
-  .gtb .gtb-top { padding: 30px 28px 130px }
+  .gtb .gtb-top { grid-template-columns: minmax(0, 1fr); padding: 26px 28px 74px }
+  .gtb .gtb-open { justify-self: start; margin-top: 20px }
   .gtb .gtb-bottom { padding: 28px 28px 34px }
 }
 @media (max-width: 640px) {
   .gtb .gtb-poster { border-radius: 20px }
-  .gtb .gtb-top { padding: 22px 20px 96px }
-  .gtb .gtb-sun { right: 6%; bottom: 26px; width: 150px; height: 150px }
-  .gtb .gtb-city { height: 90px }
+  .gtb .gtb-top { padding: 20px 18px 64px }
+  .gtb .gtb-sun { right: 4%; bottom: 20px; width: 120px; height: 120px }
+  .gtb .gtb-city { height: 60px }
+  .gtb .gtb-title span { display: block }
   .gtb .gtb-tagline { font-size: 15.5px }
+  .gtb .gtb-top .gtb-facts { display: none }   /* the same facts are in the text below once it is open */
+  .gtb .gtb-open { justify-self: stretch; margin-top: 16px; padding: 14px 16px; font-size: 15px !important }
   .gtb .gtb-bottom { padding: 24px 20px 30px }
   .gtb .gtb-bottom p { font-size: 15px }
   .gtb .gtb-tag { display: none }
@@ -535,11 +573,19 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
       <div class="gtb-sun" aria-hidden="true"></div>
       <svg class="gtb-city" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 150V112h40V84h26v28h22V58h18V40h8v18h18v92h20V96h30V70h14v26h24v54h22V30l14-14 14 14v120h26V88h40v62h18V64h30V48h10v16h26v86h20V104h36v46h24V24h6V8h6v16h6v126h28V80h34v70h22V100h24V60h16l12-14 12 14v90h30V92h28v58h20V70h36v80h22V40h20v-8h10v8h18v110h26V96h30v54h24V78h40v72h18V56h12v-6h10v6h12v94h28V100h32v50h26V86h30v64h22V118h40V150z"/></svg>
       <span class="gtb-tag" translate="no" aria-hidden="true">Marcidus Bay</span>
-      <span class="gtb-kicker"><i aria-hidden="true"></i>Freiwilliges Sprecher-Casting</span>
-      <h3 class="gtb-title" translate="no">Grand Theft <span>Blobfish</span></h3>
-      <p class="gtb-tagline">Leih einer Figur deine Stimme und komm in den Abspann.</p>
+      <div class="gtb-intro">
+        <span class="gtb-kicker"><i aria-hidden="true"></i>Freiwilliges Sprecher-Casting</span>
+        <h3 class="gtb-title" translate="no">Grand Theft <span>Blobfish</span></h3>
+        <p class="gtb-tagline">Leih einer Figur deine Stimme und komm in den Abspann.</p>
+        <ul class="gtb-facts">
+          <li><span aria-hidden="true">🎭</span>6 Hauptrollen</li>
+          <li><span aria-hidden="true">⭐</span>Unbezahlt, mit Credit im Spiel</li>
+          <li><span aria-hidden="true">🌍</span>Englisch zuerst, Deutsch optional</li>
+        </ul>
+      </div>
+      <button type="button" class="gtb-open" aria-expanded="false" aria-controls="gtb-more"><span class="o">Rollen ansehen und bewerben</span><span class="c">Weniger anzeigen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
-    <div class="gtb-bottom">
+    <div class="gtb-bottom gtb-x" hidden>
       <i class="gtb-bub" style="left:6%;width:14px;height:14px;animation-duration:7s" aria-hidden="true"></i>
       <i class="gtb-bub" style="left:24%;width:8px;height:8px;animation-duration:5s;animation-delay:-2s" aria-hidden="true"></i>
       <i class="gtb-bub" style="left:62%;width:18px;height:18px;animation-duration:9s;animation-delay:-4s" aria-hidden="true"></i>
@@ -548,21 +594,17 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
       <span class="gtb-tag" translate="no" aria-hidden="true">The Sump</span>
       <p>Grand Theft Blobfish ist ein kostenloses Open-World-Krimispiel für den Browser. Es spielt in Marcidus Bay, einer sonnigen Paradiesstadt reicher Blobfische in Alltags-Exoskeletten, gebaut über einer überfluteten Unterstadt, in der die Armen ohne Anzug leben.</p>
       <p>Wir suchen <b>freiwillige Stimmen für die Hauptrollen.</b> Es ist unbezahlt, dafür kommst du in den Abspann des Spiels. Zuerst wird auf Englisch aufgenommen. Wenn du auch die deutsche Version sprechen kannst, sag es uns.</p>
-      <ul class="gtb-facts">
-        <li><span aria-hidden="true">🎭</span>6 Hauptrollen</li>
-        <li><span aria-hidden="true">⭐</span>Unbezahlt, mit Credit im Spiel</li>
-        <li><span aria-hidden="true">🌍</span>Englisch zuerst, Deutsch optional</li>
-      </ul>
     </div>
   </div>
 
+  <div class="gtb-x" id="gtb-more" hidden>
   <!-- how to audition -->
   <div class="gtb-sec">
     <h3 class="gtb-h">So bewirbst du dich</h3>
     <ol class="gtb-steps">
       <li><h4>Rolle aussuchen</h4><p>Lies die Rollen unten durch und wähle eine oder mehrere.</p></li>
       <li><h4>Zeilen aufnehmen</h4><p>Nimm die Vorsprech-Zeilen der Rolle auf: WAV oder MP3, in einem ruhigen Raum, ohne Musik.</p></li>
-      <li><h4>Link schicken</h4><p>Lade die Aufnahme hoch und schick uns den Link mit dem Formular ganz unten.</p></li>
+      <li><h4>Aufnahme hochladen</h4><p>Lade die Aufnahme im Formular ganz unten hoch. Ein Link geht auch.</p></li>
     </ol>
     <p class="gtb-note"><span aria-hidden="true">🛠️</span>Das Spiel ist noch in Arbeit. Das Skript kommt später, bis zu den echten Aufnahmen können also ein paar Monate vergehen.</p>
   </div>
@@ -677,7 +719,7 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
   <!-- the form -->
   <div class="gtb-sec">
     <h3 class="gtb-h">Deine Bewerbung</h3>
-    <p class="gtb-sub">Hast du deine Zeilen aufgenommen? Dann schick uns hier den Link.</p>
+    <p class="gtb-sub">Hast du deine Zeilen aufgenommen? Dann lade sie hier hoch.</p>
     <div class="gtb-form-wrap" id="gtb-apply">
       <form class="gtb-f" id="gtb-form" novalidate>
         <div class="gtb-fld" data-f="name">
@@ -706,11 +748,24 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
           <p class="gtb-err">Bitte wähle mindestens eine Rolle.</p>
         </div>
 
-        <div class="gtb-fld wide" data-f="link">
-          <label class="gtb-lab" for="gtb-link">Link zur Aufnahme <b>*</b></label>
-          <input type="url" id="gtb-link" name="link" maxlength="500" inputmode="url" placeholder="https://…">
-          <p class="gtb-hint">Google Drive, OneDrive, WeTransfer, ein nicht gelistetes YouTube-Video oder Ähnliches. Stell den Link so ein, dass jeder mit dem Link die Aufnahme öffnen kann.</p>
-          <p class="gtb-err">Bitte gib einen gültigen Link ein (er beginnt mit https://).</p>
+        <div class="gtb-fld wide" data-f="rec">
+          <span class="gtb-lab" id="gtb-rec-l">Deine Aufnahme <b>*</b> <small>eine Datei pro Rolle</small></span>
+          <input type="file" class="gtb-file" id="gtb-file" multiple accept=".mp3,.wav,.m4a,.ogg,.aac,.flac,.aif,.aiff,.wma,audio/*" aria-labelledby="gtb-rec-l">
+          <label class="gtb-drop" for="gtb-file">
+            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 8.5L12 3.5l5 5"/><path d="M4 14v4a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-4"/></svg></span>
+            <span><b>Audiodatei auswählen oder hierher ziehen</b><small>MP3, WAV, M4A oder OGG, bis 10 MB pro Datei</small></span>
+          </label>
+          <ul class="gtb-files" id="gtb-files" aria-live="polite"></ul>
+          <details class="gtb-alt">
+            <summary>Lieber einen Link schicken?</summary>
+            <label class="gtb-lab" for="gtb-link">Link zur Aufnahme</label>
+            <input type="url" id="gtb-link" name="link" maxlength="500" inputmode="url" placeholder="https://…">
+            <p class="gtb-hint">Google Drive, OneDrive, WeTransfer, ein nicht gelistetes YouTube-Video oder Ähnliches. Stell den Link so ein, dass jeder mit dem Link die Aufnahme öffnen kann.</p>
+          </details>
+          <p class="gtb-err e-none">Bitte lade eine Aufnahme hoch oder gib einen Link ein.</p>
+          <p class="gtb-err e-link">Bitte gib einen gültigen Link ein (er beginnt mit https://).</p>
+          <p hidden><span data-m="up">Wird hochgeladen …</span><span data-m="ok">Hochgeladen</span><span data-m="fail">Hochladen hat nicht geklappt</span>
+            <span data-m="type">Das ist keine Audiodatei</span><span data-m="big">Grösser als 10 MB</span><span data-m="max">Höchstens 6 Dateien</span><span data-m="del">Entfernen</span></p>
         </div>
 
         <div class="gtb-fld wide">
@@ -754,6 +809,8 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
       </div>
     </div>
   </div>
+  <button type="button" class="gtb-less"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Weniger anzeigen</button>
+  </div>
 </div>
 
 <script>
@@ -763,10 +820,35 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
   root.setAttribute('data-ready', '1');
   var form = document.getElementById('gtb-form');
   var URL_FORM = 'https://service.nicepagesrv.com/form/v4/form-process';
+  var URL_UP = 'https://service.nicepagesrv.com/form-attachment/v1/form-upload-url';   /* Nicepage's own form upload: a file goes to their storage, the email gets it */
   var SERVICES = '8c86b64e-34a2-f0ae-0303-f0c7bb502dc2';   /* the Kontakt form's service: emails the owner */
+  var AUDIO = /\.(aac|aif|aiff|flac|m4a|mp3|wav|wma|ogg)$/i, MAX_SIZE = 10485760, MAX_FILES = 6;   /* Nicepage's limits: 10 MB a file */
   var chips = [].slice.call(form.querySelectorAll('.gtb-chip input'));
   var any = form.querySelector('[data-any]');
+  var files = [];
 
+  /* ---- compact: only the banner until someone opens it ---- */
+  var openBtn = root.querySelector('.gtb-open');
+  function section() { return root.closest('section') || root; }
+  function setOpen(on) {
+    root.classList.toggle('open', on);
+    [].forEach.call(root.querySelectorAll('.gtb-x'), function (x) { x.hidden = !on; });
+    openBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+  openBtn.addEventListener('click', function () { setOpen(!root.classList.contains('open')); });
+  root.querySelector('.gtb-less').addEventListener('click', function () {
+    setOpen(false);
+    section().scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  function fromLink() {   /* the casting popup and shared links open it: contact.html#casting */
+    if (!/^#(casting|gtb|gtb-apply)$/.test(location.hash)) return;
+    setOpen(true);
+    setTimeout(function () { section().scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+  }
+  fromLink();
+  window.addEventListener('hashchange', fromLink);
+
+  /* ---- roles ---- */
   function fld(f) { return form.querySelector('[data-f=' + f + ']'); }
   function bad(f, on) { fld(f).classList.toggle('bad', !!on); return !on; }
   function sync() {   /* the role cards show which roles are picked */
@@ -798,17 +880,92 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
     el.addEventListener('change', function () { var f = el.closest('[data-f]'); if (f) f.classList.remove('bad'); });
   });
 
+  /* ---- upload ---- */
+  function msg(k) { var e = root.querySelector('[data-m=' + k + ']'); return e ? e.textContent : k; }   /* translated texts from the page */
+  function services() {
+    var np = document.querySelector('.u-form form input[name=formServices]');
+    return (np && np.value) || SERVICES;
+  }
+  function size(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+  function state(it, cls, text) {
+    it.state = cls;
+    it.li.className = cls;
+    it.li.querySelector('.st').textContent = text;
+  }
+  function addFile(file) {
+    var li = document.createElement('li'), del = document.createElement('button');
+    function sp(cls, to, text) { var e = document.createElement(cls === 'i' ? 'i' : 'span'); if (cls !== 'i' && cls) e.className = cls; if (text) e.textContent = text; to.appendChild(e); return e; }
+    sp('no', li, '♪').setAttribute('aria-hidden', 'true');
+    var txt = sp('', li); sp('nm', txt); sp('st', txt); sp('i', sp('bar', txt));
+    li.querySelector('.nm').textContent = file.name + ' · ' + size(file.size);
+    del.type = 'button'; del.className = 'x'; del.textContent = '×'; del.title = msg('del'); del.setAttribute('aria-label', msg('del') + ': ' + file.name);
+    li.appendChild(del);
+    var it = { file: file, li: li };
+    del.addEventListener('click', function () { it.gone = true; li.remove(); files.splice(files.indexOf(it), 1); });
+    document.getElementById('gtb-files').appendChild(li);
+    files.push(it);
+    var live = files.filter(function (x) { return x.state !== 'err'; }).length;
+    if (!AUDIO.test(file.name)) state(it, 'err', msg('type'));
+    else if (file.size > MAX_SIZE) state(it, 'err', msg('big'));
+    else if (live > MAX_FILES) state(it, 'err', msg('max'));
+    else upload(it);
+  }
+  function upload(it) {
+    state(it, 'up', msg('up'));
+    var bar = it.li.querySelector('.bar i'), name = it.file.name.replace(/\s+/g, '-');
+    it.wait = fetch(URL_UP, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ files: [{ fileName: name, fileSize: it.file.size }], formServiceTokens: services().split(';') }) })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (d) {
+        var l = d && d.links && d.links[0];
+        if (!l || l.error || !l.preSignedLink) return Promise.reject(l && l.error);
+        return new Promise(function (ok, no) {   /* straight to Nicepage's storage, with progress */
+          var x = new XMLHttpRequest(), fd = new FormData(), f = l.preSignedLink.fields || {};
+          Object.keys(f).forEach(function (k) { fd.append(k, f[k]); });
+          fd.append('file', it.file);
+          x.open('POST', l.preSignedLink.url);
+          x.upload.onprogress = function (e) { if (e.lengthComputable) bar.style.width = Math.round(e.loaded / e.total * 100) + '%'; };
+          x.onload = function () { if (x.status >= 200 && x.status < 300) ok(l.fileName); else no(x.status); };
+          x.onerror = function () { no('network'); };
+          x.send(fd);
+        });
+      })
+      .then(function (key) { if (!it.gone) { it.key = key; state(it, 'ok', '✓ ' + msg('ok')); } },
+            function (e) { if (window.console) console.warn('casting upload:', e); if (!it.gone) state(it, 'err', msg('fail')); });
+  }
+  var input = document.getElementById('gtb-file'), drop = root.querySelector('.gtb-drop');
+  input.addEventListener('change', function () {
+    [].forEach.call(input.files, addFile);
+    input.value = '';
+    bad('rec', false);
+  });
+  ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) {
+    e.preventDefault();
+    if (e.dataTransfer && e.dataTransfer.files.length) { [].forEach.call(e.dataTransfer.files, addFile); bad('rec', false); }
+  });
+  function uploaded() { return files.filter(function (x) { return x.state === 'ok'; }); }
+  function uploading() { return files.filter(function (x) { return x.state === 'up'; }); }
+
+  /* ---- check + send ---- */
   function val(id) { return document.getElementById(id).value.trim(); }
+  function recOk() {
+    var link = val('gtb-link'), f = fld('rec');
+    if (link && !/^https?:\/\/[^\s.]+\.[^\s]{2,}$/i.test(link)) { f.setAttribute('data-why', 'link'); f.querySelector('.gtb-alt').open = true; return false; }
+    f.setAttribute('data-why', 'none');
+    return !!link || uploaded().length > 0 || uploading().length > 0;
+  }
   function check() {
     var ok = true;
     ok = bad('name', !val('gtb-name')) && ok;
     ok = bad('email', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('gtb-email'))) && ok;
     ok = bad('roles', !chips.some(function (x) { return x.checked; })) && ok;
-    ok = bad('link', !/^https?:\/\/[^\s.]+\.[^\s]{2,}$/i.test(val('gtb-link'))) && ok;
+    ok = bad('rec', !recOk()) && ok;
     ok = bad('age', !document.getElementById('gtb-age').checked) && ok;
     ok = bad('ok', !document.getElementById('gtb-ok').checked) && ok;
     var first = form.querySelector('.bad');
-    if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); var i = first.querySelector('input, textarea'); if (i) i.focus({ preventScroll: true }); }
+    if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); var i = first.querySelector('input:not([type=file]), textarea'); if (i && i.offsetParent) i.focus({ preventScroll: true }); }
     return ok;
   }
 
@@ -824,20 +981,24 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
     var d = document.getElementById('gtb-done');
     d.hidden = false; d.focus({ preventScroll: true });
     document.getElementById('gtb-apply').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    try { localStorage.setItem('blobi-casting-ad', 'off'); } catch (e) {}   /* no more casting popups for this visitor */
   }
 
   function send() {
-    var data = new FormData();
+    var data = new FormData(), got = uploaded();
     var roles = chips.filter(function (x) { return x.checked; }).map(function (x) { return x === any ? 'Egal, jede Rolle' : x.value; });
+    var rec = got.map(function (x) { return x.file.name; });
+    if (val('gtb-link')) rec.unshift(val('gtb-link'));
     data.append('name', val('gtb-name'));
     data.append('email', val('gtb-email'));
     data.append('Formular', 'Sprecher-Casting Grand Theft Blobfish');
     data.append('Rolle', roles.join(', '));
-    data.append('Aufnahme', val('gtb-link'));
+    data.append('Aufnahme', rec.join(', ') + (got.length ? ' (' + got.length + ' Datei' + (got.length > 1 ? 'en' : '') + ' im Anhang)' : ''));
     data.append('Deutsche Version', document.getElementById('gtb-de').checked ? 'Ja' : 'Nein');
     data.append('18+ oder Erlaubnis', 'Ja');
     data.append('Unbezahlt mit Credit', 'Ja');
     data.append('message', val('gtb-msg') || '-');
+    if (got.length) data.append('uploadedFiles', JSON.stringify(got.map(function (x) { return x.key; })));
     /* the hidden fields Nicepage puts in its own Kontakt form (service, site, page, reCAPTCHA key) */
     var np = document.querySelector('.u-form form');
     ['formServices', 'siteKey', 'siteId', 'pageId'].forEach(function (n) {
@@ -859,20 +1020,23 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
     if (!check()) return;
     if (val('gtb-web')) { done(); return; }   /* a bot filled the hidden field */
     busy(true);
-    var sent = false, go = function () { if (!sent) { sent = true; send(); } };
-    if (window.recaptchaObject && window.recaptchaObject.executeContact) {
-      window.recaptchaObject.executeContact(go);   /* puts a fresh token into every form on the page, then calls go */
-      setTimeout(function () { if (!sent) { sent = true; fail(); } }, 20000);
-    } else go();
+    Promise.all(uploading().map(function (x) { return x.wait; })).then(function () {   /* wait for uploads still running */
+      if (!val('gtb-link') && !uploaded().length) { busy(false); bad('rec', true); fld('rec').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      var sent = false, go = function () { if (!sent) { sent = true; send(); } };
+      if (window.recaptchaObject && window.recaptchaObject.executeContact) {
+        window.recaptchaObject.executeContact(go);   /* puts a fresh token into every form on the page, then calls go */
+        setTimeout(function () { if (!sent) { sent = true; fail(); } }, 20000);
+      } else go();
+    });
   });
 })();
 </script></div></div><style>
 .u-section-casting { background-image: linear-gradient(180deg, #ffffff 0%, #fff0f4 45%, #ffffff 100%) }
-@media (min-width: 1200px) { .u-section-casting .u-sheet-1 { min-height: 400px } .u-section-casting .u-text-1 { font-size: 3rem; margin: 50px auto 0 } .u-section-casting .u-custom-html-1 { min-height: 300px; width: 1140px; margin: 34px auto 60px } }
-@media (max-width: 1199px) and (min-width: 992px) { .u-section-casting .u-sheet-1 { min-height: 400px } .u-section-casting .u-text-1 { font-size: 3rem; margin: 50px auto 0 } .u-section-casting .u-custom-html-1 { min-height: 300px; width: 940px; margin: 34px auto 60px } }
-@media (max-width: 991px) and (min-width: 768px) { .u-section-casting .u-sheet-1 { min-height: 400px } .u-section-casting .u-text-1 { font-size: 3rem; margin: 50px auto 0 } .u-section-casting .u-custom-html-1 { min-height: 300px; width: 720px; margin: 34px auto 60px } }
-@media (max-width: 767px) and (min-width: 576px) { .u-section-casting .u-sheet-1 { min-height: 400px } .u-section-casting .u-text-1 { font-size: 3rem; margin: 40px auto 0 } .u-section-casting .u-custom-html-1 { min-height: 300px; width: 540px; margin: 34px auto 60px } }
-@media (max-width: 575px) { .u-section-casting .u-sheet-1 { min-height: 400px } .u-section-casting .u-text-1 { font-size: 1.75rem; margin: 30px auto 0 } .u-section-casting .u-custom-html-1 { min-height: 300px; width: 340px; margin: 34px auto 60px } }
+@media (min-width: 1200px) { .u-section-casting .u-sheet-1 { min-height: 100px } .u-section-casting .u-text-1 { font-size: 3rem; margin: 40px auto 0 } .u-section-casting .u-custom-html-1 { min-height: 100px; width: 1140px; margin: 24px auto 44px } }
+@media (max-width: 1199px) and (min-width: 992px) { .u-section-casting .u-sheet-1 { min-height: 100px } .u-section-casting .u-text-1 { font-size: 3rem; margin: 40px auto 0 } .u-section-casting .u-custom-html-1 { min-height: 100px; width: 940px; margin: 24px auto 44px } }
+@media (max-width: 991px) and (min-width: 768px) { .u-section-casting .u-sheet-1 { min-height: 100px } .u-section-casting .u-text-1 { font-size: 3rem; margin: 40px auto 0 } .u-section-casting .u-custom-html-1 { min-height: 100px; width: 720px; margin: 24px auto 44px } }
+@media (max-width: 767px) and (min-width: 576px) { .u-section-casting .u-sheet-1 { min-height: 100px } .u-section-casting .u-text-1 { font-size: 3rem; margin: 36px auto 0 } .u-section-casting .u-custom-html-1 { min-height: 100px; width: 540px; margin: 24px auto 44px } }
+@media (max-width: 575px) { .u-section-casting .u-sheet-1 { min-height: 100px } .u-section-casting .u-text-1 { font-size: 1.75rem; margin: 30px auto 0 } .u-section-casting .u-custom-html-1 { min-height: 100px; width: 340px; margin: 24px auto 44px } }
 </style></section>
     <section class="u-clearfix u-container-align-center u-image u-section-1" data-image-width="565" data-image-height="757" id="ideas">
       <div class="u-clearfix u-sheet u-valign-middle-lg u-valign-middle-md u-valign-middle-xs u-sheet-1">

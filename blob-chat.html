@@ -207,22 +207,6 @@
 }
 </style>
 <script>
-if (window.self === window.top) {
-    document.addEventListener("DOMContentLoaded", function () {
-        const popupId = "popup-569d";
-        const interval = 180000;
-
-        setInterval(function () {
-            const popup = document.getElementById(popupId);
-            if (popup) {
-                const button = document.querySelector('a[href="#' + popupId + '"]');
-                if (button) button.click();
-            }
-        }, interval);
-    });
-}
-</script>
-<script>
 if (window.self !== window.top) {
     const style = document.createElement('style');
     style.textContent = `
