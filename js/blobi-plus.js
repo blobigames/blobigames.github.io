@@ -879,7 +879,8 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
   function T(s) { return window.blobiT ? window.blobiT(s) : s; }
   var FIRST = 30000, EVERY = 180000, OFF = 'blobi-casting-ad', LAST = 'blobi-casting-ad-last', LINK = '/contact.html#casting';
   // the old YouTube popup: pages published before 2026-12-19 still have a timer that clicks this hidden button every 3 minutes
-  function noYoutube() { [].forEach.call(document.querySelectorAll('a[href="#popup-569d"]'), function (b) { b.remove(); }); }
+  // keep the button (Nicepage places the heading below it relative to it), only unhook it so the timer finds nothing to click
+  function noYoutube() { [].forEach.call(document.querySelectorAll('a[href="#popup-569d"]'), function (b) { b.setAttribute('href', '#'); b.classList.remove('u-dialog-link'); }); }
   noYoutube();
   document.addEventListener('DOMContentLoaded', noYoutube);
   window.addEventListener('load', noYoutube);
