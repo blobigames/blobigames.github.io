@@ -390,11 +390,6 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 .gtb .gtb-go { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 13px 20px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; cursor: pointer;
   font: 800 15px/1.2 Roboto, Arial, sans-serif !important; box-shadow: 0 8px 20px rgba(0, 132, 255, .28); transition: background .15s, transform .15s }
 .gtb .gtb-go:hover { background: var(--blue-d); transform: translateX(2px) }
-.gtb-mirror { max-width: 620px; margin: 18px auto 0; padding: 22px 24px; border-radius: 18px; background: #fff6f8; border: 1px solid #f3d3df; text-align: center }
-.gtb-mirror p { margin: 0 0 14px !important; color: #1f1a24; font: 600 16px/1.5 Roboto, Arial, sans-serif }
-.gtb-mirror .gtb-go { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 12px; background: #0084ff; color: #fff !important; text-decoration: none !important;
-  font: 800 15px/1.2 Roboto, Arial, sans-serif !important; box-shadow: 0 8px 20px rgba(0, 132, 255, .28) }
-.gtb-mirror .gtb-go svg { width: 18px; height: 18px }
 .gtb .gtb-go svg { width: 18px; height: 18px }
 .gtb .gtb-panel .gtb-less { margin-top: 22px }
 
@@ -814,8 +809,6 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
   <!-- 3: the form -->
   <div class="gtb-pane" id="gtb-p3" role="tabpanel" aria-labelledby="gtb-t3" hidden>
     <p class="gtb-sub">Hast du deine Zeilen aufgenommen? Dann lade sie hier hoch.</p>
-    <div class="gtb-mirror m-cast" hidden><p>Hier kann das Formular leider nicht senden. Auf unserer Hauptseite klappt es.</p><a class="gtb-go" href="https://blobigames.nicepage.io/contact.html#gtb-apply"><span>Formular auf der Hauptseite öffnen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-    <div class="gtb-mirror m-ideas" hidden><p>Hier kann das Formular leider nicht senden. Auf unserer Hauptseite klappt es.</p><a class="gtb-go" href="https://blobigames.nicepage.io/contact.html#ideas"><span>Formular auf der Hauptseite öffnen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     <div class="gtb-form-wrap" id="gtb-apply">
       <form class="gtb-f" id="gtb-form" novalidate>
         <div class="gtb-fld" data-f="name">
@@ -891,7 +884,6 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 
         <div class="gtb-fld wide">
           <p class="gtb-fail" id="gtb-fail" hidden>Das Senden hat nicht geklappt. Bitte versuche es in einer Minute nochmals.</p>
-          <p class="gtb-fail" id="gtb-cap" hidden>Die Sicherheitsprüfung (reCAPTCHA) hat nicht geladen. Schalte bitte Werbe- oder Tracking-Blocker für diese Seite aus und versuche es nochmals.</p>
         </div>
         <div class="gtb-fld wide">
           <button type="submit" class="gtb-send" id="gtb-send"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><span class="gtb-spin" hidden></span><span class="l">Bewerbung senden</span><span class="w" hidden>Wird gesendet …</span></button>
@@ -913,23 +905,47 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 <script>
 (function () {
   var root = document.getElementById('gtb');
-  /* reCAPTCHA only works on the Nicepage domain: on copies of this page (github.io) the forms can't send, so they link to the main site */
-  if (!/(^|\.)nicepage\.io$/.test(location.hostname)) {
-    root.querySelector('.m-cast').hidden = false;
-    root.querySelector('#gtb-apply').hidden = true;
-    var noIdeas = function () {   /* the ideas form comes after this script */
-      var ideas = document.querySelector('#ideas form'), m = root.querySelector('.m-ideas');
-      if (ideas && m) { ideas.parentNode.insertBefore(m, ideas); ideas.style.display = 'none'; m.hidden = false; }
-    };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', noIdeas); else noIdeas();
+  var API = 'https://blobigames-visitors.blobigames.workers.dev/forms/';   /* our own form inbox (forms/worker.js); Nicepage's free plan stopped at 50 submissions */
+
+  /* ---- the Nicepage ideas form: send it to our inbox instead of Nicepage ---- */
+  function ideasForm() {
+    var f = document.querySelector('#ideas form');
+    if (!f || f.getAttribute('data-blobi')) return;
+    f.setAttribute('data-blobi', '1');
+    function show(cls) {
+      [].forEach.call(f.querySelectorAll('.u-form-send-success, .u-form-send-error'), function (m) { m.style.display = m.classList.contains(cls) ? 'block' : 'none'; });
+    }
+    function v(n) { var i = f.querySelector('[name=' + n + ']'); return i ? (i.type === 'checkbox' ? (i.checked ? 'Ja' : 'Nein') : i.value.trim()) : ''; }
+    /* capture: runs before Nicepage's own handlers on the Send button and the form, which would send it to Nicepage */
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !f.contains(e.target) || !e.target.closest('.u-btn-submit')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (f.reportValidity()) go();
+    }, true);
+    document.addEventListener('submit', function (e) {
+      if (e.target !== f) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      go();
+    }, true);
+    var sending = false;
+    function go() {
+      if (sending) return; sending = true;
+      var b = f.querySelector('.u-btn-submit');
+      if (b) b.style.pointerEvents = 'none';
+      fetch(API + 'submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form: 'ideas',
+        fields: { name: v('name'), contact: v('contact') || v('email'), message: v('message'), updates: v('updates'),
+          seite: location.href, sprache: document.documentElement.lang || '' } }) })
+        .then(function (r) { if (!r.ok) throw r.status; f.reset(); show('u-form-send-success'); })
+        .catch(function (err) { if (window.console) console.warn('ideas form:', err); show('u-form-send-error'); })
+        .then(function () { sending = false; if (b) b.style.pointerEvents = ''; setTimeout(function () { show('none'); }, 8000); });
+    }
   }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ideasForm); else ideasForm();
+
   if (!root || root.getAttribute('data-ready')) return;
   root.setAttribute('data-ready', '1');
   var form = document.getElementById('gtb-form');
-  var URL_FORM = 'https://service.nicepagesrv.com/form/v4/form-process';
-  var URL_UP = 'https://service.nicepagesrv.com/form-attachment/v1/form-upload-url';   /* Nicepage's own form upload: a file goes to their storage, the email gets it */
-  var SERVICES = '8c86b64e-34a2-f0ae-0303-f0c7bb502dc2';   /* the Kontakt form's service: emails the owner */
-  var AUDIO = /\.(aac|aif|aiff|flac|m4a|mp3|wav|wma|ogg)$/i, MAX_SIZE = 10485760, MAX_FILES = 6;   /* Nicepage's limits: 10 MB a file */
+  var AUDIO = /\.(aac|aif|aiff|flac|m4a|mp3|wav|wma|ogg|opus|webm)$/i, MAX_SIZE = 10485760, MAX_FILES = 6;   /* same limits as the inbox */
   var chips = [].slice.call(form.querySelectorAll('.gtb-chip input'));
   var any = form.querySelector('[data-any]');
   var files = [];
@@ -1052,10 +1068,6 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
 
   /* ---- upload ---- */
   function msg(k) { var e = root.querySelector('[data-m=' + k + ']'); return e ? e.textContent : k; }   /* translated texts from the page */
-  function services() {
-    var np = document.querySelector('.u-form form input[name=formServices]');
-    return (np && np.value) || SERVICES;
-  }
   function size(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
   function state(it, cls, text) {
     it.state = cls;
@@ -1080,27 +1092,19 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
     else if (live > MAX_FILES) state(it, 'err', msg('max'));
     else upload(it);
   }
-  function upload(it) {
+  function upload(it) {   /* each file goes to the inbox right away, with progress; the form then only sends its key */
     state(it, 'up', msg('up'));
-    var bar = it.li.querySelector('.bar i'), name = it.file.name.replace(/\s+/g, '-');
-    it.wait = fetch(URL_UP, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ files: [{ fileName: name, fileSize: it.file.size }], formServiceTokens: services().split(';') }) })
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-      .then(function (d) {
-        var l = d && d.links && d.links[0];
-        if (!l || l.error || !l.preSignedLink) return Promise.reject(l && l.error);
-        return new Promise(function (ok, no) {   /* straight to Nicepage's storage, with progress */
-          var x = new XMLHttpRequest(), fd = new FormData(), f = l.preSignedLink.fields || {};
-          Object.keys(f).forEach(function (k) { fd.append(k, f[k]); });
-          fd.append('file', it.file);
-          x.open('POST', l.preSignedLink.url);
-          x.upload.onprogress = function (e) { if (e.lengthComputable) bar.style.width = Math.round(e.loaded / e.total * 100) + '%'; };
-          x.onload = function () { if (x.status >= 200 && x.status < 300) ok(l.fileName); else no(x.status); };
-          x.onerror = function () { no('network'); };
-          x.send(fd);
-        });
-      })
-      .then(function (key) { if (!it.gone) { it.key = key; state(it, 'ok', '✓ ' + msg('ok')); } },
+    var bar = it.li.querySelector('.bar i');
+    it.wait = new Promise(function (ok, no) {
+      var x = new XMLHttpRequest();
+      x.open('POST', API + 'upload');
+      x.setRequestHeader('X-File-Name', encodeURIComponent(it.file.name));
+      if (it.file.type) x.setRequestHeader('Content-Type', it.file.type);
+      x.upload.onprogress = function (e) { if (e.lengthComputable) bar.style.width = Math.round(e.loaded / e.total * 100) + '%'; };
+      x.onload = function () { var d; try { d = JSON.parse(x.responseText); } catch (e) {} if (x.status === 200 && d && d.key) ok(d.key); else no(x.status); };
+      x.onerror = function () { no('network'); };
+      x.send(it.file);
+    }).then(function (key) { if (!it.gone) { it.key = key; state(it, 'ok', '✓ ' + msg('ok')); } },
             function (e) { if (window.console) console.warn('casting upload:', e); if (!it.gone) state(it, 'err', msg('fail')); });
   }
   var input = document.getElementById('gtb-file'), drop = root.querySelector('.gtb-drop');
@@ -1145,27 +1149,7 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
     b.querySelector('.ic').hidden = on; b.querySelector('.gtb-spin').hidden = !on;
     b.querySelector('.l').hidden = on; b.querySelector('.w').hidden = !on;
   }
-  function fail(cap) { busy(false); document.getElementById(cap ? 'gtb-cap' : 'gtb-fail').hidden = false; }
-  /* reCAPTCHA token: without one Nicepage files the application under Spam (Captcha Required), so never send without it */
-  function token(ok, bad) {
-    var key = (document.querySelector('input[name=siteKey]') || {}).value;
-    function put(t) {
-      if (!t) { bad(); return; }
-      var i = form.querySelector('input[name=recaptchaResponse]');
-      if (!i) { i = document.createElement('input'); i.type = 'hidden'; i.name = 'recaptchaResponse'; form.appendChild(i); }
-      i.value = t; ok();
-    }
-    function run() {
-      try { window.grecaptcha.ready(function () { window.grecaptcha.execute(key, { action: 'contact' }).then(put, bad); }); } catch (e) { bad(); }
-    }
-    if (window.recaptchaObject && window.recaptchaObject.executeContact) { window.recaptchaObject.executeContact(ok); return; }
-    if (!key) { bad(); return; }
-    if (window.grecaptcha && window.grecaptcha.execute) { run(); return; }
-    var sc = document.createElement('script');   /* Nicepage's loader didn't run (blocked or late): load it ourselves */
-    sc.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(key);
-    sc.onload = run; sc.onerror = bad;
-    document.body.appendChild(sc);
-  }
+  function fail() { busy(false); document.getElementById('gtb-fail').hidden = false; }
   function done() {
     form.hidden = true;
     var d = document.getElementById('gtb-done');
@@ -1175,51 +1159,27 @@ div.gtb p { margin: 0; font-size: inherit; line-height: inherit }   /* nicepage.
   }
 
   function send() {
-    var data = new FormData(), got = uploaded();
+    var got = uploaded();
     var roles = chips.filter(function (x) { return x.checked; }).map(function (x) { return x === any ? 'Egal, jede Rolle' : x.value; });
-    var rec = got.map(function (x) { return x.file.name; });
-    if (val('gtb-link')) rec.unshift(val('gtb-link'));
-    data.append('name', val('gtb-name'));
-    data.append('email', val('gtb-email'));
-    data.append('formular', 'Sprecher-Casting Grand Theft Blobfish');
-    data.append('rolle', roles.join(', '));
-    data.append('aufnahme', rec.join(', ') + (got.length ? ' (' + got.length + ' Datei' + (got.length > 1 ? 'en' : '') + ' im Anhang)' : ''));
-    data.append('deutsch', document.getElementById('gtb-de').checked ? 'Ja' : 'Nein');
-    data.append('alter_ok', 'Ja');
-    data.append('unbezahlt_ok', 'Ja');
-    data.append('message', val('gtb-msg') || '-');
-    if (got.length) data.append('uploadedFiles', JSON.stringify(got.map(function (x) { return x.key; })));
-    /* the hidden fields Nicepage puts in its own Kontakt form (service, site, page, reCAPTCHA key) */
-    var np = document.querySelector('.u-form form');
-    ['formServices', 'siteKey', 'siteId', 'pageId'].forEach(function (n) {
-      var i = np && np.querySelector('input[name=' + n + ']');
-      if (i && i.value) data.append(n, i.value);
-      else if (n === 'formServices') data.append(n, SERVICES);
-    });
-    var tok = form.querySelector('input[name=recaptchaResponse]');
-    data.append('recaptchaResponse', tok ? tok.value : '');
-    fetch(URL_FORM, { method: 'POST', body: data })
-      .then(function (r) { return r.json().catch(function () { return { success: r.ok }; }); })
-      .then(function (j) { if (j && (j.success || j.ok)) done(); else { if (window.console) console.warn('casting form:', j); fail(); } })
+    fetch(API + 'submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      form: 'casting', website: val('gtb-web'), files: got.map(function (x) { return x.key; }),
+      fields: { name: val('gtb-name'), email: val('gtb-email'), rolle: roles.join(', '), link: val('gtb-link'),
+        dateien: got.map(function (x) { return x.file.name; }).join(', '),
+        deutsch: document.getElementById('gtb-de').checked ? 'Ja' : 'Nein', alter_ok: 'Ja', unbezahlt_ok: 'Ja',
+        message: val('gtb-msg'), sprache: document.documentElement.lang || '' } }) })
+      .then(function (r) { if (r.ok) done(); else { if (window.console) console.warn('casting form:', r.status); fail(); } })
       .catch(function (e) { if (window.console) console.warn('casting form:', e); fail(); });
   }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault(); e.stopPropagation();
-    document.getElementById('gtb-fail').hidden = true; document.getElementById('gtb-cap').hidden = true;
+    document.getElementById('gtb-fail').hidden = true;
     if (!check()) return;
     if (val('gtb-web')) { done(); return; }   /* a bot filled the hidden field */
     busy(true);
     Promise.all(uploading().map(function (x) { return x.wait; })).then(function () {   /* wait for uploads still running */
       if (!val('gtb-link') && !uploaded().length) { busy(false); bad('rec', true); fld('rec').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-      var sent = false;
-      var go = function () {
-        if (sent) return; sent = true;
-        var t = form.querySelector('input[name=recaptchaResponse]');
-        if (t && t.value) send(); else fail(true);
-      };
-      token(go, function () { if (!sent) { sent = true; fail(true); } });
-      setTimeout(function () { if (!sent) { sent = true; fail(true); } }, 20000);
+      send();
     });
   });
 })();
