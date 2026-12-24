@@ -657,41 +657,45 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   'use strict';
   var month = new Date().getMonth();   // 0 = January
   if ((month > 1 && month < 11) || window.blobiSnow || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var canvas = window.blobiSnow = document.createElement('canvas'), ctx = canvas.getContext('2d');   // snowballs in hand and in the air
-  if (!ctx) return;
-  var sky = document.createElement('canvas');   // the falling flakes
-  [sky, canvas].forEach(function (c) {
-    c.setAttribute('aria-hidden', 'true');
-    c.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147480000';   // under the language switcher
-  });
-  var w = 0, h = 0, last = 0, time = 0, seen = 0, slide = null, slideX = 0, fall = null;
+  var sky = window.blobiSnow = document.createElement('canvas');   // the falling flakes and the flying crumbs
+  if (!sky.getContext) return;
+  sky.setAttribute('aria-hidden', 'true');
+  sky.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147480000';   // under the language switcher
+  var last = 0, time = 0, seen = 0, slide = null, slideX = 0, fall = null;
 
   // The falling flakes. Runs in a background thread where the browser can, so that a busy page cannot make the snow stutter:
   // it must use nothing from outside this function.
   function snowfall(port) {
-    var canvas, ctx, DOT, STAR, flakes = [], w = 0, h = 0, last = 0, time = 0, scrolled = 0, swiped = 0;
+    var canvas, ctx, DOT, STARS, CRUMB, flakes = [], crumbs = [], w = 0, h = 0, sharp = 1, last = 0, time = 0, scrolled = 0, swiped = 0;
+    var share = 1, usual = 1 / 60, judge = 4;   // share: how many of the flakes this computer can take
     // each flake is drawn once here and then only copied; the lilac rim keeps white snow visible on the light pink pages
-    function sprite(crystal) {
+    function sprite(kind) {
       var c = typeof document === 'undefined' ? new OffscreenCanvas(64, 64) : document.createElement('canvas');
       c.width = c.height = 64;
-      var g = c.getContext('2d');
+      var g = c.getContext('2d'), r;
       g.translate(32, 32);
-      if (crystal) {
+      if (kind === 'dot') {
+        r = g.createRadialGradient(0, 0, 0, 0, 0, 30);
+        r.addColorStop(0, '#fff'); r.addColorStop(.45, '#fff');
+        r.addColorStop(.68, 'rgba(150,140,215,.6)'); r.addColorStop(1, 'rgba(150,140,215,0)');
+        g.fillStyle = r;
+        g.fillRect(-32, -32, 64, 64);
+      } else if (kind === 'crumb') {
+        r = g.createRadialGradient(-8, -10, 4, 0, 0, 30);
+        r.addColorStop(0, '#fff'); r.addColorStop(.5, '#fff'); r.addColorStop(1, '#d9def8');
+        g.beginPath(); g.arc(0, 0, 28, 0, 7); g.fillStyle = r; g.fill();
+        g.strokeStyle = 'rgba(150,140,215,.5)'; g.lineWidth = 4; g.stroke();
+      } else {
         g.beginPath();
         for (var i = 0; i < 6; i++) {
           g.moveTo(0, 0); g.lineTo(0, -27);
-          g.moveTo(-8, -24); g.lineTo(0, -16); g.lineTo(8, -24);
+          if (kind === 'fern') { g.moveTo(-8, -24); g.lineTo(0, -16); g.lineTo(8, -24); }
+          else { g.moveTo(-5, -26); g.lineTo(5, -26); g.moveTo(0, -13); g.lineTo(11.3, -6.5); }   // a small hexagon inside
           g.rotate(Math.PI / 3);
         }
         g.lineCap = g.lineJoin = 'round';
         g.strokeStyle = 'rgba(150,140,215,.55)'; g.lineWidth = 7; g.stroke();
         g.strokeStyle = '#fff'; g.lineWidth = 3.5; g.stroke();
-      } else {
-        var r = g.createRadialGradient(0, 0, 0, 0, 0, 30);
-        r.addColorStop(0, '#fff'); r.addColorStop(.45, '#fff');
-        r.addColorStop(.68, 'rgba(150,140,215,.6)'); r.addColorStop(1, 'rgba(150,140,215,0)');
-        g.fillStyle = r;
-        g.fillRect(-32, -32, 64, 64);
       }
       return c;
     }
@@ -700,23 +704,32 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       return {
         x: Math.random() * w, y: Math.random() * h,
         size: near ? 15 + Math.random() * 9 : 5 + z * 8,
-        star: near, fall: 22 + z * 48, sway: 6 + Math.random() * 18, phase: Math.random() * 7,
+        star: near ? STARS[Math.random() * 2 | 0] : null, fall: 22 + z * 48, sway: 6 + Math.random() * 18, phase: Math.random() * 7,
         deep: near ? 1 : .45 + z * .5,   // how much it moves with the page: far flakes less
         turn: (Math.random() - .5) * 1.2, alpha: .65 + z * .35
       };
     }
-    function resize(W, H, dpr) {
-      // keep the flakes where they are (phones resize whenever the address bar moves)
-      flakes.forEach(function (f) { f.x *= W / (w || W); f.y *= H / (h || H); });
-      w = W; h = H;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.min(90, Math.round(w * h / 12000));   // few enough for a school Chromebook
+    function amount() {
+      var n = Math.round(Math.min(90, w * h / 12000) * share);   // few enough for a school Chromebook
       while (flakes.length < n) flakes.push(flake());
       flakes.length = n;
     }
+    function resize(W, H, dpr) {
+      // keep the flakes where they are (phones resize whenever the address bar moves)
+      flakes.forEach(function (f) { f.x *= W / (w || W); f.y *= H / (h || H); });
+      w = W; h = H; sharp = dpr;
+      if (share < 1) dpr = 1;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      amount();
+    }
     function frame(now) {
-      var dt = last ? Math.max(0, Math.min((now - last) / 1000, .05)) : 0; last = now; time += dt;
+      var real = last ? (now - last) / 1000 : 0, dt = Math.max(0, Math.min(real, .05)); last = now; time += dt;
+      if (real < .5) usual += (real - usual) * .02;
+      if (time > judge && usual > 1 / 38 && share > .3) {   // this computer cannot keep up: fewer flakes, then look again
+        share *= .65; judge = time + 4; usual = 1 / 60;
+        resize(w, h, sharp);
+      }
       var wind = Math.sin(time * .13) * 14 + Math.sin(time * .37) * 8;       // slow gusts
       ctx.clearRect(0, 0, w, h);
       flakes.forEach(function (f) {
@@ -734,20 +747,38 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
         ctx.save();
         ctx.translate(f.x, f.y);
         ctx.rotate(time * f.turn + f.phase);
-        ctx.drawImage(STAR, -f.size / 2, -f.size / 2, f.size, f.size);
+        ctx.drawImage(f.star, -f.size / 2, -f.size / 2, f.size, f.size);
         ctx.restore();
       });
+      for (var i = crumbs.length - 1; i >= 0; i--) {   // they fall into the snow and are gone, or melt away on the way
+        var c = crumbs[i];
+        c.floor -= scrolled; c.y -= scrolled;
+        c.vy += 1000 * dt; c.vx *= 1 - dt; c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt;
+        if (c.life <= 0 || c.y > c.floor + c.r) { crumbs.splice(i, 1); continue; }
+        var d = c.r * 2 * Math.min(1, c.life * 4);
+        ctx.globalAlpha = 1;
+        ctx.drawImage(CRUMB, c.x - d / 2, c.y - d / 2, d, d);
+      }
       scrolled = swiped = 0;
       requestAnimationFrame(frame);
     }
     port.onmessage = function (e) {
-      var m = e.data;
+      var m = e.data, b = m.burst;
       if (m.canvas) {
-        canvas = m.canvas; ctx = canvas.getContext('2d'); DOT = sprite(false); STAR = sprite(true);
+        canvas = m.canvas; ctx = canvas.getContext('2d');
+        DOT = sprite('dot'); STARS = [sprite('fern'), sprite('hexagon')]; CRUMB = sprite('crumb');
         requestAnimationFrame(frame);
       }
       if (m.size) resize(m.size[0], m.size[1], m.size[2]);
       scrolled += m.scrolled || 0; swiped += m.swiped || 0;
+      if (b) for (var i = 0; i < b.count && crumbs.length < 90; i++) {
+        var a = Math.random() * 6.283, s = b.push * (.25 + Math.random()), from = Math.random() * b.r * .8;
+        crumbs.push({
+          x: b.x + Math.cos(a) * from, y: b.y + Math.sin(a) * from, floor: b.floor,
+          vx: Math.cos(a) * s + b.vx, vy: Math.sin(a) * s * .8 - b.push * .6 + b.vy,
+          r: Math.max(1.5, Math.min(13, b.r * (.05 + Math.random() * Math.random() * .24))), life: .5 + Math.random() * .7
+        });
+      }
     };
   }
   function startSnowfall() {   // gives back a function that sends it messages
@@ -765,40 +796,31 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     return function (m) { here.onmessage({ data: m }); };
   }
   function resize() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5), W = canvas.clientWidth, H = canvas.clientHeight;
-    if (!W || !H) return;
-    w = W; h = H;
-    canvas.width = w * dpr; canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    stamps = [];
-    fall({ size: [W, H, Math.min(dpr, 1.25)] });
-    wake();
+    var W = sky.clientWidth, H = sky.clientHeight;
+    if (W && H) fall({ size: [W, H, Math.min(window.devicePixelRatio || 1, 1.25)] });
   }
 
-  /* ---- the pile on the footer; all positions are page coordinates, snow[] = height of each 4px column ----
-     Made to cost nothing while nothing happens (school Chromebooks): the loop only runs while something moves,
-     and only the changed stretch of the pile is drawn again. */
-  var COL = 4, OVER = 24, GRAVITY = 1500, SMASH = 750;   // OVER: how far the snow hangs down over the footer
+  /* ---- the snow on the footer ----
+     Made to cost nothing while nothing happens (school Chromebooks):
+     - every ball is its own small picture that the browser only has to move, never a redraw of the others;
+     - the layer is a low strip drawn IN FRONT of the balls (so they sit in it), redrawn only where its height changes;
+     - a ball that has come to rest is asleep: it is not calculated again until something it stands on goes away.
+     Positions are measured from the footer's top left corner, up is negative. snow[] = height of each 4px column. */
+  var COL = 4, OVER = 24, HIGH = 6000, ROOM = 120, MOST = 86;   // OVER: how far the snow hangs down; ROOM: height of the strip; MOST: deepest snow
+  var GRAVITY = 1500, SMASH = 950, SEAT = .1;   // SEAT: balls sit this much (of the smaller one) in each other, like packed snow
   var PACK = 4;   // a ball of 4 units of area takes 1 unit out of the (flat, side view) layer, or the layer could not make a big one
-  var TALL = 160, foot, pile, pctx, sharp = 1, left = 0, top = 0, wide = 0, snow = [], goal = [], under = [], balls = [], bits = [];
-  var grab = null, held = null, swallow = false, chip = null, shade = [], stamps = [];
+  var foot, stage, pile, pctx, strip, sharp = 1, wide = 0, snow = [], goal = [], under = [], balls = [], doomed = [];
+  var held = null, grab = null, skin = null, light = [];
   var raf = 0, timer = 0, rained = 0, lacking = false, footSeen = false;
-  var from = 1e9, to = -1e9;   // the stretch of the pile (px) that has to be drawn again
+  var from = 1e9, to = -1e9, outline = false;   // the stretch of the strip (px) that has to be drawn again
 
   function wake() { if (!raf) raf = requestAnimationFrame(frame); }
   function mark(a, b) { if (a < from) from = a; if (b > to) to = b; wake(); }
-  function markCols(a, b) { mark(a * COL - 12, b * COL + 12); }
-  function reach(b) { return b.r * 2 + 30; }   // arms and the swell of the layer stick out this far
-  function markBall(b) { mark(b.x - left - reach(b), b.x - left + reach(b)); if (b.on) markBall(b.on); }
+  function markCols(a, b) { outline = true; mark(a * COL - 12, b * COL + 12); }
+  function markFoot(b) { mark(b.x - b.r - 34, b.x + b.r + 34); }
 
-  function place() {
-    var r = foot.getBoundingClientRect(), y = r.top + scrollY, moved = y - top;
-    left = r.left + scrollX; top = y;
-    if (wide && moved) balls.forEach(function (b) { b.y += moved; });   // the page grew or shrank: the balls go with the footer
-    if (r.width && Math.round(r.width) !== wide) shape(Math.round(r.width));
-  }
   function shape(W) {
-    var n = Math.ceil(W / COL) + 1, old = snow;
+    var n = Math.ceil(W / COL) + 1, old = snow, shift = wide ? (W - wide) / 2 : 0;
     snow = []; goal = []; under = [];
     for (var i = 0; i < n; i++) {
       var x = i * COL;   // a thin layer with a few soft mounds
@@ -807,23 +829,29 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       snow[i] = old.length ? old[Math.round(i * (old.length - 1) / (n - 1))] : goal[i];
       under[i] = 11 + 4 * Math.sin(x * .021) + 3 * Math.sin(x * .057 + 1) + 2 * Math.sin(x * .11);   // the soft edge hanging over the footer
     }
-    wide = W; fit();
+    wide = W;
+    balls.forEach(function (b) { b.x += shift; b.awake = true; });   // the window changed: snowmen stay together
+    fit();
   }
   function fit() {
     sharp = Math.min(window.devicePixelRatio || 1, 1.5);
-    pile.width = Math.round(wide * sharp); pile.height = Math.round(TALL * sharp); pile.style.height = TALL + 'px';
-    pctx.setTransform(sharp, 0, 0, sharp, 0, 0);
+    pile.width = Math.round(wide * sharp); pile.height = Math.round((ROOM + OVER) * sharp);
+    pctx.setTransform(sharp, 0, 0, sharp, 0, ROOM * sharp);
+    outline = true;
     mark(0, wide);
   }
   function mound(x, at, width, high) { return high * Math.exp(-Math.pow((x - at) / width, 2)); }
   function inside(i) { return Math.max(0, Math.min(snow.length - 1, i)); }
-  function col(x) { return inside(Math.round((x - left) / COL)); }
-  function surface(x) { return top - snow[col(x)]; }
+  function col(x) { return inside(Math.round(x / COL)); }
+  function ground(b) { return 2 - snow[col(b.x)] - b.r; }   // where the middle of a ball lying here is
 
   // snow goes on and comes off most in the middle and fades out to the sides, so it never leaves steps
   function add(x, area, spread) {
     var c = col(x);
-    for (var i = -spread; i <= spread; i++) snow[inside(c + i)] += area / COL * (1 - Math.abs(i) / (spread + 1)) / (spread + 1);
+    for (var i = -spread; i <= spread; i++) {
+      var j = inside(c + i);
+      snow[j] = Math.max(snow[j], Math.min(MOST, snow[j] + area / COL * (1 - Math.abs(i) / (spread + 1)) / (spread + 1)));
+    }
     markCols(c - spread, c + spread);
   }
   function take(x, area, spread) {   // only snow that is really there; gives back how much that was
@@ -832,7 +860,10 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       var j = inside(c + i), d = Math.min(snow[j], area / COL * (1 - Math.abs(i) / (spread + 1)) / (spread + 1));
       snow[j] -= d; got += d * COL;
     }
-    if (got) { markCols(c - spread, c + spread); snowing(); }
+    if (got) {
+      markCols(c - spread, c + spread); snowing();
+      balls.forEach(function (b) { if (!b.hand && lies(b) && ground(b) - b.y > 4) rouse(b); });   // dug out from under it
+    }
     return got;
   }
   function relax() {   // steep edges slump down, a little each frame
@@ -849,13 +880,17 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   }
   function snowing() {   // the falling snow slowly fills the holes again
     if (!lacking) { lacking = true; rained = performance.now(); }
-    if (!timer && footSeen) timer = setInterval(recover, 100);
+    if (!timer && footSeen) timer = setInterval(recover, 200);
   }
   function recover() {   // every hole rises evenly, deep ones faster: no grains, no jumps
-    var now = performance.now(), dt = (now - rained) / 1000, a = -1, z = 0;
+    var now = performance.now(), dt = (now - rained) / 1000, a = -1, z = 0, full = goal.slice();
     rained = now;
+    balls.forEach(function (b) {   // it does not bury a ball, only its foot
+      if (b.hand || !lies(b)) return;
+      for (var i = col(b.x - b.r); i <= col(b.x + b.r); i++) full[i] = Math.min(full[i], b.r * .35 - b.y - b.r);
+    });
     for (var i = 0; i < snow.length; i++) {
-      var d = goal[i] - snow[i];
+      var d = full[i] - snow[i];
       if (d <= 0) continue;
       snow[i] += Math.min(d, (.3 + d * .06) * dt);
       if (a < 0) a = i;
@@ -866,99 +901,249 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     if (lacking) markCols(a, z);
   }
 
-  function burst(x, y, size, count) {
-    for (var i = 0; i < count && bits.length < 30; i++) {
-      var a = Math.random() * 7, s = 40 + Math.random() * 200;
-      bits.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, r: Math.min(11, size * (.12 + Math.random() * .2)), life: .4 + Math.random() * .4 });
-    }
+  /* ---- the balls ---- */
+  function burst(x, y, r, count, push, vx, vy) {
+    var at = foot.getBoundingClientRect();
+    if (at.top + y < innerHeight + 200)
+      fall({ burst: { x: at.left + x, y: at.top + y, r: r, count: Math.ceil(count), push: push, vx: vx || 0, vy: vy || 0, floor: at.top - snow[col(x)] } });
+  }
+  function make(x, y, r) {
+    var b = { x: x, y: y, r: r, vx: 0, vy: 0, turn: Math.random() * 6, on: [], awake: true, hand: false, low: false, level: 0, still: 0, seed: Math.random(), look: '', until: 0 };
+    b.el = document.createElement('div');
+    b.el.style.cssText = 'position:absolute;left:-50px;top:' + (HIGH - 50) + 'px;width:100px;height:100px;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform';
+    b.el.ball = b;
+    b.skin = square(256); b.skin.getContext('2d').drawImage(skin, 0, 0);   // the lumps: only turned, never drawn again
+    b.pic = document.createElement('canvas');                              // light, shadow and clothes: drawn when they change
+    b.skin.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;max-width:none;will-change:transform';
+    b.pic.style.cssText = 'position:absolute;pointer-events:none;max-width:none';
+    b.el.appendChild(b.skin); b.el.appendChild(b.pic);
+    stage.appendChild(b.el);
+    b.dirty = true;
+    balls.push(b);
+    return b;
+  }
+  function lies(b) { return b.hand ? b.low : !b.awake && !b.on.length; }   // in the snow, not on another ball
+  function riders(o) { return balls.filter(function (b) { return b.on.indexOf(o) >= 0; }); }
+  function above(b) {   // b and everything it carries
+    var all = [b];
+    for (var i = 0; i < all.length; i++) riders(all[i]).forEach(function (p) { if (all.indexOf(p) < 0) all.push(p); });
+    return all;
+  }
+  function loose(b) {   // it no longer stands on anything
+    if (lies(b)) markFoot(b);
+    b.on.forEach(function (o) { o.dirty = true; });   // its shadow goes
+    b.on = []; b.still = 0; b.dirty = true;
+  }
+  function rouse(b) {   // it falls, and so does everything standing on it
+    above(b).forEach(function (o) { if (o.hand) return; loose(o); o.awake = true; });
     wake();
   }
-  function splat(b) {   // a big ball does not turn into a mountain: most of it just flies off
-    burst(b.x, b.y, b.r, Math.min(16, 8 + b.r / 10 | 0));
-    add(b.x, Math.PI * b.r * b.r / PACK, Math.max(6, Math.min(150, b.r / 2 | 0)));   // its snow goes back into the layer
-  }
-  function breaks(b) { return SMASH + b.r * 4; }   // bigger balls survive a harder landing
   function remove(b) {
     var i = balls.indexOf(b);
     if (i < 0) return;
-    markBall(b);
+    rouse(b);
     balls.splice(i, 1);
+    b.el.remove();
+    dress();
   }
-  function smash(b) {   // the ball and, if it is part of a snowman, the whole snowman
-    var base = b;
-    while (base.on && balls.indexOf(base.on) >= 0) base = base.on;
-    balls.filter(function (o) { var p = o; while (p && p !== base) p = p.on; return p === base; })
-      .forEach(function (o) { splat(o); remove(o); });
+  function splat(b) {   // a big ball does not turn into a mountain: most of it just flies off
+    burst(b.x, b.y, b.r, Math.min(26, 9 + b.r / 5), 150 + b.r * 2, b.vx * .25, b.vy * .1);
+    add(b.x, Math.PI * b.r * b.r / PACK, Math.max(6, Math.min(150, b.r / 2 | 0)));   // its snow goes back into the layer
+    remove(b);
   }
-  function grow(b, rolled) {   // rolling picks up the snow under the ball; on bare ground it stays as it is
-    var most = Math.max(40, Math.min(w, h) * .32), deep = snow[col(b.x)];
-    if (b.r >= most || rolled <= 0 || deep < .5) return;
-    var got = take(b.x, rolled * deep * .8, 3);
-    b.r = Math.min(most, Math.sqrt(b.r * b.r + got * PACK / Math.PI));
+  function crash(b, o) {   // the thrown ball and the whole snowman it hits, one ball after the other
+    var all = [o];
+    for (var i = 0; i < all.length; i++)
+      all[i].on.concat(riders(all[i])).forEach(function (p) { if (all.indexOf(p) < 0) all.push(p); });
+    all.forEach(function (p, i) { if (!doomed.some(function (d) { return d.b === p; })) doomed.push({ b: p, at: time + i * .07 }); });
+    splat(b);
   }
-  function move1(b, dt) {
-    if (b.on && balls.indexOf(b.on) < 0) b.on = null;   // what it stood on is gone: it falls
-    if (b.on) { b.x = b.on.x + b.dx; b.y = b.on.y + b.dy; b.air = false; return; }
-    b.vy += GRAVITY * dt; b.x += b.vx * dt; b.y += b.vy * dt;
-    var speed = Math.hypot(b.vx, b.vy);
-    for (var i = balls.length - 1; i >= 0; i--) {
-      var o = balls[i];
-      if (o === b || o.on === b) continue;
-      var dx = b.x - o.x, far = Math.hypot(dx, b.y - o.y);
-      if (far >= (b.r + o.r) * .95) continue;
-      if (speed > breaks(b)) { smash(o); splat(b); remove(b); return; }
-      var free = !balls.some(function (p) { return p.on === o; });
-      if (free && b.vy > 0 && b.y < o.y - o.r * .3 && Math.abs(dx) < o.r * .75) {   // lands on top: it stays exactly where it touched
-        b.dx = dx; b.dy = b.y - o.y; b.on = o; b.vx = b.vy = 0; b.air = false; markBall(b); return;
+  function breaks(b) { return SMASH + b.r * 3; }   // bigger balls survive a harder landing
+  function rest(b, on) {   // snow thuds and stays where it lands: no sliding, rolling or bouncing
+    if (b.vy > 260) burst(b.x, b.y + b.r * .8, b.r * .5, 5, 90);
+    b.awake = false; b.on = on; b.vx = b.vy = 0; b.still = 0;
+    b.level = on.reduce(function (n, o) { return Math.max(n, o.level + 1); }, 0);
+    b.dirty = true;
+    on.forEach(function (o) { o.dirty = true; });   // the shadow on it
+    if (!on.length) markFoot(b);
+    dress();
+  }
+  function apart(b, o) { return b.r + o.r - Math.min(b.r, o.r) * SEAT; }
+  function gap(b, o) { return Math.hypot(b.x - o.x, b.y - o.y) - apart(b, o); }   // below 0: they are in each other
+  function crowded(b, group) { return balls.some(function (o) { return o !== b && group.indexOf(o) < 0 && gap(b, o) < -.5; }); }
+  function shift(group, x, y) { for (var i = 0; i < group.length; i++) { group[i].x += x; group[i].y += y; } }
+  // Moves balls together, around the others and never below the snow. If that leaves one inside another ball they do not
+  // move at all, so balls can never go through each other. Gives back whether they moved.
+  function go(group, x, y) {
+    var lead = group[0], x0 = lead.x, y0 = lead.y, busy = true;
+    shift(group, x, y);
+    lead.low = false;
+    for (var pass = 0; busy && pass < 8; pass++) {
+      busy = false;
+      for (var m = 0; m < group.length; m++) {
+        var b = group[m];
+        for (var i = 0; i < balls.length; i++) {
+          var o = balls[i], dx = b.x - o.x, dy = b.y - o.y, far = b.r + o.r;
+          if (dx > far || dx < -far || dy > far || dy < -far || group.indexOf(o) >= 0) continue;
+          var d = Math.hypot(dx, dy) || 1, deep = apart(b, o) - d;
+          if (deep < .01) continue;
+          shift(group, dx / d * deep, (dy || -.01) / d * deep);
+          busy = true;
+        }
+        var under = b.y - ground(b);
+        if (under >= 0 && b === lead) lead.low = true;
+        if (under > .01) { shift(group, 0, -under); busy = true; }
       }
     }
-    if (b.x + b.r < scrollX || b.x - b.r > scrollX + w) { remove(b); return; }   // thrown (or rolled) off the screen: gone
-    var ground = surface(b.x) - b.r + 2;
-    b.air = ground - b.y > 4;
-    if (b.y < ground) return;
-    if (speed > breaks(b)) { splat(b); remove(b); return; }
-    b.y = ground; b.vx = b.vy = 0;   // snow thuds and stays where it lands: no sliding, rolling or bouncing
+    if (busy && group.some(function (b) { return crowded(b, group); })) { shift(group, x0 - lead.x, y0 - lead.y); return false; }
+    return true;
+  }
+  function fly(b, dt) {   // in steps shorter than the ball, so that even a hard throw cannot jump over anything
+    b.vy += GRAVITY * dt;
+    b.turn += b.vx * dt / b.r;
+    var n = Math.max(1, Math.ceil(Math.hypot(b.vx, b.vy) * dt / (Math.min(b.r, 30) * .4))), x0 = b.x, y0 = b.y, near;
+    for (var k = 0; k < n; k++) {
+      var x = b.vx * dt / n, y = b.vy * dt / n;
+      for (var i = 0; i < balls.length; i++) {
+        var o = balls[i], dx = b.x + x - o.x, dy = b.y + y - o.y, d = Math.hypot(dx, dy) || 1;
+        if (o === b || d >= apart(b, o)) continue;
+        var nx = dx / d, ny = dy / d, speed = (o.vx - b.vx) * nx + (o.vy - b.vy) * ny;
+        if (speed > breaks(b) && !o.hand) return crash(b, o);
+        if (speed > 0) { b.vx += nx * speed; b.vy += ny * speed; }   // it does not bounce, it only slides along
+      }
+      var hard = Math.hypot(b.vx, b.vy) > breaks(b);
+      if (!go([b], x, y)) { b.vx = b.vy = 0; break; }
+      if (b.x + b.r < 0 || b.x - b.r > wide) return remove(b);   // thrown off the screen: gone
+      near = balls.filter(function (o) { return o !== b && !o.hand && !o.awake && o.y > b.y && gap(b, o) < .5; });
+      var left = near.some(function (o) { return o.x > b.x; }), right = near.some(function (o) { return o.x <= b.x; });
+      var top = near.filter(function (o) { return (o.y - b.y) / apart(b, o) > .66; })[0];
+      if (left && right) return rest(b, near);   // lies between two balls
+      if (top) return rest(b, [top]);            // on top of one: it stays exactly where it touched
+      if (b.low) return hard ? splat(b) : rest(b, []);
+    }
+    // squeezed in somewhere and not getting any further: that is a place to lie too
+    b.still = Math.hypot(b.x - x0, b.y - y0) < .5 ? b.still + 1 : 0;
+    if (b.still > 6) {
+      near = balls.filter(function (o) { return o !== b && !o.hand && !o.awake && gap(b, o) < 1 && (o.y > b.y || b.still > 60); });
+      if (near.length || ground(b) - b.y < 4) return rest(b, near);
+    }
+    if (Math.hypot(b.vx, b.vy) > 900 && Math.random() < .5) burst(b.x, b.y, b.r * .5, 1, 30, b.vx * .3, b.vy * .3);   // a trail of crumbs
+  }
+  function carry() {   // the ball follows the hand, but goes around other balls and rolls on the snow instead of going through
+    var at = foot.getBoundingClientRect(), b = held, group = grab.group, tx = grab.x - at.left + grab.ox, ty = grab.y - at.top + grab.oy;
+    var x0 = b.x, y0 = b.y, low = b.low, rolled = 0, d = 0;
+    for (var i = 0; i < 60; i++) {
+      var x = b.x, y = b.y;
+      d = Math.hypot(tx - x, ty - y);
+      if (d < .1) break;
+      var s = Math.min(1, Math.max(3, b.r * .3) / d);
+      var moved = go(group, (tx - x) * s, (ty - y) * s);
+      if (b.low) { rolled += Math.abs(b.x - x); b.turn += (b.x - x) / b.r; grow(b, Math.abs(b.x - x)); }
+      if (!moved || Math.hypot(b.x - x, b.y - y) < .3) { d = 0; break; }   // another ball is in the way
+    }
+    if (b.low !== low) b.dirty = true;
+    if (b.low || low) { mark(x0 - b.r - 34, x0 + b.r + 34); markFoot(b); }
+    if (rolled > 6 && Math.random() < .3) burst(b.x, b.y + b.r * .9, b.r * .3, 1, 60);
+    var now = performance.now();
+    grab.trail.push({ t: now, x: b.x, y: b.y });
+    while (grab.trail.length > 8) grab.trail.shift();
+    if (d > .5 && Math.hypot(b.x - x0, b.y - y0) > .3) wake();   // not there yet
+  }
+  function grow(b, rolled) {   // rolling picks up the snow under the ball; on bare ground it stays as it is
+    var most = Math.max(40, Math.min(innerWidth, innerHeight) * .3), deep = snow[col(b.x)], r = b.r;
+    if (r >= most || rolled <= 0 || deep < .5) return;
+    var got = take(b.x, rolled * deep * .8, 3);
+    b.r = Math.min(most, Math.sqrt(r * r + got * PACK / Math.PI));
+    if (crowded(b, [])) b.r = r;   // no room to grow
+    if (Math.abs(b.r / b.drawn - 1) > .12) b.dirty = true;
   }
 
   /* ---- drawing ---- */
   function circle(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 7); }
   function dot(g, x, y, r, color) { circle(g, x, y, r); g.fillStyle = color; g.fill(); }
-  function edge(g) { g.strokeStyle = 'rgba(150,140,215,.5)'; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke(); }
-  // the soft blue side that makes a ball round; drawn once, then copied. A ball lying in the snow has none at its foot.
-  function shading(lying) {
-    var c = document.createElement('canvas'); c.width = c.height = 128;
-    var g = c.getContext('2d'), r = g.createRadialGradient(46, 40, 10, 56, 52, 86);
-    r.addColorStop(0, 'rgba(150,165,230,0)'); r.addColorStop(.55, 'rgba(150,165,230,.05)'); r.addColorStop(1, 'rgba(150,165,230,.45)');
-    circle(g, 64, 64, 63); g.fillStyle = r; g.fill();
-    if (lying) {
-      var f = g.createLinearGradient(0, 68, 0, 122);
-      f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000');
-      g.globalCompositeOperation = 'destination-out'; g.fillStyle = f; g.fillRect(0, 68, 128, 60);
+  function square(size) { var c = document.createElement('canvas'); c.width = c.height = size; return c; }
+  // The snow of a ball: soft lumps, dents and glitter. Drawn once, then copied and turned, so you see the ball roll.
+  function lumps() {
+    var c = square(256), g = c.getContext('2d'), n = 5, i, a, d;
+    function random() { n = n * 16807 % 2147483647; return n / 2147483647; }
+    circle(g, 128, 128, 127); g.fillStyle = '#fff'; g.fill(); g.clip();
+    for (i = 0; i < 30; i++) {
+      a = i * 2.4 + random() * .5; d = Math.sqrt((i + .5) / 30) * 116;
+      var x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, r = 10 + random() * 14, s = g.createRadialGradient(x, y, 0, x, y, r);
+      s.addColorStop(0, 'rgba(150,165,230,.12)'); s.addColorStop(.55, 'rgba(150,165,230,.07)'); s.addColorStop(1, 'rgba(150,165,230,0)');
+      g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    for (i = 0; i < 46; i++) {
+      a = random() * 6.28; d = Math.sqrt(random()) * 118;
+      dot(g, 128 + Math.cos(a) * d, 128 + Math.sin(a) * d, .8 + random() * 1.5, i % 3 ? 'rgba(130,150,225,.42)' : 'rgba(235,150,205,.45)');
     }
     return c;
   }
-  function shaded(g, x, y, r, which) { g.drawImage(shade[which], x - r, y - r, r * 2, r * 2); }
-  function ball(g, x, y, r) { circle(g, x, y, r); edge(g); g.fillStyle = '#fff'; g.fill(); shaded(g, x, y, r, 0); }
+  // the light from the upper left and the soft blue side that make a ball round. A ball lying in the snow is white at its foot.
+  function shading(lying) {
+    var c = square(256), g = c.getContext('2d');
+    circle(g, 128, 128, 127); g.clip();
+    var r = g.createRadialGradient(92, 80, 20, 112, 104, 172);
+    r.addColorStop(0, 'rgba(255,255,255,.75)'); r.addColorStop(.3, 'rgba(255,255,255,.15)'); r.addColorStop(.5, 'rgba(150,165,230,.04)');
+    r.addColorStop(.8, 'rgba(146,160,230,.3)'); r.addColorStop(1, 'rgba(140,148,226,.55)');
+    g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+    r = g.createRadialGradient(128, 128, 104, 128, 128, 127);   // light coming back from the snow around it
+    r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(1, 'rgba(255,240,250,.5)');
+    g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+    if (lying) {
+      r = g.createLinearGradient(0, 150, 0, 240);
+      r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(1, '#fff');
+      g.fillStyle = r; g.fillRect(0, 150, 256, 106);
+    }
+    return c;
+  }
+  function drawBall(b) {
+    var r = b.r, dressed = b.face != null || b.arms != null, k = dressed ? 2.3 : r < 30 ? 1.4 : 1.12;   // k: how far the picture reaches, in radii
+    var size = Math.min(640, Math.ceil(2 * k * r * sharp / 64) * 64), g = b.g || (b.g = b.pic.getContext('2d')), s = size / (2 * k * r);
+    if (b.pic.width !== size) b.pic.width = b.pic.height = size; else { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, size, size); }
+    if (b.k !== k) { b.k = k; b.pic.style.left = b.pic.style.top = 50 - 50 * k + 'px'; b.pic.style.width = b.pic.style.height = 100 * k + 'px'; }
+    g.setTransform(s, 0, 0, s, size / 2, size / 2);
+    b.drawn = r;
+    circle(g, 0, 0, r + .5); g.strokeStyle = 'rgba(150,140,215,.5)'; g.lineWidth = 1.8; g.stroke();
+    g.drawImage(light[lies(b) ? 1 : 0], -r, -r, r * 2, r * 2);
+    var above = riders(b);
+    if (above.length) {   // the soft shadow of what stands on it
+      g.save();
+      circle(g, 0, 0, r); g.clip();
+      above.forEach(function (o) {
+        g.beginPath(); g.ellipse(o.x - b.x + o.r * .06, o.y - b.y + o.r * .24, o.r * 1.04, o.r * .95, 0, 0, 7);
+        g.fillStyle = 'rgba(140,150,220,.3)'; g.fill();
+      });
+      g.restore();
+    }
+    if (dressed) outfit(g, b, r);
+    b.dirty = time < b.until;   // still appearing: draw again
+  }
+  function showBall(b) {
+    var z = b.level + (b.hand ? 400 : 1), turn = 'rotate(' + b.turn.toFixed(2) + 'rad)', t = 'translate3d(' + b.x.toFixed(2) + 'px,' + b.y.toFixed(2) + 'px,0) scale(' + (b.r / 50).toFixed(4) + ')';
+    if (b.dirty && (time >= b.until || (b.odd = !b.odd))) drawBall(b);   // clothes appear at half the frame rate, which nobody sees
+    if (b.z !== z) b.el.style.zIndex = b.z = z;
+    if (b.t !== t) b.el.style.transform = b.t = t;
+    if (b.turned !== turn) b.skin.style.transform = b.turned = turn;
+  }
 
   function drawPile() {
-    var x0 = Math.floor(Math.max(0, from) * sharp) / sharp, x1 = Math.ceil(Math.min(wide, to) * sharp) / sharp;
+    var x0 = Math.floor(Math.max(0, from) * sharp) / sharp, x1 = Math.ceil(Math.min(wide, to) * sharp) / sharp, i;
     from = 1e9; to = -1e9;
     if (x1 <= x0) return;
-    var g = pctx, base = TALL - OVER, first = inside(Math.floor(x0 / COL) - 3), end = inside(Math.ceil(x1 / COL) + 3), i;
-    var x = function (b) { return b.x - left; }, y = function (b) { return base - (top - b.y); };
-    var lying = balls.filter(function (b) { return !b.air && x(b) + reach(b) > x0 && x(b) - reach(b) < x1; });
-    var shown = [];
+    var g = pctx, first = inside(Math.floor(x0 / COL) - 3), end = inside(Math.ceil(x1 / COL) + 3), shown = [];
+    var lying = balls.filter(function (b) {
+      return lies(b) && b.x + b.r + 34 > x0 && b.x - b.r - 34 < x1;
+    });
     for (i = first; i <= end; i++)   // drawn a bit smoother than it is, so it reads as one soft layer
       shown[i] = (snow[inside(i - 2)] + 2 * snow[inside(i - 1)] + 3 * snow[i] + 2 * snow[inside(i + 1)] + snow[inside(i + 2)]) / 9;
-    // Where a ball lies, the layer itself swells up around it. It is one outline with the layer, so nothing can stick out of it.
+    // Where a ball lies, the layer itself swells up around its foot.
     var flat = shown.slice();
     lying.forEach(function (b) {
-      if (b.on) return;
-      var at = col(b.x), high = flat[at] === undefined ? snow[at] : flat[at];
-      var rise = Math.min(b.r * .4, 14), side = base - high - rise;
-      var half = Math.sqrt(Math.max(0, b.r * b.r - Math.pow(side - y(b), 2))) * .9, out = half + rise * 1.6;
-      for (var i = Math.max(first, Math.floor((x(b) - out) / COL)); i <= Math.min(end, Math.ceil((x(b) + out) / COL)); i++) {
-        var d = Math.abs(i * COL - x(b)), part = d <= half ? 1 : d < out ? Math.pow((out - d) / (out - half), 2) : 0;
+      var at = col(b.x), high = flat[at] === undefined ? snow[at] : flat[at], rise = Math.min(b.r * .4, 14);
+      var half = Math.sqrt(Math.max(0, b.r * b.r - Math.pow(-high - rise - b.y, 2))) * .9, out = half + rise * 1.6;
+      for (var i = Math.max(first, Math.floor((b.x - out) / COL)); i <= Math.min(end, Math.ceil((b.x + out) / COL)); i++) {
+        var d = Math.abs(i * COL - b.x), part = d <= half ? 1 : d < out ? Math.pow((out - d) / (out - half), 2) : 0;
         shown[i] = Math.max(shown[i], flat[i] + rise * part * Math.min(1, flat[i] / 5));   // nothing on bare ground
       }
     });
@@ -969,36 +1154,95 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
         var t = s;
         while (t < end && shown[t + 1] > .6) t++;
         var a = Math.max(first, s - 1), z = Math.min(end, t + 1);
-        g.moveTo(a * COL, base - shown[a]);
-        for (var i = a + 1; i <= z; i++) g.lineTo(i * COL, base - shown[i]);
-        for (i = z; i >= a; i--) g.lineTo(i * COL, base + under[i] * Math.min(1, shown[i] / 5));
+        g.moveTo(a * COL, -shown[a]);
+        for (var i = a + 1; i <= z; i++) g.lineTo(i * COL, -shown[i]);
+        for (i = z; i >= a; i--) g.lineTo(i * COL, under[i] * Math.min(1, shown[i] / 5));
         g.closePath();
         s = t;
       }
     }
     g.save();
-    g.beginPath(); g.rect(x0, 0, x1 - x0, TALL); g.clip();
-    g.clearRect(x0, 0, x1 - x0, TALL);
-    // all outlines first, then all white: whatever touches becomes one shape
-    lying.forEach(function (b) { circle(g, x(b), y(b), b.r); edge(g); });
-    layer(); edge(g);
-    g.fillStyle = '#fff';
-    lying.forEach(function (b) { circle(g, x(b), y(b), b.r); g.fill(); });
+    g.beginPath(); g.rect(x0, -ROOM, x1 - x0, ROOM + OVER); g.clip();
+    g.clearRect(x0, -ROOM, x1 - x0, ROOM + OVER);
+    layer(); g.strokeStyle = 'rgba(150,140,215,.5)'; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke();
+    g.globalCompositeOperation = 'destination-out';   // no line across a ball: it and the snow are one shape
+    lying.forEach(function (b) { dot(g, b.x, b.y, b.r, '#000'); });
+    g.globalCompositeOperation = 'source-over';
+    var blue = g.createLinearGradient(0, -8, 0, 18);
+    blue.addColorStop(0, '#fff'); blue.addColorStop(1, '#dfe4fb');
+    g.fillStyle = blue;
     layer(); g.fill();
-    lying.forEach(function (b) { if (!b.on) shaded(g, x(b), y(b), b.r, 1); });
-    // the balls of a snowman stand in front of the one below, each throwing a soft shadow on it
-    lying.filter(function (b) { return b.on; }).sort(function (a, b) { return b.y - a.y; }).forEach(function (b) {
-      g.save();
-      circle(g, x(b.on), y(b.on), b.on.r); g.clip();
-      g.beginPath(); g.ellipse(x(b), y(b) + b.r * .3, b.r * 1.08, b.r * .95, 0, 0, 7); g.fillStyle = 'rgba(140,150,220,.3)'; g.fill();
-      g.restore();
-      ball(g, x(b), y(b), b.r);
+    ['rgba(235,150,205,.6)', 'rgba(130,150,225,.5)'].forEach(function (color, blue) {   // glitter, always in the same places
+      g.beginPath();
+      for (var i = first; i <= end; i++) {
+        var n = Math.sin(i * 127.1) * 43758.5; n -= Math.floor(n);
+        if (n > .34 || n > .1 !== !!blue || shown[i] < 4) continue;
+        var size = 1.1 + n * 3;
+        g.rect(i * COL, n * 7.3 % 1 * (shown[i] * .85 + under[i] * .5) - shown[i] * .85, size, size);
+      }
+      g.fillStyle = color; g.fill();
     });
-    dress(g, x, y);
     g.restore();
+  }
+  function drawStrip() {   // the part of the page where the hand can take snow
+    outline = false;
+    var top = '', points = [], bottom = ROOM + 12;
+    for (var i = 0; i < snow.length; i += 4) points.push(i);
+    if (points[points.length - 1] !== snow.length - 1) points.push(snow.length - 1);
+    points.forEach(function (i) { top += i * COL + 'px ' + (snow[i] > 1.5 ? ROOM - snow[i] - 14 : bottom).toFixed(0) + 'px,'; });
+    strip.style.clipPath = 'polygon(' + top + wide + 'px ' + bottom + 'px,0 ' + bottom + 'px)';
   }
 
   /* ---- the snowman: two balls give it a face, buttons, arms and a scarf; a third one a hat ---- */
+  function dress() {
+    var heads = [], bodies = [];
+    balls.forEach(function (b) {
+      if (b.awake || b.on.length !== 1 || riders(b).length || riders(b.on[0]).length !== 1) return;
+      for (var o = b, n = 1; o.on.length === 1; o = o.on[0]) n++;
+      heads.push(b); bodies.push(b.on[0]);
+      if (b.face == null) { b.face = time; burst(b.x, b.y, b.r * .5, 7, 110); show(b); }
+      if (n > 2 && b.hat == null) { b.hat = time; show(b); }
+      if (b.on[0].arms == null) { b.on[0].arms = time; show(b.on[0]); }
+    });
+    balls.forEach(function (b) {
+      if (b.awake || b.hand) return;   // keeps its things while it falls or is carried
+      if (b.face != null && heads.indexOf(b) < 0) { b.face = b.hat = null; b.dirty = true; }
+      if (b.arms != null && bodies.indexOf(b) < 0) { b.arms = null; b.dirty = true; }
+    });
+    wake();
+  }
+  function show(b) { b.until = time + 1.05; b.dirty = true; }
+  function watch() {   // snowmen look at the ball in your hand or in the air, and get scared of a fast one
+    var fast = balls.filter(function (b) { return b.awake && !b.hand && Math.hypot(b.vx, b.vy) > 500; })[0], it = held || fast;
+    balls.forEach(function (b) {
+      if (b.face == null) return;
+      var look = '';
+      if (it && it !== b) {
+        var a = Math.round(Math.atan2(it.y - b.y, it.x - b.x) / Math.PI * 6);
+        look = a + (it === fast && Math.hypot(it.x - b.x, it.y - b.y) < 450 ? '!' : '');
+      }
+      if (look !== b.look) { b.look = look; b.dirty = true; }
+    });
+  }
+  function outfit(g, b, r) {
+    var tint = [['#de4a65', '#c23652', '#f6b3bf'], ['#2fa58d', '#238270', '#b8ecdf'], ['#7a63d6', '#5f4ab5', '#d3c9fa'], ['#f08a32', '#cf6f1c', '#ffdcb8']][b.seed * 4 | 0], p;
+    if (b.arms != null) {
+      p = ease(b.arms, 0, .5);
+      if (p) [-1, 1].forEach(function (side) { arm(g, 0, 0, r, side, p); });
+      [-.3, .06, .42].forEach(function (s, i) {
+        var q = ease(b.arms, .2 + i * .1, .25), size = Math.max(1.6, Math.min(9, r * .08)) * q;
+        if (!q) return;
+        dot(g, 0, r * s, size, '#32323f');
+        dot(g, size * .3, r * s - size * .35, size * .25, '#fff');
+      });
+    }
+    if (b.face == null) return;
+    p = ease(b.face, .5, .5);
+    if (p) scarf(g, 0, 0, r, p, tint);
+    var a = parseInt(b.look, 10) * Math.PI / 6;
+    face(g, 0, 0, r, b.face, b.look ? [Math.cos(a) * r * .07, Math.sin(a) * r * .07] : [0, 0], b.look.slice(-1) === '!');
+    if (b.hat != null && (p = ease(b.hat, .15, .5))) hat(g, 0, 0, r, p, tint, b.seed * 12 % 3 | 0);
+  }
   function ease(since, delay, length) { var p = Math.max(0, Math.min(1, (time - since - delay) / length)); return 1 - Math.pow(1 - p, 3); }
   function twig(g, width, points) {   // thinner towards its end
     g.strokeStyle = '#76503c'; g.lineCap = 'round';
@@ -1014,7 +1258,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     twig(g, width * .6, [at(.42, -.28), at(.46, -.66)]);
     twig(g, width * .45, [at(.66, -.33), at(.86, -.58)]);
   }
-  function scarf(g, x, y, r, p) {
+  function scarf(g, x, y, r, p, tint) {
     var at = function (dx, dy) { return [x + r * dx, y + r * dy]; };
     function curve(c, d) { g.quadraticCurveTo(c[0], c[1], d[0], d[1]); }
     g.save();
@@ -1024,24 +1268,24 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     g.moveTo(s[0], s[1]);
     var t = at(.52, .9), u = at(.66, .9 + .9 * drop), v = at(.28, .98 + .9 * drop);
     g.lineTo(t[0], t[1]); g.lineTo(u[0], u[1]); g.lineTo(v[0], v[1]); g.closePath();
-    g.fillStyle = '#c23652'; g.fill();
-    g.strokeStyle = '#c23652'; g.lineWidth = Math.max(1, r * .06); g.lineCap = 'round';
+    g.fillStyle = tint[1]; g.fill();
+    g.strokeStyle = tint[1]; g.lineWidth = Math.max(1, r * .06); g.lineCap = 'round';
     for (var i = 0; i < 4; i++) {   // fringe
       var fx = v[0] + (u[0] - v[0]) * (i + .5) / 4, fy = v[1] + (u[1] - v[1]) * (i + .5) / 4;
       g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + r * .02, fy + r * .16); g.stroke();
     }
     var a = at(-.78, .6), b = at(.78, .6), c = at(.7, .9), d = at(-.7, .9);
     function band() { g.beginPath(); g.moveTo(a[0], a[1]); curve(at(0, 1.12), b); curve(at(.86, .76), c); curve(at(0, 1.44), d); curve(at(-.86, .76), a); g.closePath(); }
-    band(); g.fillStyle = '#de4a65'; g.fill();
+    band(); g.fillStyle = tint[0]; g.fill();
     g.clip();
-    g.strokeStyle = '#f6b3bf'; g.lineWidth = Math.max(1, r * .09);
+    g.strokeStyle = tint[2]; g.lineWidth = Math.max(1, r * .09);
     [-.45, -.05, .35].forEach(function (dx) {
       var top = at(dx, .7), low = at(dx + .1, 1.3);
       g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(low[0], low[1]); g.stroke();
     });
     g.restore();
   }
-  function face(g, x, y, r, since) {
+  function face(g, x, y, r, since, look, scared) {
     var coal = '#32323f', p;
     g.save();
     g.globalAlpha = .4 * ease(since, .5, .4);
@@ -1050,10 +1294,11 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     [-.3, .26].forEach(function (s, i) {
       p = ease(since, .1 + i * .08, .25);
       if (!p) return;
-      dot(g, x + r * s, y - r * .24, Math.max(1.5, r * .115) * p, coal);
-      dot(g, x + r * (s + .035), y - r * .275, r * .036 * p, '#fff');
+      dot(g, x + r * s + look[0], y - r * .24 + look[1], Math.max(1.5, r * (scared ? .15 : .115)) * p, coal);
+      dot(g, x + r * (s + .035) + look[0] * 1.3, y - r * .275 + look[1] * 1.3, r * .036 * p, '#fff');
     });
-    for (var i = -2; i <= 2; i++) {   // the smile, one coal at a time
+    if (scared) { g.beginPath(); g.ellipse(x, y + r * .48, r * .12, r * .16, 0, 0, 7); g.fillStyle = coal; g.fill(); }
+    else for (var i = -2; i <= 2; i++) {   // the smile, one coal at a time
       p = ease(since, .35 + (i + 2) * .05, .2);
       if (p) dot(g, x + r * i * .17, y + r * (.5 - i * i * .048), Math.max(1, r * .055) * p, coal);
     }
@@ -1067,166 +1312,113 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     g.strokeStyle = 'rgba(180,80,10,.5)'; g.lineWidth = Math.max(1, r * .035); g.lineCap = 'round';
     [.2, .45].forEach(function (s) { g.beginPath(); g.moveTo(x + r * s * p, y - r * .05); g.lineTo(x + r * (s + .03) * p, y + r * .05); g.stroke(); });
   }
-  function hat(g, x, y, r, p) {
+  function hat(g, x, y, r, p, tint, kind) {
+    var pom;
     g.save();
     g.globalAlpha = p;
-    g.translate(x + r * .06, y - r * .8 - r * .5 * (1 - p));
+    g.translate(x + r * .06, y - r * .8 - r * .4 * (1 - p));
     g.rotate(.13);
-    g.fillStyle = '#34354d';
-    g.beginPath(); g.ellipse(0, 0, r * .92, r * .17, 0, 0, 7); g.fill();
-    g.beginPath(); g.moveTo(-r * .54, 0); g.lineTo(-r * .48, -r * .76); g.quadraticCurveTo(0, -r * .9, r * .48, -r * .76); g.lineTo(r * .54, 0);
-    g.quadraticCurveTo(0, r * .14, -r * .54, 0); g.fill();
-    g.fillStyle = '#de4a65';
-    g.beginPath(); g.moveTo(-r * .535, -r * .06); g.quadraticCurveTo(0, r * .08, r * .535, -r * .06); g.lineTo(r * .52, -r * .25);
-    g.quadraticCurveTo(0, -r * .11, -r * .52, -r * .25); g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = r * .09; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(-r * .33, -r * .34); g.lineTo(-r * .3, -r * .66); g.stroke();
+    if (kind === 0) {   // top hat
+      g.fillStyle = '#34354d';
+      g.beginPath(); g.ellipse(0, 0, r * .92, r * .17, 0, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(-r * .54, 0); g.lineTo(-r * .48, -r * .76); g.quadraticCurveTo(0, -r * .9, r * .48, -r * .76); g.lineTo(r * .54, 0);
+      g.quadraticCurveTo(0, r * .14, -r * .54, 0); g.fill();
+      g.fillStyle = tint[0];
+      g.beginPath(); g.moveTo(-r * .535, -r * .06); g.quadraticCurveTo(0, r * .08, r * .535, -r * .06); g.lineTo(r * .52, -r * .25);
+      g.quadraticCurveTo(0, -r * .11, -r * .52, -r * .25); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = r * .09; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(-r * .33, -r * .34); g.lineTo(-r * .3, -r * .66); g.stroke();
+      return g.restore();
+    }
+    g.beginPath(); g.moveTo(-r * .68, r * .08);
+    if (kind === 1) {   // Santa hat, its tip hanging to the side
+      g.bezierCurveTo(-r * .6, -r * .75, r * .1, -r * 1.12, r * .86, -r * .5);
+      g.quadraticCurveTo(r * .5, -r * .56, r * .68, r * .08);
+      g.fillStyle = '#e0344f'; pom = [r * .88, -r * .42];
+    } else {            // woolly hat
+      g.bezierCurveTo(-r * .66, -r * .95, r * .66, -r * .95, r * .68, r * .08);
+      g.fillStyle = tint[0]; pom = [0, -r * .74];
+    }
+    g.quadraticCurveTo(0, r * .2, -r * .68, r * .08); g.fill();
+    if (kind === 2) {
+      g.save(); g.clip();
+      g.strokeStyle = tint[2]; g.lineWidth = r * .1;
+      g.beginPath(); g.moveTo(-r * .7, -r * .26); g.quadraticCurveTo(0, -r * .1, r * .7, -r * .26); g.stroke();
+      g.restore();
+    } else {
+      g.strokeStyle = 'rgba(150,20,45,.35)'; g.lineWidth = r * .04; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(r * .5, -r * .5); g.quadraticCurveTo(r * .3, -r * .42, r * .26, -r * .24); g.stroke();
+    }
+    g.strokeStyle = 'rgba(150,140,215,.7)'; g.lineWidth = r * .3; g.lineCap = 'round';   // the brim: a lilac rim, then the colour
+    function brim() { g.beginPath(); g.moveTo(-r * .62, r * .02); g.quadraticCurveTo(0, r * .18, r * .62, r * .02); g.stroke(); }
+    brim(); g.strokeStyle = kind === 1 ? '#fff' : tint[1]; g.lineWidth = r * .25; brim();
+    dot(g, pom[0], pom[1], r * .19, 'rgba(150,140,215,.7)'); dot(g, pom[0], pom[1], r * .165, kind === 1 ? '#fff' : tint[2]);
     g.restore();
   }
-  function rider(o) { return balls.filter(function (b) { return b.on === o && !b.air; })[0]; }
-  function dress(g, x, y) {
-    var towers = [], heads = [], bodies = [];
-    balls.forEach(function (b) {
-      if (b.on || b.air) return;
-      var tower = [b], next;
-      while ((next = rider(tower[tower.length - 1]))) tower.push(next);
-      if (tower.length < 2) return;
-      towers.push(tower); heads.push(tower[tower.length - 1]); bodies.push(tower[tower.length - 2]);
-    });
-    balls.forEach(function (b) { if (heads.indexOf(b) < 0) b.face = null; if (bodies.indexOf(b) < 0) b.arms = null; });
-    towers.forEach(function (tower) {
-      var head = tower[tower.length - 1], body = tower[tower.length - 2], r = head.r, a = body.r, hx = x(head), hy = y(head), bx = x(body), by = y(body);
-      if (head.face == null) { head.face = time; head.hat = null; burst(head.x, head.y, r * .5, 6); }
-      if (body.arms == null) body.arms = time;
-      if (tower.length < 3) head.hat = null; else if (head.hat == null) head.hat = time;
-      var p = ease(body.arms, 0, .5);
-      if (p) [-1, 1].forEach(function (side) { arm(g, bx, by, a, side, p); });
-      [-.3, .06, .42].forEach(function (s, i) {
-        var q = ease(body.arms, .2 + i * .1, .25);
-        if (!q) return;
-        var size = Math.max(1.6, Math.min(9, a * .08)) * q;
-        dot(g, bx, by + a * s, size, '#32323f');
-        dot(g, bx + size * .3, by + a * s - size * .35, size * .25, '#fff');
-      });
-      var s = ease(head.face, .5, .5);
-      if (s) scarf(g, hx, hy, r, s);
-      face(g, hx, hy, r, head.face);
-      if (head.hat != null) { var q = ease(head.hat, .15, .5); if (q) hat(g, hx, hy, r, q); }
-      if (time - head.face < 1.1 || head.hat != null && time - head.hat < .8) markBall(head);   // still appearing: draw again
-    });
-  }
 
-  function paint() {
-    if (foot && to >= from) drawPile();
-    stamps.forEach(function (s) { ctx.clearRect(s[0], s[1], s[2], s[2]); });
-    stamps = [];
-    function stamp(x, y, r) { stamps.push([x - r - 4, y - r - 4, r * 2 + 8]); }
-    if (bits.length && !chip) {   // the flying bits are one ready-made picture, copied
-      chip = document.createElement('canvas'); chip.width = chip.height = 32;
-      ball(chip.getContext('2d'), 16, 16, 13);
-    }
-    bits.forEach(function (b) {
-      var d = b.r * 32 / 13, x = b.x - scrollX, y = b.y - scrollY;
-      ctx.drawImage(chip, x - d / 2, y - d / 2, d, d); stamp(x, y, d / 2);
-    });
-    (held ? balls.concat(held) : balls).forEach(function (b) {
-      if (!b.air) return;
-      var x = b.x - scrollX, y = b.y - scrollY;
-      ball(ctx, x, y, b.r); stamp(x, y, b.r);
-    });
-    var shows = stamps.length ? '' : 'hidden';   // an empty full-screen layer is not even composited
-    if (canvas.style.visibility !== shows) canvas.style.visibility = shows;
-  }
-  function play(dt) {
-    var i, b;
-    relax();
-    balls.slice().forEach(function (b) {
-      if (balls.indexOf(b) < 0) return;
-      var x = b.x, y = b.y, r = b.r, air = b.air;
-      move1(b, dt);
-      if (b.air !== air || !b.air && Math.abs(b.x - x) + Math.abs(b.y - y) + Math.abs(b.r - r) > .02) {
-        mark(x - left - reach(b), x - left + reach(b));
-        markBall(b);
-      }
-    });
-    for (i = bits.length - 1; i >= 0; i--) {
-      b = bits[i];
-      b.vy += GRAVITY * .6 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-      if (b.life <= 0) bits.splice(i, 1);
-    }
-    var need = 160;   // room for the tallest tower and its hat
-    for (i = 0; i < balls.length; i++) if (!balls[i].air) need = Math.max(need, top - balls[i].y + balls[i].r * 1.9 + OVER + 20);
-    need = Math.ceil(need / 160) * 160;
-    if (need > TALL) { TALL = need; fit(); }   // never shrinks: remaking the canvas in the middle of a crush stuttered
-  }
-
-  /* ---- mouse and touch ---- */
-  function findBall(x, y) {
-    for (var i = balls.length - 1; i >= 0; i--) if (Math.hypot(balls[i].x - x, balls[i].y - y) <= balls[i].r + 6) return balls[i];
-    return null;
-  }
-  function onSnow(x, y, slack) { return x >= left && x <= left + wide && y <= top + 12 && y >= surface(x) - slack && snow[col(x)] > 1.5; }
-  function cursor(c) { if (document.documentElement.style.cursor !== c) document.documentElement.style.cursor = c; }
+  /* ---- mouse and touch: the browser itself knows what is under the pointer, so nothing runs while nobody plays ---- */
   function down(e) {
-    swallow = false;
-    var t = e.target;
-    if (grab || e.button || (t.closest && t.closest('a,button,input,select,textarea,label,[role="button"],.bc-ad'))) return;
-    place();
-    var x = e.clientX + scrollX, y = e.clientY + scrollY, b = findBall(x, y);
-    if (!b && !onSnow(x, y, e.pointerType === 'touch' ? 22 : 10)) return;
+    if (grab || e.button) return;
+    var at = foot.getBoundingClientRect(), x = e.clientX - at.left, y = e.clientY - at.top, b = e.target.ball;
     e.preventDefault();
-    swallow = true;
-    var ox = 0, oy = 0;
-    if (b) { remove(b); ox = b.x - x; oy = b.y - y; }
+    if (b) { if (balls.indexOf(b) < 0) return; }
     else {
       var r = Math.sqrt(take(x, Math.PI * 81 / PACK, 6) * PACK / Math.PI);
       if (r < 4) return;   // scraped bare: nothing to pick up here
-      b = { r: r, x: x, y: y };
+      b = make(x, Math.min(y, -snow[col(x)] - r + 2), r);
+      if (!go([b], 0, 0) || crowded(b, [])) return remove(b);   // no room between the balls lying here
     }
-    b.vx = b.vy = 0; b.on = null; b.air = true;
+    var group = above(b);   // whatever stands on it comes along: a snowman can be carried around
+    loose(b);
+    group.forEach(function (o, i) { o.hand = true; o.awake = false; o.vx = o.vy = 0; o.level = i; });
+    doomed = doomed.filter(function (d) { return group.indexOf(d.b) < 0; });
     held = b;
-    grab = { id: e.pointerId, x: x, ox: ox, oy: oy, trail: [] };
-    cursor('grabbing');
+    dress();
+    grab = { group: group, id: e.pointerId, x: e.clientX, y: e.clientY, ox: b.x - x, oy: b.y - y, trail: [] };
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}   // the cards under the hand do not react (and cost nothing) meanwhile
     wake();
   }
   function move(e) {
-    var x = e.clientX + scrollX, y = e.clientY + scrollY;
-    if (!grab) {
-      if (e.pointerType === 'mouse') cursor(findBall(x, y) || onSnow(x, y, 10) ? 'grab' : '');
-      return;
-    }
-    if (e.pointerId !== grab.id) return;
+    if (!grab || e.pointerId !== grab.id) return;
     if (e.pointerType === 'mouse' && !e.buttons) return up(e);
-    held.x = x + grab.ox; held.y = y + grab.oy;
-    var ground = surface(held.x) - held.r + 2;
-    if (held.y > ground) { held.y = ground; grow(held, Math.abs(x - grab.x)); }   // rolled along the snow
-    grab.trail.push({ t: e.timeStamp, x: x, y: y });
-    while (grab.trail.length > 8) grab.trail.shift();
-    grab.x = x;
+    grab.x = e.clientX; grab.y = e.clientY;
     wake();
   }
   function up(e) {
     if (!grab || e.pointerId !== grab.id) return;
-    var t = grab.trail.filter(function (p) { return e.timeStamp - p.t < 100; }), a = t[0], z = t[t.length - 1];
-    if (t.length > 1) {   // the speed of the last moment is the throw
-      var secs = Math.max(.016, (z.t - a.t) / 1000);
-      held.vx = Math.max(-2200, Math.min(2200, (z.x - a.x) / secs));
-      held.vy = Math.max(-2200, Math.min(2200, (z.y - a.y) / secs));
-    }
-    balls.push(held);
-    if (balls.length > 25) remove(balls[0]);
+    var b = held, now = performance.now();
+    if (e.type === 'pointerup') { grab.x = e.clientX; grab.y = e.clientY; }
+    carry();
+    // The speed of the ball itself in the last moment is the throw, so setting it down on another one never smashes it.
+    var t = grab.trail.filter(function (p) { return now - p.t < 100; }), a = t[0], z = t[t.length - 1], secs = Math.max(.016, (z.t - a.t) / 1000);
+    var vx = Math.max(-2200, Math.min(2200, (z.x - a.x) / secs)), vy = Math.max(-2200, Math.min(2200, (z.y - a.y) / secs));
+    grab.group.forEach(function (o) { loose(o); o.hand = false; o.awake = true; o.vx = vx; o.vy = vy; });
     held = grab = null;
-    cursor('');
+    if (balls.length > 20) {   // the oldest one that carries nothing crumbles
+      var old = balls.filter(function (o) { return o !== b && !riders(o).length; })[0];
+      if (old) splat(old);
+    }
     wake();
-    setTimeout(function () { swallow = false; });
   }
 
   function frame(now) {
     raf = 0;
     var dt = last && now - last < 100 ? Math.min((now - last) / 1000, .05) : 1 / 60; last = now; time += dt;
-    if (foot) play(dt);
-    paint();
-    if (bits.length || balls.some(function (b) { return b.air; })) wake();
+    if (held) carry();
+    if (doomed.length) {
+      var due = doomed.filter(function (d) { return d.at <= time; });
+      doomed = doomed.filter(function (d) { return d.at > time; });
+      due.forEach(function (d) { if (balls.indexOf(d.b) >= 0) splat(d.b); });
+    }
+    // the one in front moves first, so that balls flying together do not get in each other's way
+    var up = balls.some(function (b) { return b.awake && b.vy < 0; }) ? -1 : 1;
+    balls.filter(function (b) { return b.awake; }).sort(function (a, b) { return (b.y - a.y) * up; }).forEach(function (b) { if (b.awake && balls.indexOf(b) >= 0) fly(b, dt); });
+    relax();
+    watch();
+    balls.forEach(showBall);
+    if (to >= from) drawPile();
+    if (doomed.length || balls.some(function (b) { return b.awake || b.dirty; })) wake();
+    if (!raf && outline) drawStrip();
   }
   // the flakes move along with the carousel: looked up only while a slide is moving
   var sliding = 0;
@@ -1239,35 +1431,41 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     }
     if (performance.now() < sliding) requestAnimationFrame(follow);
   }
+  function build() {
+    skin = lumps(); light = [shading(false), shading(true)];
+    stage = document.createElement('div'); pile = document.createElement('canvas'); strip = document.createElement('div'); pctx = pile.getContext('2d');
+    stage.setAttribute('aria-hidden', 'true');
+    stage.style.cssText = 'position:absolute;left:0;bottom:calc(100% - ' + OVER + 'px);width:100%;height:' + (HIGH + OVER) + 'px;overflow:hidden;pointer-events:none;z-index:1000;cursor:grabbing;user-select:none;-webkit-user-select:none';
+    pile.style.cssText = 'position:absolute;left:0;top:' + (HIGH - ROOM) + 'px;width:100%;height:' + (ROOM + OVER) + 'px;pointer-events:none;z-index:900;max-width:none';
+    strip.style.cssText = 'position:absolute;left:0;top:' + (HIGH - ROOM) + 'px;width:100%;height:' + (ROOM + 12) + 'px;pointer-events:auto;touch-action:none;cursor:grab;clip-path:inset(100%)';
+    stage.appendChild(strip); stage.appendChild(pile);
+    if (getComputedStyle(foot).position === 'static') foot.style.position = 'relative';
+    foot.appendChild(stage);
+    new ResizeObserver(function () {
+      var W = Math.round(foot.getBoundingClientRect().width);
+      if (W && W !== wide) shape(W);
+    }).observe(foot);
+    new IntersectionObserver(function (list) {
+      footSeen = list[list.length - 1].isIntersecting;
+      if (footSeen && lacking) snowing();   // what fell while nobody looked is added at once
+    }, { rootMargin: '300px' }).observe(foot);
+    stage.addEventListener('pointerdown', down);
+    stage.addEventListener('pointermove', move);
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+    ['mousedown', 'contextmenu', 'dragstart'].forEach(function (type) { stage.addEventListener(type, function (e) { e.preventDefault(); }); });
+    stage.addEventListener('click', function (e) { e.stopPropagation(); });   // playing is not a click on the page
+  }
   function start() {
     document.body.appendChild(sky);
-    document.body.appendChild(canvas);
     fall = startSnowfall();
-    shade = [shading(false), shading(true)];
-    foot = document.querySelector('footer.u-footer');
-    if (foot) {
-      pile = document.createElement('canvas'); pctx = pile.getContext('2d');
-      pile.setAttribute('aria-hidden', 'true');
-      pile.style.cssText = 'position:absolute;left:0;bottom:calc(100% - ' + OVER + 'px);width:100%;pointer-events:none;z-index:1000';
-      if (getComputedStyle(foot).position === 'static') foot.style.position = 'relative';
-      foot.appendChild(pile);
-      place();
-      new ResizeObserver(function () { place(); wake(); }).observe(document.body);
-      new IntersectionObserver(function (list) {
-        footSeen = list[list.length - 1].isIntersecting;
-        if (footSeen && lacking) snowing();   // what fell while nobody looked is added at once
-      }, { rootMargin: '300px' }).observe(foot);
-      addEventListener('pointerdown', down, true);
-      addEventListener('pointermove', move);
-      addEventListener('pointerup', up);
-      addEventListener('pointercancel', up);
-      // a finger on the snow plays instead of scrolling; a click after playing does not reach the page
-      addEventListener('touchstart', function (e) { if (grab) e.preventDefault(); }, { passive: false });
-      addEventListener('contextmenu', function (e) { if (grab) e.preventDefault(); });
-      addEventListener('click', function (e) { if (swallow) { swallow = false; e.preventDefault(); e.stopPropagation(); } }, true);
-    }
     resize();
-    addEventListener('resize', resize);
+    foot = document.querySelector('footer.u-footer');
+    if (foot) build();
+    addEventListener('resize', function () {
+      resize();
+      if (foot && wide && sharp !== Math.min(window.devicePixelRatio || 1, 1.5)) fit();
+    });
     seen = scrollY;
     addEventListener('scroll', function () {
       var by = scrollY - seen; seen = scrollY;
@@ -1281,5 +1479,5 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       if (idle) { slide = null; follow(); }
     }, true);
   }
-  if (document.body) start(); else addEventListener('DOMContentLoaded', start);
+  if (document.readyState !== 'loading') start(); else document.addEventListener('DOMContentLoaded', start);   // the footer has to be there
 })();
