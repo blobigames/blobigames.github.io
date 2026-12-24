@@ -4,7 +4,7 @@
       "title": "Spiele von Blobigames",
       "adsLeft": [
         {"image":"images/ad-odesseygames.png","link":"https://referral-blobigames.short.gy/odesseygames"},
-        {"image":"images/ad-lm.png","link":"https://referral-blobigames.short.gy/lm"}
+        {"image":"images/ad-scootit.gif","link":"https://referral-blobigames.short.gy/scootit"}
       ],
       "adsRight": [
         {"image":"images/ad-odesseygames.png","link":"https://referral-blobigames.short.gy/odesseygames"},
@@ -35,7 +35,7 @@
       ],
       "adsRight": [
         {"image":"images/ad-odesseygames.png","link":"https://referral-blobigames.short.gy/odesseygames"},
-        {"image":"images/ad-sn.png","link":"https://referral-blobigames.short.gy/sn"},
+        {"image":"images/ad-scootit.gif","link":"https://referral-blobigames.short.gy/scootit"},
         {"image":"images/ad-scootit.gif","link":"https://referral-blobigames.short.gy/scootit"}
       ],
       "games": [
@@ -88,12 +88,12 @@
       "button": "Öffnen",
       "awards": false,
       "adsLeft": [
-        {"image":"images/ad-its-us.png","link":"https://referral-blobigames.short.gy/its-us"},
+        {"image":"images/ad-scootit.gif","link":"https://referral-blobigames.short.gy/scootit"},
         {"text":"Hier könnte Ihre Werbung stehen","link":"mailto:advert.blobigames@outlook.com"}
       ],
       "adsRight": [
         {"image":"images/ad-scootit.gif","link":"https://referral-blobigames.short.gy/scootit"},
-        {"image":"images/ad-toro-kuro.png","link":"https://referral-blobigames.short.gy/toro-kuro"}
+        {"image":"images/ad-scootit.gif","link":"https://referral-blobigames.short.gy/scootit"}
       ],
       "games": [
         {"name":"Blobcraft Servers","link":"https://blobigames.short.gy/blobcraft-servers","image":"images/blobcraft-servers.jpg","text":"Dein eigener Minecraft-Server – gratis, ohne Download, für Java & Bedrock. Spiel mit Freunden!"},
