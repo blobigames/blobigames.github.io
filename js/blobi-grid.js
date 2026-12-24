@@ -1490,8 +1490,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
 
   /* ---- the figures ----
      What balls become depends on how many are stacked, on their sizes and shapes, and on chance (each ball has its own seed):
-     two to four: snowman; five and more: totem pole. Animals only on purpose: a head clearly bigger than the body is an owl, cat,
-     bunny or penguin, a tiny head a duck, two small ones on top side by side a bear;
+     round balls on top of each other are always a snowman, however many and of whatever size; two small ones on top side by side: bear;
      cube head: robot, triangle head: gnome, heart head: in love, cube below: present, triangles: fir tree;
      four of one size in a row: caterpillar; a heart between two others in a row: I [heart] R. */
   var COAL = '#32323f';
@@ -1499,14 +1498,12 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     ['#3f8fe0', '#2b70b8', '#c2defa'], ['#e35fa8', '#bf4389', '#fbcbe4'], ['#e8b62c', '#c4940f', '#fff0b8'], ['#4d5a80', '#38425f', '#c5cde6']];
   function pick(b, what, count) { var n = Math.sin((b.seed + what) * 127.1) * 43758.5; return (n - Math.floor(n)) * count | 0; }
   function figure(chain) {   // chain = the stacked balls, top one first
-    var top = chain[0], n = chain.length, q = top.r / chain[n - 1].r, k = top.kind;
+    var k = chain[0].kind;
     if ((k === 'tree' || k === 'star') && chain.slice(1).every(function (b) { return b.kind === 'tree'; })) return 'tree';
     if (k === 'cube') return 'robot';
     if (k === 'tree') return 'gnome';
     if (k === 'heart') return 'love';
-    if (n > 4) return 'totem';
-    if (q > 1.25) return n > 2 ? 'topsy' : ['owl', 'cat', 'bunny', 'penguin'][pick(top, 1, 4)];
-    return n === 2 && q < .25 ? 'duck' : 'man';
+    return 'man';
   }
   function dress() {
     var want = new Map(), calm = balls.filter(function (b) { return !b.awake && !b.hand; });
@@ -1519,7 +1516,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       for (var chain = [b], o = b; o.on.length === 1 && riders(o.on[0]).length === 1; o = o.on[0]) chain.push(o.on[0]);
       var f = figure(chain);
       chain.forEach(function (c, i) {
-        var hat = !i && (f === 'man' || f === 'topsy' || f === 'love') && (chain.length > 2 || !pick(b, 2, 3));
+        var hat = !i && (f === 'man' || f === 'love') && (chain.length > 2 || !pick(b, 2, 3));
         want.set(c, (i ? i === 1 ? 'body:' : 'base:' : 'head:') + f + (hat ? ':hat' : ''));
       });
     });
@@ -1783,35 +1780,19 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       else { dot(g, 0, y, s, kind ? kind === 1 ? tint[0] : tint[1] : COAL); dot(g, s * .3, y - s * .35, s * .25, '#fff'); }
     }
   }
-  function ear(g, points, color, inner, r) {   // a pointed ear
-    area(g, 'rgba(150,140,215,.6)', points.map(function (p) { return [p[0] * 1.02, p[1] * 1.03]; })); area(g, color, points);
-    var x = (points[0][0] + points[1][0] + points[2][0]) / 3, y = (points[0][1] + points[1][1] + points[2][1]) / 3;
-    area(g, inner, points.map(function (p) { return [x + (p[0] - x) * .5, y + (p[1] - y) * .5]; }));
-  }
-  function whiskers(g, r, p) { [-1, 1].forEach(function (s) { [-.06, .06].forEach(function (d) { line(g, 'rgba(50,50,63,.55)', Math.max(1, r * .03), [[s * r * .42, r * (.22 + d)], [s * r * (.42 + .5 * p), r * (.18 + d * 2.6)]]); }); }); }
 
   // colour in the snow itself, inside the outline (called with the outline as clip)
   function paintSnow(g, b, r) {
-    var as = b.as.split(':'), f = as[1], part = as[0], p = ease(b.since, 0, .7), tint = null, i;
+    var as = b.as.split(':'), f = as[1], part = as[0], p = ease(b.since, 0, .7), tint = null;
     if (b.kind === 'heart') tint = f === 'heart' && part === 'letter' ? 'rgba(236,60,100,.8)' : 'rgba(255,140,175,.5)';
-    else if (b.kind === 'star' || f === 'duck') tint = 'rgba(255,214,84,.62)';
+    else if (b.kind === 'star') tint = 'rgba(255,214,84,.62)';
     else if (f === 'tree') tint = 'rgba(70,160,120,.72)';
     else if (f === 'caterpillar') tint = as[2] ? 'rgba(120,200,110,.6)' : 'rgba(170,222,120,.6)';
     else if (f === 'robot') tint = 'rgba(150,170,195,.55)';
     else if (f === 'bear') tint = 'rgba(190,140,100,.5)';
-    else if (f === 'owl') tint = 'rgba(178,150,128,.45)';
-    else if (f === 'cat' && b.seed > .4) tint = b.seed > .7 ? 'rgba(255,170,90,.45)' : 'rgba(120,120,150,.45)';
-    else if (f === 'bunny' && b.seed > .5) tint = 'rgba(200,170,150,.35)';
     if (tint) { g.globalAlpha = p; g.fillStyle = tint; g.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4); }
     g.globalAlpha = p;
-    if (f === 'penguin') {
-      g.fillStyle = 'rgba(58,66,102,.92)'; g.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4);
-      if (part === 'head') { [-.3, .3].forEach(function (s) { oval(g, r * s, -r * .08, r * .4, r * .5, '#fff'); }); oval(g, 0, r * .4, r * .62, r * .42, '#fff'); }
-      else oval(g, 0, r * .16, r * .7, r * .92, '#fff');
-    } else if (f === 'totem') { tint = TINTS[pick(b, 13, TINTS.length)]; g.fillStyle = tint[2]; g.fillRect(-r, -r * .62, r * 2, r * .17); g.fillRect(-r, r * .7, r * 2, r * .14); }
-    else if (f === 'owl' && part !== 'head') { for (i = 0; i < 9; i++) { var x = (i % 3 - 1) * r * .42, y = (Math.floor(i / 3) - .8) * r * .42; line(g, 'rgba(120,90,70,.6)', r * .06, [[x - r * .13, y], [x, y + r * .16], [x + r * .13, y]], true); } }
-    else if (f === 'cat' && part === 'head') [-.16, 0, .16].forEach(function (s) { line(g, 'rgba(90,70,70,.4)', r * .07, [[r * s, -r * .95], [r * s * .8, -r * .62]]); });
-    else if (f === 'gnome' && part === 'head') { g.fillStyle = TINTS[pick(b, 9, 6)][0]; g.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 1.02); }
+    if (f === 'gnome' && part === 'head') { g.fillStyle = TINTS[pick(b, 9, 6)][0]; g.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 1.02); }
     else if (part === 'body' && b.kind === 'cube' || b.as === 'base:man' && b.kind === 'cube' || b.as === 'alone:cube') {   // a present
       tint = TINTS[pick(b, 9, 6)];
       g.fillStyle = tint[2]; g.fillRect(-r, -r, r * 2, r * 2); g.fillStyle = tint[0]; g.fillRect(-r * .13, -r, r * .26, r * 2); g.fillRect(-r, -r * .13, r * 2, r * .26);
@@ -1836,10 +1817,8 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     }
     if (f === 'bear' && part === 'ear') return oval(g, 0, 0, r * .5 * q, r * .5 * q, '#ff9fb5');
     if (part === 'head' || part === 'face') {
-      if (f === 'topsy') { g.save(); g.rotate(Math.PI); faceOf(g, b, r, p, [-look[0], -look[1]], scared); g.restore(); if (as[2]) hat(g, b, r, up, p(.15, .5)); return; }
       if (f === 'man') { if ((s = p(.5, .5))) neck(g, b, r, s); faceOf(g, b, r, p, look, scared); if (as[2] && (s = p(.15, .5))) hat(g, b, r, up, s); return; }
       if (f === 'love') { eyes(g, r, 6, p(.1, .3), look, false, -.12); blush(g, r, q, '#e0344f'); mouth(g, r, 1, p(.3, .3), scared); if ((s = p(.5, .5))) neck(g, b, r, s); return; }
-      if (f === 'totem') return faceOf(g, b, r, p, look, scared);
       if (f === 'robot') {
         line(g, '#6d7a90', r * .07, [[0, up - r], [0, up - r - r * .4 * q]]); dot(g, 0, up - r - r * .45 * q, r * .12 * q, '#ff5a6e');
         g.fillStyle = '#2b3348'; g.fillRect(-r * .58 * q, -r * .42, r * 1.16 * q, r * .48);
@@ -1854,37 +1833,12 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
         eyes(g, r * .8, 0, p(.2, .25), look, scared, -.02); dot(g, 0, r * .2, r * .17 * q, '#ffb59a');
         return dot(g, 0, -top, r * .15 * q, '#fff');
       }
-      if (f === 'duck') {
-        [-.12, 0, .12].forEach(function (x) { line(g, '#e8b62c', r * .08, [[0, up - r * .95], [r * x * 1.2, up - r * (.95 + .32 * q)]]); });
-        eyes(g, r, 0, p(.1, .25), look, scared); blush(g, r, q, '#ff9326');
-        oval(g, 0, r * .3, r * .5 * q, r * .2 * q, '#e9701a'); oval(g, 0, r * .22, r * .52 * q, r * .15 * q, '#ff9326');
-        return;
-      }
-      if (f === 'penguin') { eyes(g, r, 0, p(.1, .25), look, scared, -.16); blush(g, r, q); area(g, '#ff9326', [[-r * .2 * q, r * .1], [r * .2 * q, r * .1], [0, r * .4 * q]]); if (b.seed > .5 && (s = p(.5, .5))) neck(g, b, r, s); return; }
-      if (f === 'bunny') {
-        [-1, 1].forEach(function (x) { var bend = b.seed > .7 && x > 0 ? .7 : .14; g.save(); g.translate(x * r * .34, up - r * .72); g.rotate(x * bend); oval(g, 0, -r * .55 * q, r * .23, r * .68 * q, 'rgba(150,140,215,.7)'); oval(g, 0, -r * .55 * q, r * .2, r * .65 * q, b.seed > .5 ? '#ece0d8' : '#fff'); oval(g, 0, -r * .5 * q, r * .1, r * .46 * q, '#ffb3c6'); g.restore(); });
-        eyes(g, r, pick(b, 3, 2), p(.1, .25), look, scared, -.12); blush(g, r, q); whiskers(g, r, q); mouth(g, r, 4, p(.3, .3), scared);
-        if (!scared) { g.fillStyle = '#fff'; g.strokeStyle = 'rgba(120,110,190,.8)'; g.lineWidth = Math.max(1, r * .025); g.beginPath(); g.rect(-r * .09, r * .43, r * .18, r * .17 * q); g.fill(); g.stroke(); }
-        return heart(g, 0, r * .22, r * .1 * q, '#ff7f9c');
-      }
-      if (f === 'cat') {
-        var fur = b.seed > .7 ? '#ffd6ad' : b.seed > .4 ? '#b9b9cc' : '#fff';
-        [-1, 1].forEach(function (x) { ear(g, [[x * r * .86, up - r * .34], [x * r * .22, up - r * .86], [x * r * .74, up - r * (.8 + .58 * q)]], fur, '#ffb3c6', r); });
-        eyes(g, r, 0, p(.1, .25), look, scared, -.14); whiskers(g, r, q); mouth(g, r, 4, p(.3, .3), scared); if (b.seed < .4 && (s = p(.5, .5))) neck(g, b, r, s);
-        return area(g, '#ff7f9c', [[-r * .09 * q, r * .16], [r * .09 * q, r * .16], [0, r * .29]]);
-      }
-      if (f === 'owl') {
-        [-1, 1].forEach(function (x) { ear(g, [[x * r * .84, up - r * .4], [x * r * .3, up - r * .84], [x * r * .82, up - r * (.8 + .34 * q)]], '#cdbbab', '#a98f7c', r); });
-        [-.33, .33].forEach(function (x) { dot(g, r * x, -r * .14, r * .33 * q, '#fff'); circle(g, r * x, -r * .14, r * .33 * q); g.strokeStyle = '#a98f7c'; g.lineWidth = r * .06; g.stroke(); dot(g, r * x + look[0], -r * .14 + look[1], r * (scared ? .22 : .17) * q, COAL); dot(g, r * x + look[0] + r * .05, -r * .2 + look[1], r * .055 * q, '#fff'); });
-        return area(g, '#ff9326', [[-r * .12 * q, r * .1], [r * .12 * q, r * .1], [0, r * .38 * q]]);
-      }
       if (f === 'bear') { oval(g, 0, r * .3, r * .4 * q, r * .3 * q, '#fff'); eyes(g, r, 0, p(.1, .25), look, scared, -.16); oval(g, 0, r * .16, r * .13 * q, r * .1 * q, COAL); blush(g, r, q); return mouth(g, r * .9, 4, p(.3, .3), scared); }
       if (f === 'caterpillar') { [-1, 1].forEach(function (x) { line(g, '#5a8f4e', r * .07, [[x * r * .3, up - r * .85], [x * r * .36, up - r * 1.2], [x * r * .6 * q, up - r * (1 + .4 * q)]], true); dot(g, x * r * .6 * q, up - r * (1 + .4 * q), r * .11, '#de4a65'); }); eyes(g, r, 2, p(.1, .25), look, scared, -.14); blush(g, r, q); return mouth(g, r, 1, p(.3, .3), scared); }
       return;
     }
-    if (part !== 'body' && f !== 'totem') return;
-    if (f === 'totem') return faceOf(g, b, r, p, look, scared);
-    if (f === 'man' || f === 'topsy' || f === 'love' || f === 'gnome') {
+    if (part !== 'body') return;
+    if (f === 'man' || f === 'love' || f === 'gnome') {
       var pose = pick(b, 15, 4), mitten = pick(b, 16, 3) ? null : tint;
       if (q) [-1, 1].forEach(function (x) { arm(g, r, x, q, pose === 1 || pose === 2 && x < 0 ? -1 : 1, mitten); });
       if (f === 'gnome') { g.save(); outlined(g, b, 0, 0, 0); g.clip(); g.fillStyle = '#76503c'; g.fillRect(-r * 1.1, r * .16, r * 2.2, r * .2); g.fillStyle = '#ffd34d'; g.fillRect(-r * .16, r * .12, r * .32 * q, r * .28); g.restore(); return; }
@@ -1897,12 +1851,6 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       ['#ff5a6e', '#ffd34d', '#6df0a0'].forEach(function (c, i) { dot(g, r * (i - 1) * .26, -r * .1, r * .08 * p(.2 + i * .1, .25), c); });
       return line(g, '#6df0ff', Math.max(1, r * .05), [[-r * .32 * q, r * .18], [-r * .1, r * .18], [0, r * .04], [r * .08, r * .24], [r * .14, r * .16], [r * .32 * q, r * .16]]);
     }
-    if (f === 'penguin' || f === 'duck' || f === 'owl') {
-      var wing = f === 'penguin' ? '#333b5e' : f === 'duck' ? '#f2c53d' : '#b39a88';
-      return [-1, 1].forEach(function (x) { oval(g, x * r * (f === 'penguin' ? .98 : .8), r * .1, r * .2, r * .5 * q, 'rgba(90,90,140,.4)', x * -.38); oval(g, x * r * (f === 'penguin' ? .97 : .79), r * .08, r * .18, r * .48 * q, wing, x * -.38); });
-    }
-    if (f === 'cat') line(g, b.seed > .7 ? '#ffc48c' : '#a5a5bd', r * .16, [[r * .8, r * .5], [r * (.9 + .7 * q), r * .5], [r * 1.25, -r * .4 * q]], true);
-    if (f === 'bunny' || f === 'cat') [-.3, .3].forEach(function (x) { oval(g, r * x, r * .02, r * .15 * q, r * .2 * q, 'rgba(150,140,215,.55)'); oval(g, r * x, 0, r * .135 * q, r * .18 * q, '#fff'); });
   }
   function bow(g, x, y, r, p, tint) {
     [-1, 1].forEach(function (s) { oval(g, x + s * r * .26 * p, y - r * .14, r * .27 * p, r * .15 * p, tint[1], s * -.45); oval(g, x + s * r * .27 * p, y - r * .14, r * .15 * p, r * .07 * p, tint[2], s * -.45); });
