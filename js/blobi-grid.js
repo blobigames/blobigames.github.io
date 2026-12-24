@@ -169,11 +169,8 @@ css.textContent = [
   '.u-carousel .bg-wrap { margin-top: 36px }',
   /* the three slide backgrounds are one gradient that joins edge to edge; "cover" cut the edges off on these tall slides */
   '.u-carousel .u-carousel-item.u-image:has(.bg-wrap) { background-size: 100% 100% }',
-  /* all slides lie on top of each other all the time (the waiting ones only unseen): nothing has to be
-     laid out again when a slide starts or ends, which on these 5000px slides made it stutter */
-  '.u-carousel-inner:has(.bg-wrap) { display: grid; grid-template-columns: 100% }',
-  '.u-carousel .u-carousel-item:has(.bg-wrap) { display: block; grid-area: 1 / 1; position: relative; top: auto; min-width: 0 }',
-  '.u-carousel .u-carousel-item:not(.u-active):not(.u-carousel-item-next):not(.u-carousel-item-prev):has(.bg-wrap) { visibility: hidden; transition: none }',
+  /* the waiting slides are laid out already (only unseen): building 5000px of cards as a slide started made it stutter */
+  '.u-carousel .u-carousel-item:not(.u-active):not(.u-carousel-item-next):not(.u-carousel-item-prev):has(.bg-wrap) { display: block; position: absolute; top: 0; left: 0; visibility: hidden; transition: none }',
   /* and the incoming one jumps to the side before it slides in, so the two move side by side */
   '.u-carousel .u-carousel-item-next:not(.u-carousel-item-left), .u-carousel .u-carousel-item-prev:not(.u-carousel-item-right) { transition: none }',
   '@media (min-width: 992px) and (max-width: 1199px) { .u-carousel-item h1.bg-title { margin-top: 34px !important } }',   // that title\'s Nicepage margin there was -232px (it was never meant to show); 34px like "Andere Spiele"   // heading band: as much room below the big heading as above it (34px margin + font space above the letters)
@@ -484,7 +481,7 @@ function render(data, pop) {
       a.style.right = 'auto';
     });
   };
-  if (carousel) carousel.addEventListener('transitionend', function (e) { if (e.target.classList.contains('u-carousel-item')) placeArrows(); });
+  if (carousel) carousel.addEventListener('transitionend', placeArrows);
   // every slide (PC) / tab (phone) as tall as the tallest one, so the page and its scroll bar don't jump when switching
   var groups = [all.filter(function (w) { return w.box && w.box.classList.contains('u-carousel-item'); }),
                 all.filter(function (w) { return w.box && !w.box.classList.contains('u-carousel-item'); })];
