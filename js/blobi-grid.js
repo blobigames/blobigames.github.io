@@ -160,6 +160,8 @@ var IN_APP = matchMedia('(display-mode: standalone)').matches || navigator.stand
 
 var css = document.createElement('style');
 css.textContent = [
+  /* no floating newsletter box on phones: it covers the bottom of the page, the footer and its snow (and its close button did nothing) */
+  '@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .formkit-slide-in { display: none !important } }',
   /* while loading: hide the old cards so they don't flash */
   '.bg-loading .u-carousel-item .u-sheet > :not(h1):not([href^="#"]):not(.bg-wrap), .bg-loading .u-tab-pane .u-container-layout > :not(.bg-wrap) { visibility: hidden }',
   '.bg-wrap { position: relative; box-sizing: border-box; display: flex; align-items: flex-start; gap: ' + RAIL_GAP + 'px; margin: 20px auto 40px; text-align: left }',
@@ -836,7 +838,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   function relax() {   // steep edges slump down, a little each frame
     var a = -1, z = 0;
     for (var i = 1; i < snow.length; i++) {
-      var d = snow[i] - snow[i - 1], over = Math.abs(d) - 3;
+      var d = snow[i] - snow[i - 1], over = Math.abs(d) - 6;
       if (over <= .05) continue;
       var m = (d > 0 ? over : -over) * .25;
       snow[i] -= m; snow[i - 1] += m;
@@ -909,17 +911,13 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       if (free && b.vy > 0 && b.y < o.y - o.r * .3 && Math.abs(dx) < o.r * .75) {   // lands on top: it stays exactly where it touched
         b.dx = dx; b.dy = b.y - o.y; b.on = o; b.vx = b.vy = 0; b.air = false; markBall(b); return;
       }
-      if (!o.on && b.y > o.y - o.r) b.vx += (dx < 0 ? -1 : 1) * 2000 * dt;   // side by side on the snow
     }
     if (b.x + b.r < scrollX || b.x - b.r > scrollX + w) { remove(b); return; }   // thrown (or rolled) off the screen: gone
     var ground = surface(b.x) - b.r + 2;
     b.air = ground - b.y > 4;
     if (b.y < ground) return;
     if (speed > breaks(b)) { splat(b); remove(b); return; }
-    b.y = ground; b.vy = 0;
-    var slope = surface(b.x + 6) - surface(b.x - 6);   // positive: lower on the right
-    b.vx = (b.vx + (Math.abs(slope) > 2 ? slope * 40 * dt : 0)) * Math.exp(-2.5 * dt);
-    if (Math.abs(b.vx) >= 8) grow(b, Math.abs(b.vx) * dt); else if (Math.abs(slope) <= 4) b.vx = 0;
+    b.y = ground; b.vx = b.vy = 0;   // snow thuds and stays where it lands: no sliding, rolling or bouncing
   }
 
   /* ---- drawing ---- */
