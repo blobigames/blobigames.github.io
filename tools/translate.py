@@ -8,9 +8,10 @@
 # Texts come from: the pages (text + placeholder/title/aria-label/alt), games.json (not the game names),
 # T('...') in the scripts, and the what's-new tour in index.html's head. A number in a text is written {n}
 # ("Schritt {n} von {n}" also translates "Schritt 2 von 5"). Fix a bad translation by editing lang/en.json or lang/uk.json: it is kept.
-# Translator: MyMemory (free, no key, about 5000 characters a day; with the MYMEMORY_EMAIL secret about 50000).
+# Translator: DeepL when the DEEPL_KEY secret is set (see ADD-A-GAME.md), else MyMemory (free, no key, less accurate,
+# about 5000 characters a day; with the MYMEMORY_EMAIL secret about 50000).
 # A run that hits the limit saves what it has; the next run goes on.
-import glob, html, json, os, re, sys, time, urllib.parse, urllib.request
+import glob, html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from html.parser import HTMLParser
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
@@ -124,7 +125,23 @@ def mymemory(text, lang):
     return norm(out)
 
 
+def deepl(text, lang):
+    key = os.environ['DEEPL_KEY']
+    q = {'text': [text], 'source_lang': 'DE', 'target_lang': {'en': 'EN-US'}.get(lang, lang.upper()),
+         'formality': 'prefer_less',   # the site says "du"
+         'context': 'Short text on a website with free browser games and apps for young players.'}
+    host = 'api-free.deepl.com' if key.endswith(':fx') else 'api.deepl.com'
+    req = urllib.request.Request('https://' + host + '/v2/translate', json.dumps(q).encode(),
+                                 {'Authorization': 'DeepL-Auth-Key ' + key, 'Content-Type': 'application/json'})
+    try:
+        return norm(json.load(urllib.request.urlopen(req, timeout=30))['translations'][0]['text'])
+    except urllib.error.HTTPError as e:
+        if e.code in (429, 456): raise Limit(f'DeepL {e.code}')   # too fast / free characters used up
+        raise   # wrong key etc.: the run fails, so it gets noticed
+
+
 def translate(text, lang):
+    if os.environ.get('DEEPL_KEY'): return deepl(text, lang)
     if len(text) <= 450: return mymemory(text, lang)   # the free API takes at most 500 bytes a request
     parts, cur = [], ''
     for s in re.split(r'(?<=[.!?])\s+', text):

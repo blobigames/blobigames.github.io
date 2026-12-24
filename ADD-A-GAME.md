@@ -90,7 +90,10 @@ once and saves them in `lang/en.json` and `lang/uk.json` (Actions tab: a run nam
 - A bad translation: edit it in `lang/en.json` / `lang/uk.json` on github.com. Your fix is kept.
 - Game names are never translated. A text in "quotes" (the team nicknames) neither.
 - Texts changed only in Nicepage are translated after the next export to GitHub (tools/from_nicepage.py).
-- Free translator limit: about 5000 characters a day. If a run hits it, the rest follows the next day by itself.
+- Better translations (DeepL): make a free API account on deepl.com/pro-api, copy the key, then on github.com:
+  repo **Settings → Secrets and variables → Actions → New repository secret**, name `DEEPL_KEY`. Never put the key in a file.
+  Only new texts use it; to translate a text again, delete its line in `lang/en.json` and `lang/uk.json`.
+- Without that key the old translator (MyMemory) is used: about 5000 characters a day, the rest follows the next day.
 
 ## If something goes wrong
 

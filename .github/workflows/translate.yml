@@ -21,6 +21,7 @@ jobs:
           python-version: '3.12'
       - run: python tools/translate.py --check && python tools/translate.py
         env:
+          DEEPL_KEY: ${{ secrets.DEEPL_KEY }}   # optional: better translations, see ADD-A-GAME.md
           MYMEMORY_EMAIL: ${{ secrets.MYMEMORY_EMAIL }}   # optional: raises the free limit to about 50000 characters a day
       - run: |
           git add lang
