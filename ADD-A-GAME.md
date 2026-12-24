@@ -18,6 +18,8 @@ shortest column). You never need to move cards by hand, and you don't need Nicep
    ```
 
    Every line ends with a comma, **except the last line of a list**. Text goes in "double quotes".
+   Change **all four** of `name`, `link`, `image` and `text` in the copied line. If two games share one of them,
+   the "Check games.json" action fails (red cross on the Actions tab, GitHub sends an email).
 4. **Commit changes.** After about a minute the game is on both sites (refresh the page).
 
 ## The fields

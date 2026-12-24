@@ -1,0 +1,10 @@
+name: Check games.json
+on:
+  push:
+    paths: [games.json, tools/check_games.py, .github/workflows/check-games.yml]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/check_games.py
