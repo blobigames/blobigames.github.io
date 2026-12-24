@@ -100,7 +100,9 @@
         {"name":"BlobGPT 2 Pro","link":"https://blobgpt.vercel.app/","image":"images/blobgpt-2-pro.png","text":"Offizielle Blobigames-KI"},
         {"name":"Blob-Chat","link":"blob-chat.html","image":"images/blob-chat.png","text":"Chatte mit anderen Blobigames-Benutzern!"},
         {"name":"Blobersetzer","link":"https://blobigames.short.gy/blobersetzer","image":"images/blobersetzer.jpg","text":"Übersetze Texte in die Blob-Sprache und zurück – oder in andere Sprachen!"},
-        {"name":"Blobsapp","tag":"neu","link":"https://blobigames.short.gy/blobsapp","image":"images/blobsapp.png","text":"WhatsApp in Blobfisch-Form"}
+        {"name":"Blobi Love Tester","link":"https://blobigames.short.gy/blobi-love-tester","image":"images/blobersetzer.jpg","text":"Übersetze Texte in die Blob-Sprache und zurück – oder in andere Sprachen!"},
+        {"name":"Blobsapp","tag":"neu","link":"https://blobigames.short.gy/blobsapp","image":"images/blobi-love-tester.png","text":"Passen zwei Namen zusammen?"}
+        
       ]
     }
   ]
