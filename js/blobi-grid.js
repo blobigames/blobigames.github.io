@@ -774,8 +774,9 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
 
   /* ---- the pile on the footer; all positions are page coordinates, snow[] = height of each 4px column ---- */
   var COL = 4, TALL = 320, OVER = 24, GRAVITY = 1500, SMASH = 750;   // OVER: how far the snow hangs down over the footer
+  var PACK = 4;   // a ball of 4 units of area takes 1 unit out of the (flat, side view) layer, or the layer could not make a big one
   var foot, pile, pctx, left = 0, top = 0, wide = 0, snow = [], goal = [], balls = [], bits = [];
-  var grab = null, held = null, dirty = true, swallow = false, refill = 0;
+  var grab = null, held = null, dirty = true, swallow = false, refill = 0, chip = null;
 
   function place() {
     var r = foot.getBoundingClientRect();
@@ -808,6 +809,15 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     for (var i = -spread; i <= spread; i++) { var j = inside(c + i); snow[j] = Math.max(0, snow[j] + each); }
     dirty = true;
   }
+  function take(x, area, spread) {   // only snow that is really there; gives back how much that was
+    var c = col(x), each = area / COL / (spread * 2 + 1), got = 0;
+    for (var i = -spread; i <= spread; i++) {
+      var j = inside(c + i), d = Math.min(snow[j], each);
+      snow[j] -= d; got += d * COL;
+    }
+    if (got) dirty = true;
+    return got;
+  }
   function relax() {   // steep edges slide down
     for (var i = 1; i < snow.length; i++) {
       var d = snow[i] - snow[i - 1];
@@ -817,14 +827,14 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     }
   }
   function burst(x, y, size, count) {
-    for (var i = 0; i < count; i++) {
+    for (var i = 0; i < count && bits.length < 60; i++) {
       var a = Math.random() * 7, s = 40 + Math.random() * 200;
-      bits.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, r: size * (.12 + Math.random() * .2), life: .4 + Math.random() * .4 });
+      bits.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, r: Math.min(11, size * (.12 + Math.random() * .2)), life: .4 + Math.random() * .4 });
     }
   }
   function splat(b) {   // a big ball does not turn into a mountain: most of it just flies off
-    burst(b.x, b.y, b.r, Math.min(40, 12 + b.r / 5 | 0));
-    add(b.x, Math.min(5000, Math.PI * b.r * b.r), Math.max(6, Math.min(60, b.r / COL | 0)));
+    burst(b.x, b.y, b.r, Math.min(24, 10 + b.r / 8 | 0));
+    add(b.x, Math.PI * b.r * b.r / PACK, Math.max(6, Math.min(150, b.r / 2 | 0)));   // its snow goes back into the layer
   }
   function breaks(b) { return SMASH + b.r * 4; }   // bigger balls survive a harder landing
   function remove(b) { var i = balls.indexOf(b); if (i >= 0) balls.splice(i, 1); }
@@ -834,12 +844,11 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     balls.filter(function (o) { var p = o; while (p && p !== base) p = p.on; return p === base; })
       .forEach(function (o) { splat(o); remove(o); });
   }
-  function grow(b, rolled) {   // rolling picks up snow; a ball can get as big as a good part of the screen
-    var r = Math.min(Math.max(40, Math.min(w, h) * .32), b.r + rolled * .06);
-    if (r <= b.r || snow[col(b.x)] < 1) return;
-    var j = col(b.x);
-    snow[j] = Math.max(Math.min(snow[j], 3), snow[j] - .4);   // leaves a shallow track
-    b.r = r; dirty = true;
+  function grow(b, rolled) {   // rolling picks up the snow under the ball; on bare ground it stays as it is
+    var most = Math.max(40, Math.min(w, h) * .32), deep = snow[col(b.x)];
+    if (b.r >= most || rolled <= 0 || deep < .5) return;
+    var got = take(b.x, rolled * deep * .8, 2);
+    b.r = Math.min(most, Math.sqrt(b.r * b.r + got * PACK / Math.PI));
   }
   function move1(b, dt) {
     if (b.on && balls.indexOf(b.on) < 0) b.on = null;   // what it stood on is gone: it falls
@@ -948,34 +957,37 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     for (i = 0; i < n; i++)   // drawn a bit smoother than it is, so it reads as one soft layer
       high[i] = (snow[inside(i - 2)] + 2 * snow[inside(i - 1)] + 3 * snow[i] + 2 * snow[inside(i + 1)] + snow[inside(i + 2)]) / 9;
     function lip(x) { return 11 + 4 * Math.sin(x * .021) + 3 * Math.sin(x * .057 + 1) + 2 * Math.sin(x * .11); }   // the soft edge hanging over the footer
-    function layer() {
-      g.beginPath();
-      g.moveTo(-4, base - high[0]);
-      for (i = 1; i < n; i++) g.quadraticCurveTo((i - 1) * COL, base - high[i - 1], (i - .5) * COL, base - (high[i - 1] + high[i]) / 2);
-      g.lineTo(wide + 4, base - high[n - 1]);
-      for (var x = wide + 4; x > -4; x -= 6) g.lineTo(x, base + lip(x));
-      g.lineTo(-4, base + lip(-4));
-      g.closePath();
-    }
     var x = function (b) { return b.x - left; }, y = function (b) { return base - (top - b.y); };
     var lying = balls.filter(function (b) { return !b.air; });
-    function skirt(b) {   // a small fillet of snow where a ball lies on the layer
-      var bx = x(b), ground = base - high[col(b.x)], rise = Math.min(b.r * .4, 16), side = ground - rise;
-      var half = Math.sqrt(Math.max(0, b.r * b.r - Math.pow(side - y(b), 2))) * .95, out = half + rise * 1.4;
+    // Where a ball lies, the layer itself swells up around it. It is one outline with the layer, so nothing can stick out of it.
+    var shown = high.slice();
+    lying.forEach(function (b) {
+      if (b.on) return;
+      var at = col(b.x), rise = Math.min(b.r * .4, 14), side = base - high[at] - rise;
+      var half = Math.sqrt(Math.max(0, b.r * b.r - Math.pow(side - y(b), 2))) * .9, out = half + rise * 1.6;
+      for (var i = inside(Math.floor((x(b) - out) / COL)); i <= inside(Math.ceil((x(b) + out) / COL)); i++) {
+        var d = Math.abs(i * COL - x(b)), part = d <= half ? 1 : d < out ? Math.pow((out - d) / (out - half), 2) : 0;
+        shown[i] = Math.max(shown[i], high[i] + rise * part * Math.min(1, high[i] / 5));   // nothing on bare ground
+      }
+    });
+    function layer() {   // one closed shape for each stretch that has snow; bare stretches have nothing, not even a line
       g.beginPath();
-      g.moveTo(bx - out, ground + 4);
-      g.quadraticCurveTo(bx - half, ground, bx - half, side);
-      g.lineTo(bx + half, side);
-      g.quadraticCurveTo(bx + half, ground, bx + out, ground + 4);
-      g.closePath();
+      for (var from = 0; from < n; from++) {
+        if (shown[from] <= .6) continue;
+        var to = from;
+        while (to + 1 < n && shown[to + 1] > .6) to++;
+        var a = Math.max(0, from - 1), z = Math.min(n - 1, to + 1);
+        g.moveTo(a * COL, base - shown[a]);
+        for (var i = a + 1; i <= z; i++) g.lineTo(i * COL, base - shown[i]);
+        for (i = z; i >= a; i--) g.lineTo(i * COL, base + lip(i * COL) * Math.min(1, shown[i] / 5));   // same x as above: they cannot cross
+        g.closePath();
+        from = to;
+      }
     }
     g.clearRect(0, 0, wide, TALL);
     g.fillStyle = '#fff';
     [edge, function () { g.fill(); }].forEach(function (paint) {
-      lying.forEach(function (b) {
-        if (!b.on) { skirt(b); paint(g); }
-        round(g, x(b), y(b), b.r, squash(b)); paint(g);
-      });
+      lying.forEach(function (b) { round(g, x(b), y(b), b.r, squash(b)); paint(g); });
       layer(); paint(g);
     });
     lying.forEach(function (b) {
@@ -1012,9 +1024,13 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     var need = 320;   // room for the tallest tower
     for (i = 0; i < balls.length; i++) if (!balls[i].air) need = Math.max(need, top - balls[i].y + balls[i].r * 1.3 + OVER + 40);
     need = Math.ceil(need / 160) * 160;
-    if (need !== TALL) { TALL = need; fit(); }
+    if (need > TALL) { TALL = need; fit(); }   // never shrinks: remaking the canvas in the middle of a crush stuttered
     if (dirty) drawPile();
-    bits.forEach(function (b) { ball(ctx, b.x - scrollX, b.y - scrollY, b.r); });
+    if (bits.length && !chip) {   // the flying bits are one ready-made picture, copied
+      chip = document.createElement('canvas'); chip.width = chip.height = 32;
+      ball(chip.getContext('2d'), 16, 16, 13);
+    }
+    bits.forEach(function (b) { var d = b.r * 32 / 13; ctx.drawImage(chip, b.x - scrollX - d / 2, b.y - scrollY - d / 2, d, d); });
     balls.forEach(function (b) { if (b.air) ball(ctx, b.x - scrollX, b.y - scrollY, b.r); });
     if (held) ball(ctx, held.x - scrollX, held.y - scrollY, held.r);
   }
@@ -1037,7 +1053,11 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     swallow = true;
     var ox = 0, oy = 0;
     if (b) { remove(b); ox = b.x - x; oy = b.y - y; dirty = true; }
-    else { b = { r: 9, x: x, y: y }; add(x, -Math.PI * 81, 6); }
+    else {
+      var r = Math.sqrt(take(x, Math.PI * 81 / PACK, 6) * PACK / Math.PI);
+      if (r < 4) return;   // scraped bare: nothing to pick up here
+      b = { r: r, x: x, y: y };
+    }
     b.vx = b.vy = 0; b.on = null; b.air = true;
     held = b;
     grab = { id: e.pointerId, x: x, ox: ox, oy: oy, trail: [] };
