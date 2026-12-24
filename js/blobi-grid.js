@@ -753,9 +753,10 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       for (var i = crumbs.length - 1; i >= 0; i--) {   // they fall into the snow and are gone, or melt away on the way
         var c = crumbs[i];
         c.floor -= scrolled; c.y -= scrolled;
-        c.vy += 1000 * dt; c.vx *= 1 - dt; c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt;
+        if (c.age === undefined) c.vy += 1000 * dt; else c.age += dt;   // a flake sinks evenly and fades in
+        c.vx *= 1 - dt; c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt;
         if (c.life <= 0 || c.y > c.floor + c.r) { crumbs.splice(i, 1); continue; }
-        var d = c.r * 2 * Math.min(1, c.life * 4);
+        var d = c.r * 2 * Math.min(1, c.life * 4, c.age === undefined ? 1 : c.age * 3);
         ctx.globalAlpha = 1;
         ctx.drawImage(CRUMB, c.x - d / 2, c.y - d / 2, d, d);
       }
@@ -771,6 +772,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       }
       if (m.size) resize(m.size[0], m.size[1], m.size[2]);
       scrolled += m.scrolled || 0; swiped += m.swiped || 0;
+      if (m.flake && crumbs.length < 90) crumbs.push(m.flake);
       if (b) for (var i = 0; i < b.count && crumbs.length < 90; i++) {
         var a = Math.random() * 6.283, s = b.push * (.25 + Math.random()), from = Math.random() * b.r * .8;
         crumbs.push({
@@ -808,8 +810,9 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
      Positions are measured from the footer's top left corner, up is negative. snow[] = height of each 4px column. */
   var COL = 4, OVER = 24, HIGH = 6000, ROOM = 120, MOST = 86;   // OVER: how far the snow hangs down; ROOM: height of the strip; MOST: deepest snow
   var GRAVITY = 1500, SMASH = 950, SEAT = .1;   // SEAT: balls sit this much (of the smaller one) in each other, like packed snow
-  var PACK = 4;   // a ball of 4 units of area takes 1 unit out of the (flat, side view) layer, or the layer could not make a big one
-  var foot, stage, pile, pctx, strip, sharp = 1, wide = 0, snow = [], goal = [], under = [], balls = [], doomed = [];
+  var PACK = 3;   // a ball of 3 units of area takes 1 unit out of the (flat, side view) layer, or the layer could not make a big one
+  var HARD = .002;   // how far a ball gives way (in radii) for each px the hand rubs along it: packed snow is hard
+  var foot, stage, pile, pctx, strip, sharp = 1, wide = 0, snow = [], goal = [], under = [], balls = [], doomed = [], heaps = [], flakes = [];
   var held = null, grab = null, skin = null, light = [];
   var raf = 0, timer = 0, rained = 0, lacking = false, footSeen = false;
   var from = 1e9, to = -1e9, outline = false;   // the stretch of the strip (px) that has to be drawn again
@@ -844,9 +847,10 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   function inside(i) { return Math.max(0, Math.min(snow.length - 1, i)); }
   function col(x) { return inside(Math.round(x / COL)); }
   function ground(b) {   // where the middle of a ball lying here is: it sinks in a little
-    var deep = snow[col(b.x)];
-    return Math.min(2 + b.r * .06, 8, deep + 1) - deep - lowest(b);
+    return sink(b) - snow[col(b.x)] - lowest(b);
   }
+  function sink(b) { return Math.min(2 + b.r * .06, 8, snow[col(b.x)] + 1); }
+  function part(p) { return Math.max(0, Math.min(1, p)); }
 
   function soft(i, spread) { return .5 + .5 * Math.cos(Math.PI * i / (spread + 1)); }   // a rounded hill or hollow
   // snow goes on and comes off most in the middle and fades out to the sides, so it never leaves steps
@@ -886,23 +890,36 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     if (!lacking) { lacking = true; rained = performance.now(); }
     if (!timer && footSeen) timer = setInterval(recover, 200);
   }
-  function recover() {   // every hole rises evenly, deep ones faster: no grains, no jumps
-    var now = performance.now(), dt = (now - rained) / 1000, a = -1, z = 0, full = goal.slice();
+  function recover() {   // flakes fall into the holes and each one that lands adds a little: no snow without a flake
+    var now = performance.now(), dt = (now - rained) / 1000, full = goal.slice(), holes = [], total = 0, i;
     rained = now;
-    balls.forEach(function (b) {   // it does not bury a ball, only its foot
+    balls.forEach(function (b) {   // nothing falls under a ball
       if (b.hand || !lies(b)) return;
-      for (var i = col(b.x - b.r); i <= col(b.x + b.r); i++) full[i] = Math.min(full[i], b.r * .3 - b.y - lowest(b));
+      for (var i = col(b.x - b.r); i <= col(b.x + b.r); i++) full[i] = Math.min(full[i], snow[i]);
     });
-    for (var i = 0; i < snow.length; i++) {
-      var d = full[i] - snow[i];
-      if (d <= 0) continue;
-      snow[i] += Math.min(d, (.3 + d * .06) * dt);
-      if (a < 0) a = i;
-      z = i;
+    if (dt > 5) {   // nobody looked
+      for (i = 0; i < snow.length; i++) snow[i] += Math.max(0, Math.min(full[i] - snow[i], dt * .6));
+      markCols(0, snow.length);
     }
-    lacking = a >= 0;
+    flakes = flakes.filter(function (f) {
+      if (f.at > now) return true;
+      var c = col(f.x);
+      for (var i = -8; i <= 8; i++) {
+        var j = inside(c + i);
+        snow[j] = Math.max(snow[j], Math.min(full[j], snow[j] + 16 / COL * soft(i, 8) / 9));
+      }
+      markCols(c - 8, c + 8);
+    });
+    for (i = 0; i < snow.length; i++) if (full[i] - snow[i] > .5) { holes.push(i); total += (full[i] - snow[i]) * COL; }
+    if (holes.length && footSeen) for (i = total > 800 ? 2 : 1; i > 0; i--) {
+      var a = holes[Math.random() * holes.length | 0], b = holes[Math.random() * holes.length | 0];
+      if (full[b] - snow[b] > full[a] - snow[a]) a = b;   // more into the deep ones
+      var at = foot.getBoundingClientRect(), high = 130 + Math.random() * 130, speed = 130 + Math.random() * 60, floor = at.top - snow[a];
+      flakes.push({ x: a * COL, at: now + high / speed * 1000 });
+      if (floor - high < innerHeight) fall({ flake: { x: at.left + a * COL, y: floor - high, floor: floor, vx: 0, vy: speed, r: 2 + Math.random() * 1.5, life: 9, age: 0 } });
+    }
+    lacking = holes.length > 0 || flakes.length > 0;
     if (!lacking || !footSeen) { clearInterval(timer); timer = 0; }
-    if (lacking) markCols(a, z);
   }
 
   /* ---- shapes ----
@@ -985,7 +1002,20 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     }
     return false;
   }
-  function recognize(form, turn) {   // the name of the shape, or '' if it looks like none of them
+  function carved(world, model) {   // how much of what has to go is really gone (the side in the snow does not count): 1 = all of it
+    for (var i = 0, gone = 0, all = 0; i < N; i++) {
+      if (Math.abs(i - N / 4) <= N / 12) continue;
+      all += 1 - model[i]; gone += Math.min(1 - model[i], 1 - Math.min(1, world[i]));
+    }
+    return gone / all;
+  }
+  function recognize(form, turn) {   // only a shape somebody really worked out, never a ball with a few dents
+    var name = resembles(form, turn);
+    if (!name) return '';
+    for (var i = 0, world = []; i < N; i++) world[i] = reach(form, i * STEP - turn);
+    return carved(world, SHAPES[name]) > .68 ? name : '';
+  }
+  function resembles(form, turn) {   // the name of the shape, or '' if it looks like none of them
     if (!form) return '';
     var world = [], best = '', most = 0, plain = [];
     for (var i = 0; i < N; i++) { world[i] = reach(form, i * STEP - turn); plain[i] = 1; }
@@ -1026,14 +1056,14 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     for (var i = 0; i < N; i++) { var q = p[(i + 1) % N]; g.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + q[0]) / 2, (p[i][1] + q[1]) / 2); }
     g.closePath();
   }
-  function press(b, x, y) {   // a round fingertip at x,y (seen from the middle of the ball) presses the snow in
+  function press(b, x, y, way) {   // a round fingertip at x,y (seen from the middle of the ball) presses the snow in, a little for each px of its way
     var d = Math.hypot(x, y) || 1, tip = Math.max(6, Math.min(24, b.r * .18)), cx = x + x / d * tip, cy = y + y / d * tip, hit = false;
-    var form = b.form || new Array(N).fill(1);
+    var form = b.form || new Array(N).fill(1), low = lies(b) ? -snow[col(b.x)] - 4 - b.r * .12 - b.y : 1e9;
     for (var i = 0; i < N; i++) {
       var c = Math.cos(i * STEP + b.turn), s = Math.sin(i * STEP + b.turn), along = cx * c + cy * s, aside = cx * s - cy * c;
-      if (along <= 0 || Math.abs(aside) >= tip) continue;
+      if (along <= 0 || Math.abs(aside) >= tip || s * form[i] * b.r > low) continue;   // the foot in the snow stays whole
       var r = Math.max(LEAST, (along - Math.sqrt(tip * tip - aside * aside)) / b.r);
-      if (r < form[i] - .002) { form[i] = r; hit = true; }
+      if (r < form[i] - .002) { form[i] = Math.max(r, form[i] - HARD * way * (1 - aside * aside / tip / tip)); hit = true; }
     }
     if (hit) { b.form = form; b.goal = null; reshaped(b); }
     return hit;
@@ -1048,7 +1078,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     wake();
   }
   var looking = 0;
-  function lookSoon() { clearTimeout(looking); looking = setTimeout(nameShapes, 800); }   // only once the hand has paused
+  function lookSoon() { clearTimeout(looking); looking = setTimeout(nameShapes, 1200); }   // only once the hand has paused
   function nameShapes() {
     balls.forEach(function (b) {
       if (!b.touched || b.awake) return;
@@ -1062,7 +1092,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   }
   function settleForm(b) {   // the shape becomes neat, a little each frame
     var old = b.form, off = 0;
-    b.form = old.map(function (f, i) { off = Math.max(off, Math.abs(b.goal[i] - f)); return f + (b.goal[i] - f) * .13; });
+    b.form = old.map(function (f, i) { off = Math.max(off, Math.abs(b.goal[i] - f)); return f + (b.goal[i] - f) * .03; });
     if (off < .012) { b.form = b.goal; b.goal = null; }
     if (crowded(b, above(b)) || riders(b).some(function (o) { return gap(o, b) < -2; })) { b.form = old; b.goal = null; }   // no room: it stays as you made it
     reshaped(b);
@@ -1075,7 +1105,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       fall({ burst: { x: at.left + x, y: at.top + y, r: r, count: Math.ceil(count), push: push, vx: vx || 0, vy: vy || 0, floor: at.top - snow[col(x)] } });
   }
   function make(x, y, r) {
-    var b = { x: x, y: y, r: r, vx: 0, vy: 0, turn: Math.random() * 6, on: [], form: null, goal: null, kind: '', as: '', since: 0, cut: false, touched: false, awake: true, hand: false, low: false, level: 0, still: 0, seed: Math.random(), look: '', until: 0 };
+    var b = { x: x, y: y, r: r, vx: 0, vy: 0, turn: Math.random() * 6, on: [], form: null, goal: null, kind: '', as: '', since: 0, cut: false, touched: false, awake: true, born: time, sunk: 0, drift: 0, white: 0, hand: false, low: false, level: 0, still: 0, seed: Math.random(), look: '', until: 0 };
     b.el = document.createElement('div');
     b.el.style.cssText = 'position:absolute;left:-50px;top:' + (HIGH - 50) + 'px;width:100px;height:100px;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform';
     b.el.ball = b;
@@ -1102,7 +1132,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     return all;
   }
   function loose(b) {   // it no longer stands on anything
-    if (lies(b)) markFoot(b);
+    if (lies(b)) { markFoot(b); snowing(); }   // now it can snow there again
     b.on.forEach(function (o) { o.dirty = true; });   // its shadow goes
     b.on = []; b.still = 0; b.dirty = true;
   }
@@ -1120,7 +1150,8 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   }
   function splat(b) {   // a big ball does not turn into a mountain: most of it just flies off
     burst(b.x, b.y, b.r, Math.min(26, 9 + b.r / 5), 150 + b.r * 2, b.vx * .25, b.vy * .1);
-    add(b.x, Math.PI * b.r * b.r / PACK, Math.max(6, Math.min(150, b.r / 2 | 0)));   // its snow goes back into the layer
+    var area = Math.PI * b.r * b.r / PACK;
+    heaps.push({ x: b.x, area: area, left: area, spread: Math.max(6, Math.min(150, b.r / 2 | 0)) });   // its snow goes back into the layer while the crumbs come down
     remove(b);
   }
   function linked(o) {   // o and everything it stands on or carries
@@ -1227,7 +1258,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   }
   function carry() {   // the ball follows the hand, but goes around other balls and rolls on the snow instead of going through
     var at = foot.getBoundingClientRect(), b = held, group = grab.group, tx = grab.x - at.left + grab.ox, ty = grab.y - at.top + grab.oy;
-    var x0 = b.x, y0 = b.y, low = b.low, rolled = 0, d = 0;
+    var x0 = b.x, y0 = b.y, rolled = 0, d = 0;
     for (var i = 0; i < 60; i++) {
       var x = b.x, y = b.y;
       d = Math.hypot(tx - x, ty - y);
@@ -1238,8 +1269,6 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       if (b.low && rolls(b)) { rolled += Math.abs(b.x - x); b.turn += (b.x - x) / b.r; if (b.form) b.dirty = true; grow(b, Math.abs(b.x - x)); }
       if (!moved || Math.hypot(b.x - x, b.y - y) < .3) { d = 0; break; }   // another ball is in the way
     }
-    if (b.low !== low) b.dirty = true;
-    if (b.low || low) { mark(x0 - b.r - 34, x0 + b.r + 34); markFoot(b); }
     if (rolled > 6 && Math.random() < .3) burst(b.x, b.y + b.r * .9, b.r * .3, 1, 60);
     var now = performance.now();
     grab.trail.push({ t: now, x: b.x, y: b.y });
@@ -1249,7 +1278,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   function grow(b, rolled) {   // rolling picks up the snow under the ball; on bare ground it stays as it is
     var most = Math.max(40, Math.min(innerWidth, innerHeight) * .3), deep = snow[col(b.x)], r = b.r;
     if (r >= most || rolled <= 0 || deep < .5) return;
-    var got = take(b.x, rolled * deep * .8, Math.max(5, b.r * .13 | 0));
+    var got = take(b.x, rolled * deep * .55, Math.max(5, b.r * .13 | 0));
     b.r = Math.min(most, Math.sqrt(r * r + got * PACK / Math.PI));
     if (crowded(b, [])) b.r = r;   // no room to grow
     if (b.form) {   // the new snow fills small dents
@@ -1281,8 +1310,8 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     }
     return c;
   }
-  // the light from the upper left and the soft blue side that make a ball round. A ball lying in the snow is white at its foot.
-  function shading(lying) {
+  // the light from the upper left and the soft blue side that make a ball round
+  function shading() {
     var c = square(256), g = c.getContext('2d');
     circle(g, 128, 128, 127); g.clip();
     var r = g.createRadialGradient(92, 80, 20, 112, 104, 172);
@@ -1292,11 +1321,12 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     r = g.createRadialGradient(128, 128, 104, 128, 128, 127);   // light coming back from the snow around it
     r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(1, 'rgba(255,240,250,.5)');
     g.fillStyle = r; g.fillRect(0, 0, 256, 256);
-    if (lying) {
-      r = g.createLinearGradient(0, 140, 0, 226);
-      r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(1, '#fff');
-      g.fillStyle = r; g.fillRect(0, 140, 256, 116);
-    }
+    return c;
+  }
+  function footlight() {   // a ball near the snow is white at its foot: laid over the shading, more the closer it is
+    var c = square(256), g = c.getContext('2d'), r = g.createLinearGradient(0, 140, 0, 226);
+    r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(1, '#fff');
+    g.fillStyle = r; g.fillRect(0, 140, 256, 116);
     return c;
   }
   function drawBall(b) {
@@ -1317,10 +1347,16 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     g.save();
     outlined(g, b, 0, 0, 0); g.clip();
     if (b.as || b.kind) paintSnow(g, b, r);
-    g.drawImage(light[lies(b) ? 1 : 0], -r, -r, r * 2, r * 2);
-    if (b.form) [[.34, .1], [.2, .12], [.09, .14]].forEach(function (e) {   // the dents are round at their edges too
-      outlined(g, b, -r * .02, -r * .03, 0); g.strokeStyle = 'rgba(140,148,226,' + e[1] + ')'; g.lineWidth = r * e[0]; g.stroke();
-    });
+    g.drawImage(light[0], -r, -r, r * 2, r * 2);
+    if (b.form) {   // the missing snow casts a soft shadow into its dent; where nothing is missing the ball looks as before
+      g.save();
+      outlined(g, b, 0, 0, 0); g.moveTo(r, 0); g.arc(0, 0, r, 0, 7);
+      g.shadowColor = 'rgba(120,130,215,.6)'; g.shadowBlur = r * .3 * s; g.shadowOffsetX = g.shadowOffsetY = -r * .03 * s;
+      g.fillStyle = '#8c94e2'; g.fill('evenodd');
+      g.restore();
+    }
+    if (b.white) { g.globalAlpha = b.white; g.drawImage(light[1], -r, -r, r * 2, r * 2); g.globalAlpha = 1; }
+    b.whited = b.white;
     riders(b).forEach(function (o) {   // the soft shadow of what stands on it
       outlined(g, o, o.x - b.x + o.r * .05, o.y - b.y + o.r * .13, o.r * .02); g.fillStyle = 'rgba(140,150,220,.3)'; g.fill();
     });
@@ -1329,9 +1365,18 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     b.dirty = time < b.until;   // still appearing: draw again
   }
   function showBall(b) {
-    var z = b.level + (b.hand ? 400 : 1), turn = 'rotate(' + b.turn.toFixed(2) + 'rad)', t = 'translate3d(' + b.x.toFixed(2) + 'px,' + b.y.toFixed(2) + 'px,0) scale(' + (b.r / 50).toFixed(4) + ')';
+    // How deep it is in the snow decides how its foot looks, so nothing jumps when it is clicked, lifted or set down.
+    var lift = Math.max(0, ground(b) - b.y), sunk = part(1 - lift / sink(b)), drift = Math.min(sunk, b.drift + .07), white = part(1 - lift / (b.r * .6 + 8));
+    white = b.white + Math.max(-.08, Math.min(.08, white - b.white));
+    if (white !== b.white) { b.white = white; wake(); }
+    if (Math.abs(white - b.whited) > .05 || white !== b.whited && (!white || white === 1)) b.dirty = true;
+    var pop = .4 + .6 * ease(b.born, 0, .3);   // a new ball grows in the hand
+    if (pop < 1) wake();
+    var z = b.level + (b.hand ? 400 : 1), turn = 'rotate(' + b.turn.toFixed(2) + 'rad)', t = 'translate3d(' + b.x.toFixed(2) + 'px,' + b.y.toFixed(2) + 'px,0) scale(' + (b.r * pop / 50).toFixed(4) + ')';
     if (b.dirty && (time >= b.until || (b.odd = !b.odd))) drawBall(b);   // clothes appear at half the frame rate, which nobody sees
     if (b.z !== z) b.el.style.zIndex = b.z = z;
+    if ((sunk || b.sunk) && (b.t !== t || sunk !== b.sunk || drift !== b.drift)) { mark(b.footX - b.r - 34, b.footX + b.r + 34); markFoot(b); }
+    b.sunk = sunk; b.drift = drift; b.footX = b.x;
     if (b.t !== t) b.el.style.transform = b.t = t;
     if (b.turned !== turn) b.skin.style.transform = b.turned = turn;
   }
@@ -1342,7 +1387,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     if (x1 <= x0) return;
     var g = pctx, first = inside(Math.floor(x0 / COL) - 5), end = inside(Math.ceil(x1 / COL) + 5), shown = [];
     var lying = balls.filter(function (b) {
-      return lies(b) && b.x + b.r + 34 > x0 && b.x - b.r - 34 < x1;
+      return b.sunk && b.x + b.r + 34 > x0 && b.x - b.r - 34 < x1;
     });
     for (i = first; i <= end; i++) {   // drawn smoother than it is, so it reads as one soft layer
       for (var sum = 0, j = -4; j <= 4; j++) sum += (5 - Math.abs(j)) * snow[inside(i + j)];
@@ -1354,10 +1399,10 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       [-1, 1].forEach(function (side) {
         var f, X = b.r * .8, at, x, h, level;
         for (var again = 0; again < 3; again++) {
-          level = 0;   // the highest snow next to the ball
-          for (var w = X - 12; w <= X + 4; w += 4) { var j = col(b.x + side * w); level = Math.max(level, shown[j] === undefined ? snow[j] : shown[j]); }
-          f = Math.max(3, Math.min(11, b.r * .13)) * Math.min(1, level / 6); X = 0; at = -1;
-          if (f < 1.5) return;   // nothing on bare ground
+          var w = (b.x + side * X) / COL, j = inside(Math.floor(w)), k = inside(j + 1), p = shown[j] === undefined ? snow[j] : shown[j], q = shown[k] === undefined ? snow[k] : shown[k];
+          level = p + (q - p) * part(w - j);   // the snow where the curve ends
+          f = Math.max(3, Math.min(11, b.r * .13)) * Math.min(1, level / 6) * b.drift; X = 0; at = -1;
+          if (f < .4) return;   // nothing on bare ground
           for (var i = 0; i < N; i++) {
             var a = i * STEP, r = extent(b, a); x = Math.cos(a) * r * side; h = -b.y - Math.sin(a) * r - level;
             if (x <= 0 || h <= 0 || h >= f * 2) continue;
@@ -1369,13 +1414,15 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
         drifts.push({ b: b, side: side, f: f, X: X, at: at, level: level });
       });
     });
-    function drift(d) {
-      var b = d.b, a = d.at * STEP, r = extent(b, a), cx = b.x + d.side * d.X, cy = -d.level - d.f, end = Math.atan2(b.y + Math.sin(a) * r - cy, b.x + Math.cos(a) * r - cx);
+    function drift(d, edge) {   // edge: only the curve itself
+      var b = d.b, before = 1e9, a = d.at * STEP, r = extent(b, a), cx = b.x + d.side * d.X, cy = -d.level - d.f, end = Math.atan2(b.y + Math.sin(a) * r - cy, b.x + Math.cos(a) * r - cx);
       g.beginPath(); g.arc(cx, cy, d.f, Math.PI / 2, end, d.side < 0);
-      for (var c = a > Math.PI ? a - Math.PI * 2 : a; d.side * (Math.PI / 2 - c) > 0; c += d.side * STEP) {   // back down along the ball, just inside it
+      if (edge) return;
+      for (var c = a > Math.PI ? a - Math.PI * 2 : a, n = 0; n < N / 2; n++, c += d.side * STEP) {   // back down along the ball, just inside it, until it is in the snow
         var q = extent(b, c) - 2, y = b.y + Math.sin(c) * q;
         g.lineTo(b.x + Math.cos(c) * q, y);
-        if (y > -d.level + 3) break;
+        if (y > -d.level + 1 || y < before && d.side * (Math.PI / 2 - c) < 0) break;
+        before = y;
       }
       g.lineTo(cx, -d.level + 3); g.closePath();
     }
@@ -1398,7 +1445,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     g.beginPath(); g.rect(x0, -ROOM, x1 - x0, ROOM + OVER); g.clip();
     g.clearRect(x0, -ROOM, x1 - x0, ROOM + OVER);
     g.strokeStyle = 'rgba(150,140,215,.5)'; g.lineWidth = 3; g.lineJoin = 'round';
-    drifts.forEach(function (d) { drift(d); g.stroke(); });
+    drifts.forEach(function (d) { drift(d, true); g.stroke(); });
     layer(); g.stroke();
     g.globalCompositeOperation = 'destination-out';   // no line across a ball: it and the snow are one shape
     lying.forEach(function (b) { outlined(g, b, b.x, b.y, 0); g.fill(); });
@@ -1408,6 +1455,18 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     g.fillStyle = blue;
     layer(); g.fill();
     drifts.forEach(function (d) { drift(d); g.fill(); });
+    lying.forEach(function (b) {   // snow fills small gaps under a dented ball
+      if (!b.form || b.kind) return;
+      var level = snow[col(b.x)], low = [0, 0], high = [[0, 0], [0, 0]];
+      for (var i = 0; i < N; i++) {
+        var r = extent(b, i * STEP), x = Math.cos(i * STEP) * r, y = b.y + Math.sin(i * STEP) * r, k = x < 0 ? 0 : 1;
+        if (y >= -level - 1 && Math.abs(x) > Math.abs(low[k])) low[k] = x;
+        if (y >= -level - b.r * .14 * b.drift && y > b.y && Math.abs(x) > Math.abs(high[k][0])) high[k] = [x, y];
+      }
+      if (!high[0][0] || !high[1][0]) return;
+      g.beginPath(); g.moveTo(b.x + low[0], -level + 2); g.lineTo(b.x + high[0][0], high[0][1]); g.lineTo(b.x + high[1][0], high[1][1]); g.lineTo(b.x + low[1], -level + 2);
+      g.closePath(); g.fill();
+    });
     ['rgba(235,150,205,.6)', 'rgba(130,150,225,.5)'].forEach(function (color, blue) {   // glitter, always in the same places
       g.beginPath();
       for (var i = first; i <= end; i++) {
@@ -1431,7 +1490,8 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
 
   /* ---- the figures ----
      What balls become depends on how many are stacked, on their sizes and shapes, and on chance (each ball has its own seed):
-     two or three: snowman, duck, penguin, bunny, cat or owl; four and more: totem pole; two small ones on top side by side: bear;
+     two to four: snowman; five and more: totem pole. Animals only on purpose: a head clearly bigger than the body is an owl, cat,
+     bunny or penguin, a tiny head a duck, two small ones on top side by side a bear;
      cube head: robot, triangle head: gnome, heart head: in love, cube below: present, triangles: fir tree;
      four of one size in a row: caterpillar; a heart between two others in a row: I [heart] R. */
   var COAL = '#32323f';
@@ -1439,17 +1499,14 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     ['#3f8fe0', '#2b70b8', '#c2defa'], ['#e35fa8', '#bf4389', '#fbcbe4'], ['#e8b62c', '#c4940f', '#fff0b8'], ['#4d5a80', '#38425f', '#c5cde6']];
   function pick(b, what, count) { var n = Math.sin((b.seed + what) * 127.1) * 43758.5; return (n - Math.floor(n)) * count | 0; }
   function figure(chain) {   // chain = the stacked balls, top one first
-    var top = chain[0], n = chain.length, q = top.r / chain[1].r, k = top.kind, chance = pick(top, 1, 2);
+    var top = chain[0], n = chain.length, q = top.r / chain[n - 1].r, k = top.kind;
     if ((k === 'tree' || k === 'star') && chain.slice(1).every(function (b) { return b.kind === 'tree'; })) return 'tree';
     if (k === 'cube') return 'robot';
     if (k === 'tree') return 'gnome';
     if (k === 'heart') return 'love';
-    if (n > 3) return 'totem';
-    if (n > 2) return top.r > chain[2].r * 1.1 ? 'topsy' : 'man';
-    if (q < .42) return 'duck';
-    if (q < .6) return chance ? 'penguin' : 'man';
-    if (q < .86) return 'man';
-    return q > 1.12 ? 'owl' : chance ? 'bunny' : 'cat';
+    if (n > 4) return 'totem';
+    if (q > 1.25) return n > 2 ? 'topsy' : ['owl', 'cat', 'bunny', 'penguin'][pick(top, 1, 4)];
+    return n === 2 && q < .25 ? 'duck' : 'man';
   }
   function dress() {
     var want = new Map(), calm = balls.filter(function (b) { return !b.awake && !b.hand; });
@@ -1888,33 +1945,33 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   }
   function seize(b, x, y, e) {
     stroke = null;
-    var group = above(b);   // whatever stands on it comes along: a snowman can be carried around
+    var low = lies(b), group = above(b);   // whatever stands on it comes along: a snowman can be carried around
     loose(b);
     group.forEach(function (o, i) { o.hand = true; o.awake = false; o.vx = o.vy = 0; o.level = i; });
     doomed = doomed.filter(function (d) { return group.indexOf(d.b) < 0; });
-    held = b;
+    b.low = low; held = b;
     dress();
     grab = { group: group, id: e.pointerId, x: e.clientX, y: e.clientY, ox: b.x - x, oy: b.y - y, trail: [] };
     try { stage.setPointerCapture(e.pointerId); } catch (err) {}   // the cards under the hand do not react (and cost nothing) meanwhile
     wake();
   }
   function along(b, x0, y0, x1, y1) {   // presses along the way of the hand, so that quick moves leave no gaps
-    var n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4) || 1, hit = false;
-    for (var i = 1; i <= n; i++) hit = press(b, x0 + (x1 - x0) * i / n - b.x, y0 + (y1 - y0) * i / n - b.y) || hit;
+    var way = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(way / 4) || 1, hit = false;
+    for (var i = 1; i <= n; i++) hit = press(b, x0 + (x1 - x0) * i / n - b.x, y0 + (y1 - y0) * i / n - b.y, way / n) || hit;
     if (hit) { b.touched = true; lookSoon(); }
     return hit;
   }
-  function bump(e) {   // The cursor without a button pushes the edge of a ball in. A quick one glides over it, or you could never grab a ball.
+  function bump(e) {   // Rubbing the cursor along the edge of a ball, without a button, shapes it. One that is quick or on its way to the middle glides over it.
     var b = e.target.ball;
     if (!b || b.awake || b.hand || b.r < 22) { stroke = null; return; }
     var at = foot.getBoundingClientRect(), x = e.clientX - at.left, y = e.clientY - at.top, d = Math.hypot(x - b.x, y - b.y), edge = extent(b, Math.atan2(y - b.y, x - b.x));
     if (!stroke || stroke.b !== b) {   // just arrived: how fast is not known yet
-      stroke = { b: b, saved: b.form && b.form.slice(), since: 0, x: x, y: y, t: e.timeStamp, over: edge - d > 14 };
+      stroke = { b: b, saved: b.form && b.form.slice(), since: 0, x: x, y: y, t: e.timeStamp, way: 0, over: edge - d > 14 };
       return;
     }
-    var speed = Math.hypot(x - stroke.x, y - stroke.y) / Math.max(4, e.timeStamp - stroke.t);   // px per ms
-    if (d >= edge) stroke.over = false; else if (speed > .8 || d < b.r * (LEAST + .03)) stroke.over = true;
-    if (!stroke.over && d < edge && along(b, stroke.x, stroke.y, x, y) && !stroke.since) stroke.since = e.timeStamp;
+    var way = Math.hypot(x - stroke.x, y - stroke.y), speed = way / Math.max(4, e.timeStamp - stroke.t);   // px per ms
+    if (d >= edge) stroke.over = false; else if (speed > .6 || edge - d > Math.max(12, b.r * .3)) stroke.over = true; else stroke.way += way;
+    if (!stroke.over && d < edge && stroke.way > 10 && along(b, stroke.x, stroke.y, x, y) && !stroke.since) stroke.since = e.timeStamp;
     stroke.x = x; stroke.y = y; stroke.t = e.timeStamp;
   }
   function finger(e) {
@@ -1968,11 +2025,12 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     var up = balls.some(function (b) { return b.awake && b.vy < 0; }) ? -1 : 1;
     balls.filter(function (b) { return b.awake; }).sort(function (a, b) { return (b.y - a.y) * up; }).forEach(function (b) { if (b.awake && balls.indexOf(b) >= 0) fly(b, dt); });
     balls.forEach(function (b) { if (b.goal) settleForm(b); });
+    heaps = heaps.filter(function (h) { var more = Math.min(h.left, h.area * dt / .6); add(h.x, more, h.spread); return (h.left -= more) > .01; });
     relax();
     watch();
     balls.forEach(showBall);
     if (to >= from) drawPile();
-    if (doomed.length || balls.some(function (b) { return b.awake || b.dirty || b.goal; })) wake();
+    if (doomed.length || heaps.length || balls.some(function (b) { return b.awake || b.dirty || b.goal; })) wake();
     if (!raf && outline) drawStrip();
   }
   // the flakes move along with the carousel: looked up only while a slide is moving
@@ -1987,7 +2045,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     if (performance.now() < sliding) requestAnimationFrame(follow);
   }
   function build() {
-    skin = lumps(); light = [shading(false), shading(true)];
+    skin = lumps(); light = [shading(), footlight()];
     stage = document.createElement('div'); pile = document.createElement('canvas'); strip = document.createElement('div'); pctx = pile.getContext('2d');
     stage.setAttribute('aria-hidden', 'true');
     stage.style.cssText = 'position:absolute;left:0;bottom:calc(100% - ' + OVER + 'px);width:100%;height:' + (HIGH + OVER) + 'px;overflow:hidden;pointer-events:none;z-index:1000;cursor:grabbing;user-select:none;-webkit-user-select:none';
