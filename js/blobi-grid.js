@@ -628,3 +628,91 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   addEventListener('online', function () { mark(); dataReq.then(save).catch(function () {}); });
 }
 })();
+
+/* ================= SNOW =================
+   Falling snow over every page, in three depths. Clicks go through it. Only December to February (the visitor's date), every year.
+   Off for visitors who asked for less motion. */
+(function () {
+  'use strict';
+  var month = new Date().getMonth();   // 0 = January
+  if ((month > 1 && month < 11) || window.blobiSnow || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var canvas = window.blobiSnow = document.createElement('canvas'), ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147480000';   // under the language switcher
+
+  // each flake is drawn once here and then only copied; the lilac rim keeps white snow visible on the light pink pages
+  function sprite(crystal) {
+    var c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = c.height = 64;
+    g.translate(32, 32);
+    if (crystal) {
+      g.beginPath();
+      for (var i = 0; i < 6; i++) {
+        g.moveTo(0, 0); g.lineTo(0, -27);
+        g.moveTo(-8, -24); g.lineTo(0, -16); g.lineTo(8, -24);
+        g.rotate(Math.PI / 3);
+      }
+      g.lineCap = g.lineJoin = 'round';
+      g.strokeStyle = 'rgba(150,140,215,.55)'; g.lineWidth = 7; g.stroke();
+      g.strokeStyle = '#fff'; g.lineWidth = 3.5; g.stroke();
+    } else {
+      var r = g.createRadialGradient(0, 0, 0, 0, 0, 30);
+      r.addColorStop(0, '#fff'); r.addColorStop(.45, '#fff');
+      r.addColorStop(.68, 'rgba(150,140,215,.6)'); r.addColorStop(1, 'rgba(150,140,215,0)');
+      g.fillStyle = r;
+      g.fillRect(-32, -32, 64, 64);
+    }
+    return c;
+  }
+  var DOT = sprite(false), STAR = sprite(true);
+  var flakes = [], w = 0, h = 0, last = 0, time = 0;
+
+  function flake() {
+    var z = Math.random(), near = z > .9;   // z: how close, so bigger, faster and more solid
+    return {
+      x: Math.random() * w, y: Math.random() * h,
+      size: near ? 15 + Math.random() * 9 : 5 + z * 8,
+      star: near, fall: 22 + z * 48, sway: 6 + Math.random() * 18, phase: Math.random() * 7,
+      turn: (Math.random() - .5) * 1.2, alpha: .65 + z * .35
+    };
+  }
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = canvas.clientWidth, H = canvas.clientHeight;
+    if (!W || !H) return;
+    // keep the flakes where they are (phones resize whenever the address bar moves)
+    flakes.forEach(function (f) { f.x *= W / (w || W); f.y *= H / (h || H); });
+    w = W; h = H;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.min(160, Math.round(w * h / 9000));
+    while (flakes.length < n) flakes.push(flake());
+    flakes.length = n;
+  }
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, .05); last = now; time += dt;   // the browser stops calling this in hidden tabs
+    var wind = Math.sin(time * .13) * 14 + Math.sin(time * .37) * 8;       // slow gusts
+    ctx.clearRect(0, 0, w, h);
+    flakes.forEach(function (f) {
+      f.y += f.fall * dt;
+      f.x += (wind * f.fall / 45 + Math.sin(time + f.phase) * f.sway) * dt;
+      if (f.y > h + f.size) { f.y = -f.size; f.x = Math.random() * w; }
+      if (f.x > w + f.size) f.x = -f.size; else if (f.x < -f.size) f.x = w + f.size;
+      ctx.globalAlpha = f.alpha;
+      if (!f.star) return ctx.drawImage(DOT, f.x - f.size / 2, f.y - f.size / 2, f.size, f.size);
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(time * f.turn + f.phase);
+      ctx.drawImage(STAR, -f.size / 2, -f.size / 2, f.size, f.size);
+      ctx.restore();
+    });
+    requestAnimationFrame(frame);
+  }
+  function start() {
+    document.body.appendChild(canvas);
+    resize();
+    addEventListener('resize', resize);
+    requestAnimationFrame(function (now) { last = now; frame(now); });
+  }
+  if (document.body) start(); else addEventListener('DOMContentLoaded', start);
+})();
