@@ -268,7 +268,10 @@ css.textContent = [
   '.bg-offname img { flex: none; width: 34px; height: 24px; border-radius: 999px; object-fit: cover; filter: grayscale(1); opacity: .7 }',
   '.bg-off .bg-pic, .bg-off .bg-tag, .bg-off .bg-btn, .bg-off .bg-dl { filter: grayscale(1); opacity: .45; pointer-events: none }',   /* app offline: game not saved (picture with its labels + heart, tags, button) */
   /* category bar of each section: one bar split into fields, in the footer pink (the search has the same one); "show more" to match */
-  '.bg-cats { display: flex; gap: 1px; margin: 0 0 ' + GAP + 'px; overflow-x: auto; border: 1px solid #ffc8d2; border-radius: 10px; background: #ffc8d2; scrollbar-width: thin }',
+  '.bg-cats { display: flex; gap: 1px; margin: 0 0 ' + GAP + 'px; overflow-x: auto; border: 1px solid #ffc8d2; border-radius: 10px; background: #ffc8d2 }',
+  /* slim pink scrollbar where the bar is wider than the screen (the last rule is for Firefox) */
+  '.bg-cats::-webkit-scrollbar { height: 9px } .bg-cats::-webkit-scrollbar-track { background: #fff7f9 } .bg-cats::-webkit-scrollbar-thumb { background: #ffc8d2; border: 2px solid #fff7f9; border-radius: 999px }',
+  '@supports not selector(::-webkit-scrollbar) { .bg-cats { scrollbar-width: thin; scrollbar-color: #ffc8d2 #fff7f9 } }',
   '.bg-cats button { flex: 1 0 auto; margin: 0; padding: 11px 13px; border: 0; border-radius: 0; background: #fff7f9; color: #111; font: 600 14px/1.2 Roboto, Arial, sans-serif; letter-spacing: normal; text-transform: none; white-space: nowrap; cursor: pointer }',
   '.bg-cats button:hover { background: #ffe3ea } .bg-cats button[aria-pressed="true"] { background: #ffc8d2; color: #111 }',
   '.bg-cats button:focus-visible { outline: 2px solid #e8508f; outline-offset: -4px }',
