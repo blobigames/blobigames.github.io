@@ -32,37 +32,8 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
     gamesPage: './',       // the page with all the games; other pages (Team, Kontakt \u2026) search it
     linkPattern: /blobigames\.short\.gy\/|blob-chat\.html|blobgpt\.vercel\.app/i,  // which links count as games/apps
     ignorePattern: /referral-blobigames/i,                     // ad links to skip
-    // Extra search words, keyed by the end of the game's link (\u2026short.gy/KEY)
-    keywords: {
-      'c': 'schach',
-      'blobcraft': 'minecraft',
-      'dm': 'auto fahren',
-      'fnab': 'fnaf horror',
-      'blob-chat.html': 'chat',
-      'blob-gpt': 'ki ai chatbot',
-      'blobgpt.vercel.app': 'ki ai chatbot gpt'
-    },
-    // Category filters in the search. New games are sorted in automatically: by the section they are in
-    // (section), by words in their name + description (words, minus notWords), plus any extra link ends (games).
-    // Texts are compared in lower case without accents (\u00fc = u, \u00e4 = a, \u00f6 = o).
-    categories: [
-      { id: 'blobfisch', label: T('Blobfisch'), icon: '\ud83d\udc1f', section: /spiele von blobigames/, words: /blobfisch|blobfish/ },
-      { id: 'shooter', label: T('Shooter'), icon: '\ud83d\udd2b', words: /schiess|shooter|waffe|panzer|pistole|bogen|sniper/,
-        notWords: /fussball|tore\b/, games: ['blobfish-surivors'] },
-      { id: 'minecraft', label: T('Minecraft'), icon: '\u26cf\ufe0f', words: /minecraft|blobcraft/ },
-      { id: 'multiplayer', label: T('Multiplayer'), icon: '\ud83d\udc65', words: /multiplayer|online|gegen andere|im team|bots und spieler|freunde|1v1/,
-        games: ['bs', 'mm', 'dti', 's'] },
-      { id: 'autos', label: T('Autos'), icon: '\ud83c\udfce\ufe0f', words: /\bauto|\bfahr|rennen|motorrad|verfolgung|\bbike|\bdrive/,
-        notWords: /panzer|weiche autos/ },
-      { id: 'sport', label: T('Sport'), icon: '\u26bd', words: /fussball|basketball|soccer|sport|tennis|golf|hockey/ },
-      { id: 'geschick', label: T('Geschick'), icon: '\ud83e\udd98', words: /spring|hupf|klick|leertaste|schwing|\brolle\b|zerschneide|plattform|tippe|poppe|jump/,
-        games: ['ld', 'gs'] },
-      { id: 'denken', label: T('Denken'), icon: '\ud83e\udde9', words: /puzzle|tetris|schach|chess|kombiniere|blocke|ratsel|2048|verteidig|spielfeld|quiz/ },
-      { id: 'bauen', label: T('Bauen & Farmen'), icon: '\ud83c\udf31', words: /\bbaue|bauen|ernte|farm|garten|pflanz|sandkasten|sandbox|fabrik|grabe|verarbeite/,
-        notWords: /battle royale|roboter|schiess/ },
-      { id: 'abenteuer', label: T('Abenteuer'), icon: '\ud83d\udc7b', words: /horror|abenteuer|erkunde|morder|geheimnis/, notWords: /fahre/ },
-      { id: 'apps', label: T('Apps'), icon: '\ud83d\udcf1', section: /\bapps\b/ }
-    ],
+    keywords: (window.blobiCats || {}).keywords || {},   // extra search words (blobi-grid.js)
+    categories: (window.blobiCats || {}).list || [],     // category filters: the list is in blobi-grid.js
     hintText: T('Tippe einen Namen oder w\u00e4hle eine Kategorie.'),
     mineTitle: T('Meine Spiele'),
     newSite: 'https://blobigames.nicepage.io/',   // "Zur neuen Seite" link; hidden on that site itself
@@ -224,17 +195,8 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
     return list;
   }
 
-  function plain(s) {
-    return clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\u00df/g, 'ss');
-  }
   function categoriesOf(g, slug) {
-    var text = plain([g.title, g.desc, CONFIG.keywords[slug] || ''].join(' ')), sec = plain(g.cat), isApp = /\bapps\b/.test(sec);
-    return CONFIG.categories.filter(function (c) {
-      if ((c.games || []).indexOf(slug) !== -1) return true;
-      if (isApp && c.id !== 'apps' && c.id !== 'minecraft') return false;    // apps are not games
-      if (c.notWords && c.notWords.test(text)) return false;
-      return !!((c.section && c.section.test(sec)) || (c.words && c.words.test(text)));
-    }).map(function (c) { return c.id; });
+    return window.blobiCats ? window.blobiCats.of(g.title, g.desc, g.cat, slug) : [];
   }
   function inCat(g) { return !catId || g.cats.indexOf(catId) !== -1; }
 
@@ -320,7 +282,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
   }
   function isShown(el) {
     for (var n = el; n && n !== document.documentElement; n = n.parentElement) {
-      if (getComputedStyle(n).display !== 'none') continue;
+      if (getComputedStyle(n).display !== 'none' || n.classList.contains('bg-store')) continue;   // bg-store: cards behind "show more"
       if (n.matches(SWITCHER) && !hiddenForDevice(n)) continue;
       return false;
     }

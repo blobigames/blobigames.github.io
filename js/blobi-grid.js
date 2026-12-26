@@ -152,11 +152,53 @@ window.blobiGridStarted = true;
 
 var me = document.currentScript;   // games.json and the pictures live next to this script's js/ folder
 var HOME = me && me.src ? new URL('../', me.src).href : 'https://blobigames.github.io/';
-var GAP = 20, COL_GAP = 19, RAIL = 174, RAIL_GAP = 13, MIN_COL = 230, COL = 260, MAX_COLS = 8;
+var GAP = 20, COL_GAP = 19, RAIL = 174, RAIL_GAP = 13, MIN_COL = 230, COL = 260, MAX_COLS = 8, PAGE = 30;
 var POPULAR = 'https://blobigames-games.blobigames.workers.dev/popular.json';
 var GAME_LINK = /blobigames\.short\.gy\/|blob-chat\.html|blobgpt\.vercel\.app/i;
 // inside the app: installed from app.html (phone/PC browser) or the Windows tray app (blobigames-app, adds BlobigamesApp/ to its user agent)
 var IN_APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || /BlobigamesApp\//.test(navigator.userAgent);
+
+// ---- categories, for the filter bar of each section and for the search (blobi-plus.js)
+// New games are sorted in by themselves: by their section (section), by words in name + description (words, minus notWords),
+// plus extra link ends (games). Texts are compared in lower case without accents (ü = u, ä = a, ö = o).
+// Category texts: T('Alle') T('Blobfisch') T('Shooter') T('Minecraft') T('Multiplayer') T('Autos') T('Sport') T('Geschick') T('Denken') T('Bauen & Farmen') T('Abenteuer') T('Apps')
+var KEYWORDS = {   // extra search words, by the end of the game's link
+      'c': 'schach',
+      'blobcraft': 'minecraft',
+      'dm': 'auto fahren',
+      'fnab': 'fnaf horror',
+      'blob-chat.html': 'chat',
+      'blob-gpt': 'ki ai chatbot',
+      'blobgpt.vercel.app': 'ki ai chatbot gpt'
+};
+var CATS = [
+      { id: 'blobfisch', label: 'Blobfisch', icon: '\ud83d\udc1f', section: /spiele von blobigames/, words: /blobfisch|blobfish/ },
+      { id: 'shooter', label: 'Shooter', icon: '\ud83d\udd2b', words: /schiess|shooter|waffe|panzer|pistole|bogen|sniper/,
+        notWords: /fussball|tore\b/, games: ['blobfish-surivors'] },
+      { id: 'minecraft', label: 'Minecraft', icon: '\u26cf\ufe0f', words: /minecraft|blobcraft/ },
+      { id: 'multiplayer', label: 'Multiplayer', icon: '\ud83d\udc65', words: /multiplayer|online|gegen andere|im team|bots und spieler|freunde|1v1/,
+        games: ['bs', 'mm', 'dti', 's'] },
+      { id: 'autos', label: 'Autos', icon: '\ud83c\udfce\ufe0f', words: /\bauto|\bfahr|rennen|motorrad|verfolgung|\bbike|\bdrive/,
+        notWords: /panzer|weiche autos/ },
+      { id: 'sport', label: 'Sport', icon: '\u26bd', words: /fussball|basketball|soccer|sport|tennis|golf|hockey/ },
+      { id: 'geschick', label: 'Geschick', icon: '\ud83e\udd98', words: /spring|hupf|klick|leertaste|schwing|\brolle\b|zerschneide|plattform|tippe|poppe|jump/,
+        games: ['ld', 'gs'] },
+      { id: 'denken', label: 'Denken', icon: '\ud83e\udde9', words: /puzzle|tetris|schach|chess|kombiniere|blocke|ratsel|2048|verteidig|spielfeld|quiz/ },
+      { id: 'bauen', label: 'Bauen & Farmen', icon: '\ud83c\udf31', words: /\bbaue|bauen|ernte|farm|garten|pflanz|sandkasten|sandbox|fabrik|grabe|verarbeite/,
+        notWords: /battle royale|roboter|schiess/ },
+      { id: 'abenteuer', label: 'Abenteuer', icon: '\ud83d\udc7b', words: /horror|abenteuer|erkunde|morder|geheimnis/, notWords: /fahre/ },
+      { id: 'apps', label: 'Apps', icon: '\ud83d\udcf1', section: /\bapps\b/ }
+];
+function plain(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\u00df/g, 'ss').replace(/\s+/g, ' ').trim(); }
+window.blobiCats = { list: CATS, keywords: KEYWORDS, of: function (title, desc, section, slug) {
+  var text = plain([title, desc, KEYWORDS[slug] || ''].join(' ')), sec = plain(section), isApp = /\bapps\b/.test(sec);
+  return CATS.filter(function (c) {
+    if ((c.games || []).indexOf(slug) !== -1) return true;
+    if (isApp && c.id !== 'apps' && c.id !== 'minecraft') return false;    // apps are not games
+    if (c.notWords && c.notWords.test(text)) return false;
+    return !!((c.section && c.section.test(sec)) || (c.words && c.words.test(text)));
+  }).map(function (c) { return c.id; });
+} };
 
 var css = document.createElement('style');
 css.textContent = [
@@ -225,9 +267,17 @@ css.textContent = [
   '.bg-offname { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 3px; border-radius: 999px; background: rgba(255, 255, 255, .85); color: #77606a; font: 13px/1.3 Roboto, sans-serif }',
   '.bg-offname img { flex: none; width: 34px; height: 24px; border-radius: 999px; object-fit: cover; filter: grayscale(1); opacity: .7 }',
   '.bg-off .bg-pic, .bg-off .bg-tag, .bg-off .bg-btn, .bg-off .bg-dl { filter: grayscale(1); opacity: .45; pointer-events: none }',   /* app offline: game not saved (picture with its labels + heart, tags, button) */
+  /* category bar of each section: one white bar split into fields, the chosen one dark; "show more" button in the same style */
+  '.bg-cats { display: flex; gap: 1px; margin: 0 0 ' + GAP + 'px; overflow-x: auto; border: 1px solid #c4c7ce; border-radius: 8px; background: #c4c7ce; scrollbar-width: thin }',
+  '.bg-cats button { flex: 1 0 auto; margin: 0; padding: 11px 13px; border: 0; border-radius: 0; background: #fff; color: #24242b; font: 600 14px/1.2 Roboto, Arial, sans-serif; letter-spacing: normal; text-transform: none; white-space: nowrap; cursor: pointer }',
+  '.bg-cats button:hover { background: #eceef2 } .bg-cats button[aria-pressed="true"] { background: #24242b; color: #fff }',
+  '.bg-cats button:focus-visible { outline: 2px solid #e8508f; outline-offset: -4px }',
+  '.bg-more { display: block; margin: 24px auto 0; padding: 11px 30px; border: 1px solid #24242b; border-radius: 8px; background: #fff; color: #24242b; font: 600 15px/1.2 Roboto, Arial, sans-serif; cursor: pointer }',
+  '.bg-more:hover { background: #24242b; color: #fff }',
+  '.bg-store, .bg-cats[hidden], .bg-more[hidden] { display: none }',   /* store: cards not shown now (the search still reads them) */
   /* Featured row on top of each slide/tab's games */
   '.bg-main { flex: 1; min-width: 0 }',
-  '.bg-featured { max-width: 978px; margin: 0 auto ' + GAP + 'px; padding: 10px 12px 12px; border-radius: 14px; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 2px #ffc2d1 inset }',
+  '.bg-featured { margin: 0 0 ' + GAP + 'px; padding: 10px 12px 12px; border-radius: 14px; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 2px #ffc2d1 inset }',
   '.bg-flabel { margin: 0 0 8px 2px; font: 700 13px/1.2 Roboto, sans-serif; letter-spacing: 1.5px; text-transform: uppercase; color: #b0124c }',
   '.bg-frow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }',
   '.bg-frow .bg-card { display: flex; flex-direction: column } .bg-frow .bg-box { flex: 1; display: flex; flex-direction: column; align-items: flex-start } .bg-frow .bg-btn { margin-top: auto !important } .bg-frow p.bg-text { margin-bottom: 8px }',   /* auto margin drops the 8px gap above the button */
@@ -320,7 +370,7 @@ function ad(x) {
   return a;
 }
 
-// Put the cards into columns: each card goes into the column that is shortest right now
+// Put the cards where they belong: Featured row, columns (each card into the one that is shortest), or the store
 function layout(w) {
   var width = w.wrap.clientWidth;
   if (!width) return;                              // hidden (other slide/tab): done when it is shown
@@ -330,16 +380,34 @@ function layout(w) {
   var n = window.innerWidth < 576 ? 2 : Math.max(2, Math.min(MAX_COLS, Math.max(Math.min(3, fit(MIN_COL)), fit(COL))));
   if (w.n === n && w.gw === gw) return;
   w.n = n; w.gw = gw;
+  var list = w.cards.filter(function (c) {
+    return !(w.offline && c.classList.contains('bg-off')) && (!w.cat || c.bgCats.indexOf(w.cat) >= 0);
+  });
+  // Featured row: one card per column (at least 3, at most half the section); not while filtered or offline
+  var picks = [], daily = w.daily.length;
+  if (!w.cat && !w.offline) {
+    var count = daily ? Math.max(3, Math.min(n, Math.floor(w.cards.length / 2))) : 0;
+    picks = w.tops.concat(w.daily).slice(0, Math.max(count, w.tops.length));
+    w.row.style.gridTemplateColumns = 'repeat(' + (daily ? Math.max(3, count) : Math.max(3, n)) + ', minmax(0, 1fr))';
+  }
+  var rest = list.filter(function (c) { return picks.indexOf(c) < 0; });
+  var page = w.offline ? rest : rest.slice(0, w.shown);
+  w.cards.forEach(function (c) { if (picks.indexOf(c) < 0 && page.indexOf(c) < 0) w.store.appendChild(c); });
+  w.featured.hidden = !picks.length;
+  picks.forEach(function (c) { w.row.appendChild(c); });
+  w.more.hidden = page.length >= rest.length;
+  w.more.textContent = T('Mehr anzeigen ({n})').replace('{n}', rest.length - page.length);
+  if (w.cats) w.cats.hidden = !!w.offline;
   var cols = [], tall = [];
   w.grid.textContent = '';
   for (var i = 0; i < n; i++) { cols.push(el('div', 'bg-col', w.grid)); tall.push(0); }
   // new games stay in the left 1-2 columns; the others go anywhere, so they fill the right first and then below the new ones
   var isFresh = function (c) { return isNew(c.bgGame); };
-  var left = Math.min(w.cards.filter(isFresh).length, n >= 4 ? 2 : 1), gap = window.innerWidth < 576 ? 10 : GAP;
+  var left = Math.min(page.filter(isFresh).length, n >= 4 ? 2 : 1), gap = window.innerWidth < 576 ? 10 : GAP;
   // heights read once while all are in one column: reading them card by card gets slow with hundreds of games
-  w.cards.forEach(function (c) { cols[0].appendChild(c); });
-  var heights = w.cards.map(function (c) { return c.offsetHeight; });
-  w.cards.forEach(function (c, k) {
+  page.forEach(function (c) { cols[0].appendChild(c); });
+  var heights = page.map(function (c) { return c.offsetHeight; });
+  page.forEach(function (c, k) {
     var best = 0, most = isFresh(c) ? left : n;
     for (var j = 1; j < most; j++) if (tall[j] < tall[best]) best = j;
     cols[best].appendChild(c);
@@ -380,23 +448,23 @@ function tagsOf(g, won) {
   return t;
 }
 
-// Featured: 3 of the section's less clicked games (lower half of the last 30 days; no NEU/HOT/FAVORIT),
-// a different 3 every day (the same for everyone)
+// Featured: up to MAX_COLS of the section's less clicked games (lower half of the last 30 days; no NEU/HOT/FAVORIT),
+// moving on by 3 every day (the same for everyone)
 function featured(sec, games, pop, won) {
   var pool = games.filter(function (g) { return !isNew(g) && !isTop(g) && !won[g.link]; });
   if (pool.length < 6) return [];                   // too few to turn: no Featured row
   if (pop && pop.month) {
     var low = pool.slice().sort(function (a, b) { return clicks(pop, 'month', a) - clicks(pop, 'month', b); })
-      .slice(0, Math.max(3, Math.ceil(pool.length / 2)));
+      .slice(0, Math.max(MAX_COLS, Math.ceil(pool.length / 2)));
     pool = sec.games.filter(function (g) { return low.indexOf(g) >= 0; });   // games.json order, so the daily turn is steady
   }
   var d = new Date(), day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), out = [];
-  for (var k = 0; k < 3; k++) out.push(pool[(day * 3 + k) % pool.length]);
+  for (var k = 0; k < Math.min(MAX_COLS, pool.length); k++) out.push(pool[(day * 3 + k) % pool.length]);
   return out;
 }
 
 function build(host, sec, opts) {
-  var wrap = el('div', 'bg-wrap'), w = { wrap: wrap, rails: opts.rails, n: 0, gw: 0 };
+  var wrap = el('div', 'bg-wrap'), w = { wrap: wrap, rails: opts.rails, n: 0, gw: 0, cat: '', shown: PAGE };
   var left = el('div', 'bg-rail', wrap), main = el('div', 'bg-main', wrap);
   var right = el('div', 'bg-rail', wrap);
   if (opts.rails) {
@@ -404,26 +472,58 @@ function build(host, sec, opts) {
     (sec.adsRight || []).forEach(function (x) { right.appendChild(ad(x)); });
   }
   var games = ordered(sec.games, opts.pop).filter(function (g) { return !opts.phone || g.phone !== false; });
-  // Featured row on top of this slide/tab's games (sections with "awards": false, like the apps, have none)
-  var picks = sec.awards === false ? [] : featured(sec, games, opts.pop, opts.won);
-  var tops = games.filter(isTop);                   // "tag":"top" games take the first places of this row (in every section)
-  picks = tops.concat(picks.slice(0, Math.max(0, 3 - tops.length)));
-  if (picks.length) {
-    var f = el('div', 'bg-featured', main);
-    el('div', 'bg-flabel', f).textContent = T('Featured');
-    var row = el('div', 'bg-frow', f);
-    picks.forEach(function (g) {
-      var c = row.appendChild(card(g, sec, opts.first, tagsOf(g, opts.won), opts.phone)), p = c.querySelector('p.bg-text');
-      if (p) p.title = p.textContent;               // the text is cut to 2 lines here
+  // Featured row on top of this slide/tab's games (sections with "awards": false, like the apps, have no daily picks)
+  var daily = sec.awards === false ? [] : featured(sec, games, opts.pop, opts.won);
+  var cards = games.map(function (g, i) {
+    var c = card(g, sec, opts.first && (i < MAX_COLS || daily.indexOf(g) >= 0), tagsOf(g, opts.won), opts.phone);
+    c.bgCats = window.blobiCats.of(g.name, g.text, sec.title, g.link.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop().toLowerCase());
+    var p = c.querySelector('p.bg-text'); if (p) p.title = p.textContent;   // cut to 2 lines in the Featured row
+    return c;
+  });
+  w.cards = cards;
+  w.tops = cards.filter(function (c) { return isTop(c.bgGame); });     // "tag":"top": first places of the row
+  w.daily = daily.map(function (g) { return cards[games.indexOf(g)]; });
+  // category bar: only categories that pick out part of this section
+  var found = CATS.filter(function (cat) {
+    var k = cards.filter(function (c) { return c.bgCats.indexOf(cat.id) >= 0; }).length;
+    return k && k < cards.length;
+  });
+  if (found.length) {
+    w.cats = el('div', 'bg-cats', main);
+    w.cats.setAttribute('role', 'group');
+    w.cats.setAttribute('aria-label', T('Kategorien'));
+    [{ id: '', label: 'Alle' }].concat(found).forEach(function (cat) {
+      var b = el('button', '', w.cats);
+      b.type = 'button';
+      b.textContent = T(cat.label);
+      b.setAttribute('aria-pressed', cat.id ? 'false' : 'true');
+      b.onclick = function () {
+        w.cat = cat.id; w.shown = PAGE;
+        slice(w.cats.children).forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        redraw(w);
+      };
     });
-    games = games.filter(function (g) { return picks.indexOf(g) < 0; });   // not twice on the same slide
   }
+  w.featured = el('div', 'bg-featured', main);
+  el('div', 'bg-flabel', w.featured).textContent = T('Featured');
+  w.row = el('div', 'bg-frow', w.featured);
+  w.featured.hidden = true;                        // filled by layout()
   w.grid = el('div', 'bg-grid', main);
-  w.cards = games.map(function (g, i) { return card(g, sec, opts.first && i < MAX_COLS, tagsOf(g, opts.won), opts.phone); });
-  var col = el('div', 'bg-col', w.grid);           // in the page right away (search + tour read them); sorted into columns once visible
-  w.cards.forEach(function (c) { col.appendChild(c); });
+  var col = el('div', 'bg-col', w.grid);           // in the page right away (search + tour read them); sorted out once visible
+  cards.forEach(function (c) { col.appendChild(c); });
+  w.more = el('button', 'bg-more', main);
+  w.more.type = 'button';
+  w.more.hidden = true;
+  w.more.onclick = function () { w.shown += PAGE; redraw(w); };
+  w.store = el('div', 'bg-store', main);
   host.appendChild(wrap);
   return w;
+}
+function redraw(w) {
+  var y = window.pageYOffset;
+  w.n = 0;
+  relayoutAll();
+  window.scrollTo({ top: y, behavior: 'instant' });   // the browser must not follow the moved button down
 }
 function unlock(e, stop) {                          // fixed heights from the old layout -> grow with the cards
   for (; e && e !== stop; e = e.parentElement) { e.style.minHeight = '0'; e.style.height = 'auto'; }
@@ -571,32 +671,26 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   var inApp = IN_APP;
   // Windows tray app (site-preload.js): other sites' games with "download" in games.json can be saved there by playing them once
   var APP = window.blobiApp;
-  // offline: the grid shows only the playable games (Featured ones too) under a count; the others fold into a list of small pictures + names.
-  // Back online everything returns from w.allCards / w.featCards.
+  // offline: the grid shows only the playable games under a count; the others fold into a list of small pictures + names.
   var compact = function () {
     var offline = !navigator.onLine, changed = false;
     document.documentElement.classList.toggle('bg-offline', offline);
     allWraps.forEach(function (w) {
-      var f = w.wrap.querySelector('.bg-featured'), row = f && f.querySelector('.bg-frow'), main = w.grid.parentNode;
-      w.allCards = w.allCards || w.cards;
-      w.featCards = w.featCards || (row ? slice(row.children) : []);
-      var isOff = function (c) { return c.classList.contains('bg-off'); };
-      var both = w.featCards.concat(w.allCards), off = offline ? both.filter(isOff) : [], sig = offline + '/' + off.length;
+      var main = w.grid.parentNode, off = offline ? w.cards.filter(function (c) { return c.classList.contains('bg-off'); }) : [];
+      var sig = offline + '/' + off.length, playable = w.cards.length - off.length;
       if (sig === w.sig) return;
-      w.sig = sig; w.n = 0; changed = true;
-      w.cards = offline ? both.filter(function (c) { return !isOff(c); }) : w.allCards;
-      if (f) { f.hidden = offline; if (!offline) w.featCards.forEach(function (c) { row.appendChild(c); }); }
+      w.sig = sig; w.n = 0; w.offline = offline; changed = true;
       if (w.offHead) w.offHead.remove();
       if (w.offList) w.offList.remove();
       w.offHead = w.offList = null;
       if (!offline) return;
-      w.offHead = el('div', w.cards.length ? 'bg-offhead' : 'bg-offempty');
+      w.offHead = el('div', playable ? 'bg-offhead' : 'bg-offempty');
       main.insertBefore(w.offHead, w.grid);
-      if (!w.cards.length) w.offHead.textContent = T('Ohne Internet ist hier nichts spielbar.');
-      else { el('span', '', w.offHead).textContent = T('Ohne Internet spielbar'); el('span', 'bg-offn', w.offHead).textContent = w.cards.length; }
+      if (!playable) w.offHead.textContent = T('Ohne Internet ist hier nichts spielbar.');
+      else { el('span', '', w.offHead).textContent = T('Ohne Internet spielbar'); el('span', 'bg-offn', w.offHead).textContent = playable; }
       if (!off.length) return;
       w.offList = el('details', 'bg-offlist', main);
-      w.offList.open = !w.cards.length;
+      w.offList.open = !playable;
       var sum = el('summary', '', w.offList), chips = el('div', 'bg-offchips', w.offList);
       el('span', '', sum).textContent = T('Brauchen Internet');
       el('span', 'bg-offn', sum).textContent = off.length;
@@ -612,7 +706,6 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   var mark = function () {
     var appSaved = APP ? APP.saved() : [];
     var cards = slice(document.querySelectorAll('.bg-card'));
-    allWraps.forEach(function (w) { (w.allCards || []).forEach(function (c) { if (cards.indexOf(c) < 0) cards.push(c); }); });   // + the ones compact() took out of the page
     Promise.all(cards.map(function (c) {
       var g = c.bgGame, off = g && g.offline && g.offline.indexOf(GAME_HOST) === 0 && g.offline;
       if (!g) return;
