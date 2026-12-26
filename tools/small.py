@@ -2,8 +2,9 @@
 # The cards load these (the originals are up to 4 MB). Runs by itself on github.com after every change
 # (.github/workflows/small-pictures.yml); a missing copy is fine, the card then loads the original.
 # Also writes images/small/sizes.json (width x height of every picture), so the cards know their height before the pictures load.
+# And images/small/added.json: the day each game first appeared; its card is NEU for two weeks from then.
 # By hand: pip install pillow, then: python tools/small.py
-import json, os
+import datetime, json, os
 from PIL import Image, ImageSequence
 
 GAME_W, AD_W = 640, 360          # cards are at most ~400 px wide, ads 174 px (x2 for sharp screens)
@@ -31,9 +32,19 @@ def make(src, width):
     return True
 
 
+def stamp(data, path='images/small/added.json'):
+    added = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+    for s in data['sections']:
+        for g in s['games']:
+            added.setdefault(g['link'], datetime.date.today().isoformat())
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(added, f, indent=0)
+
+
 if __name__ == '__main__':
     os.makedirs('images/small', exist_ok=True)
     data = json.load(open('games.json', encoding='utf-8'))
+    stamp(data)
     jobs = {}
     for s in data['sections']:
         for g in s['games']:

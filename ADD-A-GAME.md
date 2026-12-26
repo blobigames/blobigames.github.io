@@ -14,7 +14,7 @@ shortest column). You never need to move cards by hand, and you don't need Nicep
    the new game should appear, and change it (the order is mostly automatic, see "Order and tags" below):
 
    ```json
-   {"name":"My Game","link":"https://blobigames.short.gy/mygame","image":"images/my-game.jpg","text":"Short description in Swiss German (ss, never ß).","tag":"neu"},
+   {"name":"My Game","link":"https://blobigames.short.gy/mygame","image":"images/my-game.jpg","text":"Short description in Swiss German (ss, never ß)."},
    ```
 
    Every line ends with a comma, **except the last line of a list**. Text goes in "double quotes".
@@ -30,7 +30,7 @@ shortest column). You never need to move cards by hand, and you don't need Nicep
 | `link` | yes | Where the picture and the button go |
 | `image` | yes | Picture, e.g. `images/my-game.jpg` |
 | `text` | yes | Description (used by the search and for the categories) |
-| `tag` | no | `"neu"`: red NEU tag, and the game moves to the front. Remove it when the game is no longer new. `"neu-top"`: the same NEU tag, but the game goes before the other NEU games (for a game added after a big update). |
+| `tag` | no | `"top"`: for seasonal games and such. The game sits at the very top of its section (in the Featured row, above everything). Remove it when the season is over. Any other word shows as an extra label. NEU, HOT and FAVORIT are automatic, do not write them here. |
 | `format` | no | `"4:3"` or `"1:1"` (square) for a taller picture. Without it the picture is 16:10 and the edges are cut. |
 | `scratch` | no | `true` shows the yellow MADE WITH SCRATCH label (PC and tablet) |
 | `phone` | no | `false` = not shown on phones and tablets (games that need a keyboard or mouse). These games also never get HOT/FAVORIT on phones. |
@@ -44,7 +44,10 @@ then "Andere Spiele", then "Apps von Blobigames". Ads per section are in `adsLef
 
 ## Order and tags (automatic)
 
-- **NEU games first**: those with `"tag":"neu-top"`, then those with `"tag":"neu"`, then all others.
+- **NEU is automatic.** The "Check games.json" and "Small pictures" actions run after your commit; "Small pictures" writes the day a new game
+  first appeared into `images/small/added.json` (by its link). First week: NEU, before all other games ("neu-top"). Second week: NEU, behind those.
+  After that the tag goes away. To change a date, edit that file. A changed link counts as a new game.
+- **Columns**: NEU games sit in the left column (the left 2 on wide screens); the others fill the rest and continue below them.
 - Inside each group and inside the rest: the games **clicked most in the last 30 days** come first.
   Same number of clicks = the order in `games.json`.
 - **HOT** (orange): the 2 most clicked games of the **last 7 days**.

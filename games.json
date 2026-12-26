@@ -39,12 +39,12 @@
         {"image":"images/ad-scootit.gif","link":"https://referral-blobigames.short.gy/scootit"}
       ],
       "games": [
-        {"name":"Scary Maze","link":"https://blobigames.short.gy/scary-maze","image":"images/scary-maze.jpg","text":"Führe den Punkt durch das Labyrinth, ohne die Wände zu berühren. Starke Nerven nötig!","tag":"neu-top","phone":false},
-        {"name":"Car Machines","link":"https://blobigames.short.gy/car-machines","image":"images/car-machines.jpg","text":"Baue dein eigenes Fahrzeug und fahre damit durch Abenteuer und Arena-Kämpfe!","tag":"neu-top"},
-        {"name":"Jelly Run","link":"https://blobigames.short.gy/jelly-run","image":"images/jelly-run.jpg","text":"Sammle Wackelpudding-Würfel mit gleichen Zahlen und erreiche die 2048!","tag":"neu-top"},
-        {"name":"Cookie Clicker","link":"https://blobigames.short.gy/cookie-clicker","image":"images/cookie-clicker.jpg","text":"Klicke auf den Keks, backe Millionen und baue dein Keks-Imperium auf!","tag":"neu-top"},
-        {"name":"Santa vs Thief","link":"https://blobigames.short.gy/santa-vs-thief","image":"images/santa-vs-thief.jpg","text":"Weihnachts-Knobelspiel: Stelle mit Santa und seinen Helfern den Dieb, bevor er mit den Geschenken entkommt!","tag":"neu-top"},
-        {"name":"Bad Piggies","link":"https://blobigames.short.gy/bp","image":"images/bad_piggies.jpg","text":"Baue verrückte Fahrzeuge aus Kisten, Rädern und Raketen und bringe die Schweine ans Ziel!","tag":"neu","download":true},
+        {"name":"Scary Maze","link":"https://blobigames.short.gy/scary-maze","image":"images/scary-maze.jpg","text":"Führe den Punkt durch das Labyrinth, ohne die Wände zu berühren. Starke Nerven nötig!","phone":false},
+        {"name":"Car Machines","link":"https://blobigames.short.gy/car-machines","image":"images/car-machines.jpg","text":"Baue dein eigenes Fahrzeug und fahre damit durch Abenteuer und Arena-Kämpfe!"},
+        {"name":"Jelly Run","link":"https://blobigames.short.gy/jelly-run","image":"images/jelly-run.jpg","text":"Sammle Wackelpudding-Würfel mit gleichen Zahlen und erreiche die 2048!"},
+        {"name":"Cookie Clicker","link":"https://blobigames.short.gy/cookie-clicker","image":"images/cookie-clicker.jpg","text":"Klicke auf den Keks, backe Millionen und baue dein Keks-Imperium auf!"},
+        {"name":"Santa vs Thief","link":"https://blobigames.short.gy/santa-vs-thief","image":"images/santa-vs-thief.jpg","text":"Weihnachts-Knobelspiel: Stelle mit Santa und seinen Helfern den Dieb, bevor er mit den Geschenken entkommt!"},
+        {"name":"Bad Piggies","link":"https://blobigames.short.gy/bp","image":"images/bad_piggies.jpg","text":"Baue verrückte Fahrzeuge aus Kisten, Rädern und Raketen und bringe die Schweine ans Ziel!","download":true},
         {"name":"Growden.io","link":"https://blobigames.short.gy/gio","image":"images/growden-io.jpg","text":"Pflanze, ernte und erweitere deinen Garten im Multiplayer!"},
         {"name":"1v1.LOL","link":"https://blobigames.short.gy/1v1","image":"images/1v1-lol.jpg","text":"Baue und schiesse im Battle Royale, 1v1 oder Zone Wars!"},
         {"name":"Clash of Armour","link":"https://blobigames.short.gy/coa","image":"images/clash-of-armour.jpg","text":"Steuere deinen Panzer und besiege gegnerische Panzer!","download":true},
@@ -100,8 +100,8 @@
         {"name":"BlobGPT 2 Pro","link":"https://blobgpt.vercel.app/","image":"images/blobgpt-2-pro.png","text":"Offizielle Blobigames-KI"},
         {"name":"Blob-Chat","link":"blob-chat.html","image":"images/blob-chat.png","text":"Chatte mit anderen Blobigames-Benutzern!"},
         {"name":"Blobersetzer","link":"https://blobigames.short.gy/blobersetzer","image":"images/blobersetzer.jpg","text":"Übersetze Texte in die Blob-Sprache und zurück – oder in andere Sprachen!"},
-        {"name":"Blobi Love Tester","tag":"neu","link":"https://blobigames.short.gy/blobi-love-tester","image":"images/blobi-love-tester.png","text":"Passen zwei Namen zusammen?"},
-        {"name":"Blobsapp","tag":"neu","link":"https://blobigames.short.gy/blobsapp","image":"images/blobsapp.png","text":"WhatsApp in Blobfisch-Form"}
+        {"name":"Blobi Love Tester","link":"https://blobigames.short.gy/blobi-love-tester","image":"images/blobi-love-tester.png","text":"Passen zwei Namen zusammen?"},
+        {"name":"Blobsapp","link":"https://blobigames.short.gy/blobsapp","image":"images/blobsapp.png","text":"WhatsApp in Blobfisch-Form"}
         
       ]
     }

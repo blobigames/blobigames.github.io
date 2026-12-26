@@ -152,7 +152,7 @@ window.blobiGridStarted = true;
 
 var me = document.currentScript;   // games.json and the pictures live next to this script's js/ folder
 var HOME = me && me.src ? new URL('../', me.src).href : 'https://blobigames.github.io/';
-var GAP = 20, COL_GAP = 19, RAIL = 174, RAIL_GAP = 13, MIN_COL = 230;
+var GAP = 20, COL_GAP = 19, RAIL = 174, RAIL_GAP = 13, MIN_COL = 230, COL = 260, MAX_COLS = 8;
 var POPULAR = 'https://blobigames-games.blobigames.workers.dev/popular.json';
 var GAME_LINK = /blobigames\.short\.gy\/|blob-chat\.html|blobgpt\.vercel\.app/i;
 // inside the app: installed from app.html (phone/PC browser) or the Windows tray app (blobigames-app, adds BlobigamesApp/ to its user agent)
@@ -165,7 +165,7 @@ css.textContent = [
   /* while loading: hide the old cards so they don't flash */
   '.bg-loading .u-carousel-item .u-sheet > :not(h1):not([href^="#"]):not(.bg-wrap), .bg-loading .u-tab-pane .u-container-layout > :not(.bg-wrap) { visibility: hidden }',
   '.bg-wrap { position: relative; box-sizing: border-box; display: flex; align-items: flex-start; gap: ' + RAIL_GAP + 'px; margin: 20px auto 40px; text-align: left }',
-  '.u-carousel .bg-wrap { width: min(' + (3 * 310 + 2 * COL_GAP + 2 * (RAIL + RAIL_GAP)) + 'px, calc(100vw - 40px)); margin-left: 50%; transform: translateX(-50%) }',
+  '.u-carousel .bg-wrap { width: min(' + (MAX_COLS * 310 + (MAX_COLS - 1) * COL_GAP + 2 * (RAIL + RAIL_GAP)) + 'px, calc(100vw - 40px)); margin-left: 50%; transform: translateX(-50%) }',
   '.u-tab-pane .bg-wrap { width: 100%; margin: 12px 0 24px }',
   '.u-tabs > .u-tab-list > li { display: flex } .u-tabs > .u-tab-list > li > .u-tab-link { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center }',   // all tabs as tall as the longest label (2-3 lines in Ukrainian), label centred, active pink fills the tab
   '.u-carousel .bg-wrap { margin-top: 36px }',
@@ -227,7 +227,7 @@ css.textContent = [
   '.bg-off .bg-pic, .bg-off .bg-tag, .bg-off .bg-btn, .bg-off .bg-dl { filter: grayscale(1); opacity: .45; pointer-events: none }',   /* app offline: game not saved (picture with its labels + heart, tags, button) */
   /* Featured row on top of each slide/tab's games */
   '.bg-main { flex: 1; min-width: 0 }',
-  '.bg-featured { margin: 0 0 ' + GAP + 'px; padding: 10px 12px 12px; border-radius: 14px; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 2px #ffc2d1 inset }',
+  '.bg-featured { max-width: 978px; margin: 0 auto ' + GAP + 'px; padding: 10px 12px 12px; border-radius: 14px; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 2px #ffc2d1 inset }',
   '.bg-flabel { margin: 0 0 8px 2px; font: 700 13px/1.2 Roboto, sans-serif; letter-spacing: 1.5px; text-transform: uppercase; color: #b0124c }',
   '.bg-frow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }',
   '.bg-frow .bg-card { display: flex; flex-direction: column } .bg-frow .bg-box { flex: 1; display: flex; flex-direction: column; align-items: flex-start } .bg-frow .bg-btn { margin-top: auto !important } .bg-frow p.bg-text { margin-bottom: 8px }',   /* auto margin drops the 8px gap above the button */
@@ -325,25 +325,35 @@ function layout(w) {
   var width = w.wrap.clientWidth;
   if (!width) return;                              // hidden (other slide/tab): done when it is shown
   if (w.rails) w.wrap.classList.toggle('bg-rails', width - 2 * (RAIL + RAIL_GAP) >= 3 * MIN_COL);
-  var gw = w.grid.clientWidth, n = window.innerWidth < 576 ? 2 : Math.max(2, Math.min(3, Math.floor((gw + COL_GAP) / (MIN_COL + COL_GAP))));
+  var gw = w.grid.clientWidth, fit = function (min) { return Math.floor((gw + COL_GAP) / (min + COL_GAP)); };
+  // 2-3 columns from MIN_COL; a 4th and more only while the cards stay COL wide
+  var n = window.innerWidth < 576 ? 2 : Math.max(2, Math.min(MAX_COLS, Math.max(Math.min(3, fit(MIN_COL)), fit(COL))));
   if (w.n === n && w.gw === gw) return;
   w.n = n; w.gw = gw;
-  var cols = [];
+  var cols = [], tall = [];
   w.grid.textContent = '';
-  for (var i = 0; i < n; i++) cols.push(el('div', 'bg-col', w.grid));
-  w.cards.forEach(function (c) {
-    var best = cols[0];
-    cols.forEach(function (col) { if (col.offsetHeight < best.offsetHeight) best = col; });
-    best.appendChild(c);
+  for (var i = 0; i < n; i++) { cols.push(el('div', 'bg-col', w.grid)); tall.push(0); }
+  // new games stay in the left 1-2 columns; the others go anywhere, so they fill the right first and then below the new ones
+  var isFresh = function (c) { return isNew(c.bgGame); };
+  var left = Math.min(w.cards.filter(isFresh).length, n >= 4 ? 2 : 1), gap = window.innerWidth < 576 ? 10 : GAP;
+  // heights read once while all are in one column: reading them card by card gets slow with hundreds of games
+  w.cards.forEach(function (c) { cols[0].appendChild(c); });
+  var heights = w.cards.map(function (c) { return c.offsetHeight; });
+  w.cards.forEach(function (c, k) {
+    var best = 0, most = isFresh(c) ? left : n;
+    for (var j = 1; j < most; j++) if (tall[j] < tall[best]) best = j;
+    cols[best].appendChild(c);
+    tall[best] += heights[k] + gap;
   });
 }
 
 // ---- order + automatic tags from the click counts
 function key(link) { return /short\.gy\//i.test(link) ? link.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop().toLowerCase() : ''; }
 function clicks(pop, period, g) { return (pop && pop[period] && pop[period][key(g.link)]) || 0; }
-// "neu-top" looks like NEU but goes before the other NEU games (a game added after a big update)
-function newRank(g) { return { 'neu-top': 2, neu: 1 }[String(g.tag || '').toLowerCase()] || 0; }
+// by the day the game first appeared (images/small/added.json): first week 2 ("neu-top", before the others), second week 1, then old
+function newRank(g) { var days = (Date.now() - Date.parse(ADDED[g.link])) / 864e5; return days < 7 ? 2 : days < 14 ? 1 : 0; }
 function isNew(g) { return newRank(g) > 0; }
+function isTop(g) { return /^top$/i.test(g.tag); }   // seasonal games: above everything in their section, no label
 // NEU-top first, then NEU, then most clicks in 30 days; same count keeps the order of games.json
 function ordered(games, pop) {
   return games.map(function (g, i) { return { g: g, i: i }; }).sort(function (a, b) {
@@ -364,7 +374,8 @@ function awards(secs, pop, phone) {
 }
 function tagsOf(g, won) {
   var t = [];
-  if (g.tag && !/^(hot|favorit)$/i.test(g.tag)) t.push(isNew(g) ? 'Neu' : g.tag);
+  if (isNew(g)) t.push('Neu');
+  if (g.tag && !/^(hot|favorit|neu|neu-top|top)$/i.test(g.tag)) t.push(g.tag);
   if (won[g.link]) t.push(won[g.link]);
   return t;
 }
@@ -372,7 +383,7 @@ function tagsOf(g, won) {
 // Featured: 3 of the section's less clicked games (lower half of the last 30 days; no NEU/HOT/FAVORIT),
 // a different 3 every day (the same for everyone)
 function featured(sec, games, pop, won) {
-  var pool = games.filter(function (g) { return !isNew(g) && !won[g.link]; });
+  var pool = games.filter(function (g) { return !isNew(g) && !isTop(g) && !won[g.link]; });
   if (pool.length < 6) return [];                   // too few to turn: no Featured row
   if (pop && pop.month) {
     var low = pool.slice().sort(function (a, b) { return clicks(pop, 'month', a) - clicks(pop, 'month', b); })
@@ -395,18 +406,20 @@ function build(host, sec, opts) {
   var games = ordered(sec.games, opts.pop).filter(function (g) { return !opts.phone || g.phone !== false; });
   // Featured row on top of this slide/tab's games (sections with "awards": false, like the apps, have none)
   var picks = sec.awards === false ? [] : featured(sec, games, opts.pop, opts.won);
+  var tops = games.filter(isTop);                   // "tag":"top" games take the first places of this row (in every section)
+  picks = tops.concat(picks.slice(0, Math.max(0, 3 - tops.length)));
   if (picks.length) {
     var f = el('div', 'bg-featured', main);
     el('div', 'bg-flabel', f).textContent = T('Featured');
     var row = el('div', 'bg-frow', f);
     picks.forEach(function (g) {
-      var c = row.appendChild(card(g, sec, opts.first, tagsOf(g, {}), opts.phone)), p = c.querySelector('p.bg-text');
+      var c = row.appendChild(card(g, sec, opts.first, tagsOf(g, opts.won), opts.phone)), p = c.querySelector('p.bg-text');
       if (p) p.title = p.textContent;               // the text is cut to 2 lines here
     });
     games = games.filter(function (g) { return picks.indexOf(g) < 0; });   // not twice on the same slide
   }
   w.grid = el('div', 'bg-grid', main);
-  w.cards = games.map(function (g, i) { return card(g, sec, opts.first && i < 6, tagsOf(g, opts.won), opts.phone); });
+  w.cards = games.map(function (g, i) { return card(g, sec, opts.first && i < MAX_COLS, tagsOf(g, opts.won), opts.phone); });
   var col = el('div', 'bg-col', w.grid);           // in the page right away (search + tour read them); sorted into columns once visible
   w.cards.forEach(function (c) { col.appendChild(c); });
   host.appendChild(wrap);
@@ -520,7 +533,9 @@ function render(data, pop) {
 }
 
 // the loader in the page head may have started these already (blocked github.io: fetch again from this script's host)
-var SIZES = {};
+var SIZES = {}, ADDED = {};
+var addedReq = fetch(HOME + 'images/small/added.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })
+  .then(function (a) { ADDED = a || {}; }, function () {});
 var sizesReq = (window.blobiSizesReq || Promise.reject()).catch(function () {
   return fetch(HOME + 'images/small/sizes.json').then(function (r) { return r.json(); });
 }).then(function (s) { SIZES = s || {}; }, function () {});
@@ -538,7 +553,7 @@ var popReq = Promise.race([
   window.blobiPopularReq || fetch(POPULAR).then(function (r) { return r.json(); }).catch(function () { return null; }),
   new Promise(function (ok) { setTimeout(ok, 1500, null); })   // the Worker answers from its cache in ~0.2 s
 ]);
-var done = Promise.all([dataReq, domReady, popReq, sizesReq]).then(function (r) { render(r[0], r[2]); })
+var done = Promise.all([dataReq, domReady, popReq, sizesReq, addedReq]).then(function (r) { render(r[0], r[2]); })
   .catch(function (e) { if (window.console) console.warn('blobi-grid: keeping the old cards', e); })
   .then(function () { document.documentElement.classList.remove('bg-loading'); });
 // the loader in the page head may already have promised blobiGridReady to the search and the tour
