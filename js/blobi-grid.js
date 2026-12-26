@@ -532,8 +532,22 @@ function unlock(e, stop) {                          // fixed heights from the ol
 }
 
 var allWraps = [], relayoutAll = function () {};   // for the app part at the end
+// the pictures of all slides are fetched and unpacked ahead (after the page is there), so sliding does not have to do it
+function preload() {
+  if ((navigator.connection || {}).saveData) return;
+  setTimeout(function () {
+    allWraps.forEach(function (w) {
+      if (!w.box.classList.contains('u-carousel-item')) return;
+      slice(w.wrap.querySelectorAll('.bg-rail img, .bg-featured img, .bg-grid img')).forEach(function (i) {
+        i.loading = 'eager';
+        if (i.decode) i.decode().catch(function () {});
+      });
+    });
+  }, 1000);
+}
 function render(data, pop) {
   var secs = data.sections, all = allWraps, wonPc = awards(secs, pop, false), wonPhone = awards(secs, pop, true);
+  var later = { pc: [], phone: [] }, ro = null;   // slides/tabs waiting for their cards
   var carousel = slice(document.querySelectorAll('.u-carousel')).filter(hasGames)[0];
   if (carousel) slice(carousel.querySelectorAll('.u-carousel-item')).forEach(function (item, i) {
     if (!secs[i]) return;
@@ -545,9 +559,7 @@ function render(data, pop) {
     item.setAttribute('data-interval', SLIDE_MS);   // Nicepage slides on by itself; its own 5 s was too quick
     item.classList.remove('u-hidden-lg');           // also show the PC layout on small laptops (995-1199px)
     slice(item.querySelectorAll('h1.u-hidden-lg')).forEach(function (h) { h.classList.remove('u-hidden-lg'); h.classList.add('bg-title'); });   // the Apps title was hidden there: no title, and the arrows (placed beside it) jumped off the top
-    var w = build(sheet, secs[i], { rails: true, first: i === 0, pop: pop, won: wonPc });
-    w.box = item; w.inner = sheet;
-    all.push(w);
+    later.pc.push({ host: sheet, box: item, sec: secs[i], opts: { rails: true, first: i === 0, pop: pop, won: wonPc } });
   });
   var tabs = slice(document.querySelectorAll('.u-tabs')).filter(hasGames)[0];
   if (tabs) {
@@ -559,18 +571,34 @@ function render(data, pop) {
       var host = pane.querySelector('.u-container-layout') || pane;
       host.textContent = '';
       unlock(host, section);
-      var w = build(host, secs[i], { phone: true, first: i === 0, pop: pop, won: wonPhone });
-      w.box = pane; w.inner = host;
-      all.push(w);
+      later.phone.push({ host: host, box: pane, sec: secs[i], opts: { phone: true, first: i === 0, pop: pop, won: wonPhone } });
     });
   }
-  // "get the app" line under the cards of every slide/tab (both sites, not inside the app itself)
-  if (!IN_APP) all.forEach(function (w) {
-    var p = el('p', 'bg-app'), a = el('a', '', p);
-    a.href = abs('app.html');
-    a.textContent = T('📲 Blobigames als App holen – auch offline spielen');
-    w.wrap.parentNode.insertBefore(p, w.wrap.nextSibling);
-  });
+  function buildLayout(key) {
+    later[key].splice(0).forEach(function (x) {
+      var w = build(x.host, x.sec, x.opts);
+      w.box = x.box; w.inner = x.host;
+      all.push(w);
+      if (ro) ro.observe(w.wrap);
+      if (IN_APP) return;
+      // "get the app" line under the cards of every slide/tab (both sites, not inside the app itself)
+      var p = el('p', 'bg-app'), a = el('a', '', p);
+      a.href = abs('app.html');
+      a.textContent = T('📲 Blobigames als App holen – auch offline spielen');
+      w.wrap.parentNode.insertBefore(p, w.wrap.nextSibling);
+    });
+  }
+  // build whatever this screen shows now; true if something was new
+  function buildShown() {
+    var shown = {
+      pc: !!(carousel && (carousel.querySelector('.u-carousel-item.u-active') || carousel).getClientRects().length),
+      phone: !!(tabs && tabs.getClientRects().length)
+    };
+    if (!shown.pc && !shown.phone && !all.length) shown.pc = shown.phone = true;
+    var keys = ['pc', 'phone'].filter(function (k) { return shown[k] && later[k].length; });
+    keys.forEach(buildLayout);
+    return keys.length > 0;
+  }
   // the old tablet view was a copy of the site in an iframe; the grid covers tablets now
   slice(document.querySelectorAll('section iframe')).forEach(function (f) {
     if (/^https?:\/\/blobigames\.(nicepage|github)\.io\/?$/i.test(f.src)) f.closest('section').remove();   // only the whole-site copy, not e.g. the poll on Kontakt
@@ -605,8 +633,9 @@ function render(data, pop) {
     ['mouseover', 'mouseout'].forEach(function (e) { carousel.dispatchEvent(new MouseEvent(e, { bubbles: true })); });
   }
   // every slide (PC) / tab (phone) as tall as the tallest one, so the page and its scroll bar don't jump when switching
-  var groups = [all.filter(function (w) { return w.box && w.box.classList.contains('u-carousel-item'); }),
-                all.filter(function (w) { return w.box && !w.box.classList.contains('u-carousel-item'); })];
+  var groups = function () {
+    return [true, false].map(function (pc) { return all.filter(function (w) { return !!(w.box && w.box.classList.contains('u-carousel-item')) === pc; }); });
+  };
   var even = function (ws) {
     var vis = ws.filter(function (w) { return w.wrap.clientWidth; })[0];
     if (!vis) return;                               // this layout is not shown at this width
@@ -623,7 +652,8 @@ function render(data, pop) {
     var own = document.documentElement.classList.contains('bg-offline');   // app offline: the slides differ a lot (Apps: nothing playable), no tall empty area
     ws.forEach(function (w) { w.inner.style.minHeight = own ? '0' : max + 'px'; });
   };
-  var relayout = relayoutAll = function () { all.forEach(layout); groups.forEach(even); placeArrows(); };
+  var relayout = relayoutAll = function () { all.forEach(layout); groups().forEach(even); placeArrows(); };
+  buildShown();
   relayout();
   // only for a real change of size: a slide or tab that just shows again must not lay out everything mid-animation
   var resized = function (list) {
@@ -634,8 +664,16 @@ function render(data, pop) {
     });
     if (changed) relayout();
   };
-  if (window.ResizeObserver) { var ro = new ResizeObserver(resized); all.forEach(function (w) { ro.observe(w.wrap); }); }
+  if (window.ResizeObserver) { ro = new ResizeObserver(resized); all.forEach(function (w) { ro.observe(w.wrap); }); }
   else window.addEventListener('resize', relayout);
+  // a turned tablet or a resized window can switch between slides and tabs: build those now, and tell the hearts + search
+  window.addEventListener('resize', function () {
+    if (!buildShown()) return;
+    relayout();
+    window.dispatchEvent(new Event('blobicards'));
+    preload();
+  });
+  if (document.readyState === 'complete') preload(); else window.addEventListener('load', preload);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { all.forEach(function (w) { w.n = 0; }); relayout(); });
 }
 
@@ -758,6 +796,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     });
   };
   done.then(function () { mark(); return dataReq; }).then(save).catch(function () {});
+  addEventListener('blobicards', mark);
   addEventListener('offline', mark);
   addEventListener('online', function () { mark(); dataReq.then(save).catch(function () {}); });
 }

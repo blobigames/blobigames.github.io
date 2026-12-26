@@ -701,6 +701,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
     });
 
     loadIndex();
+    window.addEventListener('blobicards', loadIndex);   // cards of the other layout built after a resize (blobi-grid.js)
   }
 
   function start() {
@@ -770,7 +771,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
   }
   function heartsOnPage() {
     var ro = window.ResizeObserver ? new ResizeObserver(function (list) { list.forEach(function (x) { place(x.target); }); }) : null;
-    var imgs = slice(document.querySelectorAll('img[data-href]')).filter(function (img) { return keyOfEl(img) && img.parentNode; });
+    var imgs = slice(document.querySelectorAll('img[data-href]')).filter(function (img) { return keyOfEl(img) && img.parentNode && !img.bmHeart; });
     imgs.forEach(function (img) {
       var k = keyOfEl(img), b = el('button', 'bm-heart');
       b.type = 'button';
@@ -825,6 +826,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
   });
 
   api.onReady(build);
+  window.addEventListener('blobicards', function () { api.onReady(build); });
 })();
 
 

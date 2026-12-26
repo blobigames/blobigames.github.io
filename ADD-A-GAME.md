@@ -4,6 +4,17 @@ All game cards on both sites come from one file: [`games.json`](games.json).
 The script `js/blobi-grid.js` builds the cards from it, in a masonry layout (each card goes into the
 shortest column). You never need to move cards by hand, and you don't need Nicepage or publishing.
 
+## Fastest: one command (on your PC)
+
+```
+cd C:\Users\robot\Desktop\blobigames-thumbnails\blobigames.github.io
+python tools\add_game.py
+```
+
+It asks for name, section, picture, address and description, shrinks the picture, makes the short link, adds the line to
+`games.json` and asks whether to put it online. For your own automation, give everything as options
+(`python tools\add_game.py --help`). The short.io secret key stays in the file `.shortio-key` in your user folder.
+
 ## Add a new game in 4 steps (all on github.com)
 
 1. **Short link:** in short.io, create `blobigames.short.gy/<name>` for the game.
