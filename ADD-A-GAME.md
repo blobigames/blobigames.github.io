@@ -57,7 +57,7 @@ then "Andere Spiele", then "Apps von Blobigames". Ads per section are in `adsLef
   PC-only games). Not repeated in the grid below. Moves on every day, the same for everyone. `"tag":"top"` games come first.
 - **Categories**: each section has a bar that filters its games. Games are sorted in by the words in their name and
   text (the list is `CATS` in `js/blobi-grid.js`; the search uses the same one).
-- **Pink pictures** (edges about as pink as the page) get a dark pink border by themselves.
+- **Pink pictures** (edges about as pink as the page) get a thin pink border by themselves.
 - **Slides** move on by themselves every 15 seconds (`SLIDE_MS` in `js/blobi-grid.js`).
 - **Show more**: a section shows 30 games in the grid, then a "Mehr anzeigen" button.
 - The Apps section is sorted too, but apps never get HOT/FAVORIT (`"awards": false`).

@@ -267,15 +267,15 @@ css.textContent = [
   '.bg-offname { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 3px; border-radius: 999px; background: rgba(255, 255, 255, .85); color: #77606a; font: 13px/1.3 Roboto, sans-serif }',
   '.bg-offname img { flex: none; width: 34px; height: 24px; border-radius: 999px; object-fit: cover; filter: grayscale(1); opacity: .7 }',
   '.bg-off .bg-pic, .bg-off .bg-tag, .bg-off .bg-btn, .bg-off .bg-dl { filter: grayscale(1); opacity: .45; pointer-events: none }',   /* app offline: game not saved (picture with its labels + heart, tags, button) */
-  /* category bar of each section: one bar split into fields, in the site's pinks (the search has the same one); "show more" to match */
-  '.bg-cats { display: flex; gap: 1px; margin: 0 0 ' + GAP + 'px; overflow-x: auto; border: 1px solid #f2a9bd; border-radius: 10px; background: #f2a9bd; scrollbar-width: thin }',
-  '.bg-cats button { flex: 1 0 auto; margin: 0; padding: 11px 13px; border: 0; border-radius: 0; background: #fff7f9; color: #b0124c; font: 600 14px/1.2 Roboto, Arial, sans-serif; letter-spacing: normal; text-transform: none; white-space: nowrap; cursor: pointer }',
-  '.bg-cats button:hover { background: #ffe3ea } .bg-cats button[aria-pressed="true"] { background: #b0124c; color: #fff }',
+  /* category bar of each section: one bar split into fields, in the footer pink (the search has the same one); "show more" to match */
+  '.bg-cats { display: flex; gap: 1px; margin: 0 0 ' + GAP + 'px; overflow-x: auto; border: 1px solid #ffc8d2; border-radius: 10px; background: #ffc8d2; scrollbar-width: thin }',
+  '.bg-cats button { flex: 1 0 auto; margin: 0; padding: 11px 13px; border: 0; border-radius: 0; background: #fff7f9; color: #111; font: 600 14px/1.2 Roboto, Arial, sans-serif; letter-spacing: normal; text-transform: none; white-space: nowrap; cursor: pointer }',
+  '.bg-cats button:hover { background: #ffe3ea } .bg-cats button[aria-pressed="true"] { background: #ffc8d2; color: #111 }',
   '.bg-cats button:focus-visible { outline: 2px solid #e8508f; outline-offset: -4px }',
-  '.bg-more { display: block; margin: 24px auto 0; padding: 11px 30px; border: 1px solid #b0124c; border-radius: 10px; background: #fff7f9; color: #b0124c; font: 600 15px/1.2 Roboto, Arial, sans-serif; cursor: pointer }',
-  '.bg-more:hover { background: #b0124c; color: #fff }',
+  '.bg-more { display: block; margin: 24px auto 0; padding: 11px 30px; border: 1px solid #ffc8d2; border-radius: 10px; background: #fff7f9; color: #111; font: 600 15px/1.2 Roboto, Arial, sans-serif; cursor: pointer }',
+  '.bg-more:hover { background: #ffc8d2; color: #111 }',
   /* pictures whose edges are as pink as the page (found by tools/small.py) would melt into it */
-  '.bg-pink .bg-pic img { box-sizing: border-box; border: 2px solid #b0124c }',
+  '.bg-pink .bg-pic img { box-sizing: border-box; border: 1px solid #ffc8d2 }',
   '.bg-store, .bg-cats[hidden], .bg-more[hidden] { display: none }',   /* store: cards not shown now (the search still reads them) */
   /* Featured row on top of each slide/tab's games */
   '.bg-main { flex: 1; min-width: 0 }',
