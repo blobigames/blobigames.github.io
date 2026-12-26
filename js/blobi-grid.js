@@ -152,7 +152,7 @@ window.blobiGridStarted = true;
 
 var me = document.currentScript;   // games.json and the pictures live next to this script's js/ folder
 var HOME = me && me.src ? new URL('../', me.src).href : 'https://blobigames.github.io/';
-var GAP = 20, COL_GAP = 19, RAIL = 174, RAIL_GAP = 13, MIN_COL = 230, COL = 260, MAX_COLS = 8, PAGE = 30;
+var GAP = 20, COL_GAP = 19, RAIL = 174, RAIL_GAP = 13, MIN_COL = 230, COL = 260, MAX_COLS = 8, PAGE = 30, SLIDE_MS = 15000;
 var POPULAR = 'https://blobigames-games.blobigames.workers.dev/popular.json';
 var GAME_LINK = /blobigames\.short\.gy\/|blob-chat\.html|blobgpt\.vercel\.app/i;
 // inside the app: installed from app.html (phone/PC browser) or the Windows tray app (blobigames-app, adds BlobigamesApp/ to its user agent)
@@ -172,22 +172,22 @@ var KEYWORDS = {   // extra search words, by the end of the game's link
       'blobgpt.vercel.app': 'ki ai chatbot gpt'
 };
 var CATS = [
-      { id: 'blobfisch', label: 'Blobfisch', icon: '\ud83d\udc1f', section: /spiele von blobigames/, words: /blobfisch|blobfish/ },
-      { id: 'shooter', label: 'Shooter', icon: '\ud83d\udd2b', words: /schiess|shooter|waffe|panzer|pistole|bogen|sniper/,
+      { id: 'blobfisch', label: 'Blobfisch', section: /spiele von blobigames/, words: /blobfisch|blobfish/ },
+      { id: 'shooter', label: 'Shooter', words: /schiess|shooter|waffe|panzer|pistole|bogen|sniper/,
         notWords: /fussball|tore\b/, games: ['blobfish-surivors'] },
-      { id: 'minecraft', label: 'Minecraft', icon: '\u26cf\ufe0f', words: /minecraft|blobcraft/ },
-      { id: 'multiplayer', label: 'Multiplayer', icon: '\ud83d\udc65', words: /multiplayer|online|gegen andere|im team|bots und spieler|freunde|1v1/,
+      { id: 'minecraft', label: 'Minecraft', words: /minecraft|blobcraft/ },
+      { id: 'multiplayer', label: 'Multiplayer', words: /multiplayer|online|gegen andere|im team|bots und spieler|freunde|1v1/,
         games: ['bs', 'mm', 'dti', 's'] },
-      { id: 'autos', label: 'Autos', icon: '\ud83c\udfce\ufe0f', words: /\bauto|\bfahr|rennen|motorrad|verfolgung|\bbike|\bdrive/,
+      { id: 'autos', label: 'Autos', words: /\bauto|\bfahr|rennen|motorrad|verfolgung|\bbike|\bdrive/,
         notWords: /panzer|weiche autos/ },
-      { id: 'sport', label: 'Sport', icon: '\u26bd', words: /fussball|basketball|soccer|sport|tennis|golf|hockey/ },
-      { id: 'geschick', label: 'Geschick', icon: '\ud83e\udd98', words: /spring|hupf|klick|leertaste|schwing|\brolle\b|zerschneide|plattform|tippe|poppe|jump/,
+      { id: 'sport', label: 'Sport', words: /fussball|basketball|soccer|sport|tennis|golf|hockey/ },
+      { id: 'geschick', label: 'Geschick', words: /spring|hupf|klick|leertaste|schwing|\brolle\b|zerschneide|plattform|tippe|poppe|jump/,
         games: ['ld', 'gs'] },
-      { id: 'denken', label: 'Denken', icon: '\ud83e\udde9', words: /puzzle|tetris|schach|chess|kombiniere|blocke|ratsel|2048|verteidig|spielfeld|quiz/ },
-      { id: 'bauen', label: 'Bauen & Farmen', icon: '\ud83c\udf31', words: /\bbaue|bauen|ernte|farm|garten|pflanz|sandkasten|sandbox|fabrik|grabe|verarbeite/,
+      { id: 'denken', label: 'Denken', words: /puzzle|tetris|schach|chess|kombiniere|blocke|ratsel|2048|verteidig|spielfeld|quiz/ },
+      { id: 'bauen', label: 'Bauen & Farmen', words: /\bbaue|bauen|ernte|farm|garten|pflanz|sandkasten|sandbox|fabrik|grabe|verarbeite/,
         notWords: /battle royale|roboter|schiess/ },
-      { id: 'abenteuer', label: 'Abenteuer', icon: '\ud83d\udc7b', words: /horror|abenteuer|erkunde|morder|geheimnis/, notWords: /fahre/ },
-      { id: 'apps', label: 'Apps', icon: '\ud83d\udcf1', section: /\bapps\b/ }
+      { id: 'abenteuer', label: 'Abenteuer', words: /horror|abenteuer|erkunde|morder|geheimnis/, notWords: /fahre/ },
+      { id: 'apps', label: 'Apps', section: /\bapps\b/ }
 ];
 function plain(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\u00df/g, 'ss').replace(/\s+/g, ' ').trim(); }
 window.blobiCats = { list: CATS, keywords: KEYWORDS, of: function (title, desc, section, slug) {
@@ -267,13 +267,15 @@ css.textContent = [
   '.bg-offname { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 3px; border-radius: 999px; background: rgba(255, 255, 255, .85); color: #77606a; font: 13px/1.3 Roboto, sans-serif }',
   '.bg-offname img { flex: none; width: 34px; height: 24px; border-radius: 999px; object-fit: cover; filter: grayscale(1); opacity: .7 }',
   '.bg-off .bg-pic, .bg-off .bg-tag, .bg-off .bg-btn, .bg-off .bg-dl { filter: grayscale(1); opacity: .45; pointer-events: none }',   /* app offline: game not saved (picture with its labels + heart, tags, button) */
-  /* category bar of each section: one white bar split into fields, the chosen one dark; "show more" button in the same style */
-  '.bg-cats { display: flex; gap: 1px; margin: 0 0 ' + GAP + 'px; overflow-x: auto; border: 1px solid #c4c7ce; border-radius: 8px; background: #c4c7ce; scrollbar-width: thin }',
-  '.bg-cats button { flex: 1 0 auto; margin: 0; padding: 11px 13px; border: 0; border-radius: 0; background: #fff; color: #24242b; font: 600 14px/1.2 Roboto, Arial, sans-serif; letter-spacing: normal; text-transform: none; white-space: nowrap; cursor: pointer }',
-  '.bg-cats button:hover { background: #eceef2 } .bg-cats button[aria-pressed="true"] { background: #24242b; color: #fff }',
+  /* category bar of each section: one bar split into fields, in the site's pinks (the search has the same one); "show more" to match */
+  '.bg-cats { display: flex; gap: 1px; margin: 0 0 ' + GAP + 'px; overflow-x: auto; border: 1px solid #f2a9bd; border-radius: 10px; background: #f2a9bd; scrollbar-width: thin }',
+  '.bg-cats button { flex: 1 0 auto; margin: 0; padding: 11px 13px; border: 0; border-radius: 0; background: #fff7f9; color: #b0124c; font: 600 14px/1.2 Roboto, Arial, sans-serif; letter-spacing: normal; text-transform: none; white-space: nowrap; cursor: pointer }',
+  '.bg-cats button:hover { background: #ffe3ea } .bg-cats button[aria-pressed="true"] { background: #b0124c; color: #fff }',
   '.bg-cats button:focus-visible { outline: 2px solid #e8508f; outline-offset: -4px }',
-  '.bg-more { display: block; margin: 24px auto 0; padding: 11px 30px; border: 1px solid #24242b; border-radius: 8px; background: #fff; color: #24242b; font: 600 15px/1.2 Roboto, Arial, sans-serif; cursor: pointer }',
-  '.bg-more:hover { background: #24242b; color: #fff }',
+  '.bg-more { display: block; margin: 24px auto 0; padding: 11px 30px; border: 1px solid #b0124c; border-radius: 10px; background: #fff7f9; color: #b0124c; font: 600 15px/1.2 Roboto, Arial, sans-serif; cursor: pointer }',
+  '.bg-more:hover { background: #b0124c; color: #fff }',
+  /* pictures whose edges are as pink as the page (found by tools/small.py) would melt into it */
+  '.bg-pink .bg-pic img { box-sizing: border-box; border: 2px solid #b0124c }',
   '.bg-store, .bg-cats[hidden], .bg-more[hidden] { display: none }',   /* store: cards not shown now (the search still reads them) */
   /* Featured row on top of each slide/tab's games */
   '.bg-main { flex: 1; min-width: 0 }',
@@ -333,7 +335,7 @@ function external(link) { return /^https?:/i.test(link) && new URL(link).host !=
 // Tag texts: T('Neu') T('Hot') T('Favorit')
 function T(s) { return window.blobiT ? window.blobiT(s) : s; }
 function card(g, sec, eager, tags, phone) {
-  var c = el('div', 'bg-card');
+  var c = el('div', 'bg-card' + ((SIZES[g.image] || [])[2] ? ' bg-pink' : ''));
   c.bgGame = g;                                    // for the app part at the end
   var pic = el('div', 'bg-pic', c), img = el('img', '', pic);
   // whole picture at its own proportions (sizes.json from tools/small.py); "format" in games.json overrides; else 16:10
@@ -540,6 +542,7 @@ function render(data, pop) {
       if (c.tagName !== 'H1' && !(c.matches('a[href^="#"]'))) c.remove();
     });
     sheet.style.minHeight = '0';
+    item.setAttribute('data-interval', SLIDE_MS);   // Nicepage slides on by itself; its own 5 s was too quick
     item.classList.remove('u-hidden-lg');           // also show the PC layout on small laptops (995-1199px)
     slice(item.querySelectorAll('h1.u-hidden-lg')).forEach(function (h) { h.classList.remove('u-hidden-lg'); h.classList.add('bg-title'); });   // the Apps title was hidden there: no title, and the arrows (placed beside it) jumped off the top
     var w = build(sheet, secs[i], { rails: true, first: i === 0, pop: pop, won: wonPc });
@@ -596,7 +599,11 @@ function render(data, pop) {
       a.style.right = 'auto';
     });
   };
-  if (carousel) carousel.addEventListener('transitionend', placeArrows);
+  if (carousel) {
+    carousel.addEventListener('transitionend', placeArrows);
+    // as if the mouse went over it and left: restarts a timer that is already running with the new time
+    ['mouseover', 'mouseout'].forEach(function (e) { carousel.dispatchEvent(new MouseEvent(e, { bubbles: true })); });
+  }
   // every slide (PC) / tab (phone) as tall as the tallest one, so the page and its scroll bar don't jump when switching
   var groups = [all.filter(function (w) { return w.box && w.box.classList.contains('u-carousel-item'); }),
                 all.filter(function (w) { return w.box && !w.box.classList.contains('u-carousel-item'); })];

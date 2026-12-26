@@ -2,6 +2,7 @@
 # The cards load these (the originals are up to 4 MB). Runs by itself on github.com after every change
 # (.github/workflows/small-pictures.yml); a missing copy is fine, the card then loads the original.
 # Also writes images/small/sizes.json (width x height of every picture), so the cards know their height before the pictures load.
+# sizes.json also marks pictures with pink edges, so their cards get a border.
 # And images/small/added.json: the day each game first appeared; its card is NEU for two weeks from then.
 # By hand: pip install pillow, then: python tools/small.py
 import datetime, json, os
@@ -32,6 +33,15 @@ def make(src, width):
     return True
 
 
+def size(path):
+    """[width, height], plus 1 when most of the outer rim is about as pink as the page (the card then gets a border)."""
+    im = Image.open(path)
+    rim = im.convert('RGB').resize((100, 63))
+    px = [rim.getpixel((x, y)) for x in range(100) for y in range(63) if x < 4 or x > 95 or y < 4 or y > 58]
+    pink = sum(r >= 238 and g >= 175 and b >= 185 and r - g >= 5 and r >= b for r, g, b in px)
+    return list(im.size) + ([1] if pink * 2 >= len(px) else [])
+
+
 def stamp(data, path='images/small/added.json'):
     added = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
     for s in data['sections']:
@@ -54,7 +64,7 @@ if __name__ == '__main__':
                 jobs.setdefault(a['image'], AD_W)
     assert len({small_path(p) for p in jobs}) == len(jobs), 'two pictures with the same name in different folders'
     n = sum(make(p, w) for p, w in jobs.items())
-    sizes = {p: list(Image.open(p).size) for p in sorted(jobs) if os.path.exists(p)}
+    sizes = {p: size(p) for p in sorted(jobs) if os.path.exists(p)}
     with open('images/small/sizes.json', 'w', encoding='utf-8', newline='\n') as f:
         json.dump(sizes, f, separators=(',', ':'))
     print(n, 'made,', len(jobs) - n, 'already up to date')
