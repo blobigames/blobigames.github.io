@@ -40,7 +40,7 @@
       ],
       "games": [
         {"name":"Scary Maze","link":"https://blobigames.short.gy/scary-maze","image":"images/scary-maze.jpg","text":"Führe den Punkt durch das Labyrinth, ohne die Wände zu berühren. Starke Nerven nötig!","phone":false},
-        {"name":"Ragdoll Hit","link":"https://blobigames.short.gy/ragdoll-hit","image":"images/ragdoll-hit.jpg","text":"Steuere eine wackelige Puppe und kaempfe dich durch verschiedene Arenen."},
+        {"name":"Ragdoll Hit","link":"https://blobigames.short.gy/ragdoll-hit","image":"images/ragdoll-hit.jpg","text":"Steuere eine wackelige Puppe und kämpfe dich durch verschiedene Arenen."},
         {"name":"Drift Boss","link":"https://blobigames.short.gy/drift-boss","image":"images/drift-boss.jpg","text":"Drifte rechtzeitig um enge Kurven auf einer schwebenden Strecke und falle nicht hinunter.","format":"16:10"},
         {"name":"Car Machines","link":"https://blobigames.short.gy/car-machines","image":"images/car-machines.jpg","text":"Baue dein eigenes Fahrzeug und fahre damit durch Abenteuer und Arena-Kämpfe!"},
         {"name":"Jelly Run","link":"https://blobigames.short.gy/jelly-run","image":"images/jelly-run.jpg","text":"Sammle Wackelpudding-Würfel mit gleichen Zahlen und erreiche die 2048!"},
