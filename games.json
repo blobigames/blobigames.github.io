@@ -102,7 +102,8 @@
         {"name":"Blob-Chat","link":"blob-chat.html","image":"images/blob-chat.png","text":"Chatte mit anderen Blobigames-Benutzern!"},
         {"name":"Blobersetzer","link":"https://blobigames.short.gy/blobersetzer","image":"images/blobersetzer.jpg","text":"Übersetze Texte in die Blob-Sprache und zurück – oder in andere Sprachen!"},
         {"name":"Blobi Love Tester","link":"https://blobigames.short.gy/blobi-love-tester","image":"images/blobi-love-tester.png","text":"Passen zwei Namen zusammen?"},
-        {"name":"Blobsapp","link":"https://blobigames.short.gy/blobsapp","image":"images/blobsapp.png","text":"WhatsApp in Blobfisch-Form"}
+        {"name":"Blobsapp","link":"https://blobigames.short.gy/blobsapp","image":"images/blobsapp.png","text":"WhatsApp in Blobfisch-Form"},
+        {"name":"Bloogle","link":"https://blobigames.short.gy/bloogle","image":"images/bloogle.jpg","text":"Suchmaschine ohne Werbung und KI-Müll: mit Zitaten statt KI-Antworten"}
         
       ]
     }
