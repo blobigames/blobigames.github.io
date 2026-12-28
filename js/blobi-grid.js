@@ -27,6 +27,17 @@
     return 'en';
   }
   var lang = pick(), dict = null, rev = {};
+  // the page's HTML is there. (DOMContentLoaded comes only after Nicepage's big scripts have run, up to seconds later on a Chromebook)
+  window.blobiParsed = new Promise(function (ok) {
+    if (document.readyState !== 'loading') ok(); else document.addEventListener('readystatechange', ok, { once: true });
+  });
+  // copies kept in this browser, so that the next visit shows at once: blobiSaved(name) reads, blobiSaved(name, value) keeps
+  window.blobiSaved = function (name, value) {
+    try {
+      if (value === undefined) return JSON.parse(localStorage.getItem('blobi-saved-' + name));
+      localStorage.setItem('blobi-saved-' + name, JSON.stringify(value));
+    } catch (e) { return null; }
+  };
   window.blobiLang = lang;
 
   function norm(s) { return s.replace(/[​-‍﻿]/g, '').replace(/\s+/g, ' ').trim(); }
@@ -88,9 +99,10 @@
     document.body.appendChild(sel);
     // out of the way while scrolling down (it would cover text), back when scrolling up or at the top
     var lastY = scrollY, foot = document.querySelector('footer.u-footer');
+    var up = -1;
     function lift() {   // sit on top of the footer instead of covering its email (no extra padding under the footer)
-      var top = foot ? foot.getBoundingClientRect().top : innerHeight;
-      sel.style.setProperty('--bl-up', Math.max(0, innerHeight - top) + 'px');
+      var now = Math.max(0, innerHeight - (foot ? foot.getBoundingClientRect().top : innerHeight));
+      if (now !== up) sel.style.setProperty('--bl-up', (up = now) + 'px');
     }
     lift(); addEventListener('resize', lift); addEventListener('load', lift);
     addEventListener('scroll', function () {
@@ -102,12 +114,10 @@
     }, { passive: true });
   }
 
-  var domReady = new Promise(function (ok) {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ok); else ok();
-  });
+  var domReady = window.blobiParsed;
   domReady.then(switcher);
   root.lang = lang;
-  if (lang === 'de') { window.blobiLangReady = Promise.resolve(); return; }
+  if (lang === 'de') { window.blobiLangReady = window.blobiLangFresh = Promise.resolve(); return; }
 
   root.classList.add('bl-wait');   // no German flash: the page shows once it is translated (at most 2 s)
   var hide = document.createElement('style');
@@ -118,10 +128,20 @@
       .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
       .catch(function (e) { if (HOSTS[i + 1]) return get(i + 1); throw e; });
   }
-  var done = Promise.all([get(0), domReady]).then(function (r) {
-    dict = r[0];
+  function use(d) {
+    dict = d;
     for (var k in dict) if (!rev[dict[k]]) rev[dict[k]] = k;
     walk(document.body);
+  }
+  // the translations of the last visit at once; new ones (new games) replace them as soon as they are here
+  var saved = window.blobiSaved('lang-' + lang), fresh = get(0);
+  window.blobiLangFresh = Promise.all([fresh, domReady]).then(function (r) {
+    if (JSON.stringify(r[0]) === JSON.stringify(saved)) return;
+    window.blobiSaved('lang-' + lang, r[0]);
+    if (saved) use(r[0]);
+  }).catch(function () {});
+  var done = Promise.all([saved || fresh, domReady]).then(function (r) {
+    use(r[0]);
     new MutationObserver(function (ms) {
       ms.forEach(function (m) {
         if (m.type === 'childList') for (var i = 0; i < m.addedNodes.length; i++) walk(m.addedNodes[i]);
@@ -152,7 +172,7 @@ window.blobiGridStarted = true;
 
 var me = document.currentScript;   // games.json and the pictures live next to this script's js/ folder
 var HOME = me && me.src ? new URL('../', me.src).href : 'https://blobigames.github.io/';
-var GAP = 20, COL_GAP = 19, RAIL = 174, RAIL_GAP = 13, MIN_COL = 230, COL = 260, MAX_COLS = 8, PAGE = 30, SLIDE_MS = 15000;
+var GAP = 20, COL_GAP = 19, RAIL = 174, RAIL_GAP = 13, MIN_COL = 230, COL = 260, MAX_COLS = 8, PAGE = 30, SLIDE_MS = 15000, DEEP = 1200;   // DEEP: cards of a waiting slide further down than this (px) are not painted ahead
 var POPULAR = 'https://blobigames-games.blobigames.workers.dev/popular.json';
 var GAME_LINK = /blobigames\.short\.gy\/|blob-chat\.html|blobgpt\.vercel\.app/i;
 // inside the app: installed from app.html (phone/PC browser) or the Windows tray app (blobigames-app, adds BlobigamesApp/ to its user agent)
@@ -212,9 +232,11 @@ css.textContent = [
   '.u-tabs > .u-tab-list > li { display: flex } .u-tabs > .u-tab-list > li > .u-tab-link { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center }',   // all tabs as tall as the longest label (2-3 lines in Ukrainian), label centred, active pink fills the tab
   '.u-carousel .bg-wrap { margin-top: 36px }',
   /* the three slide backgrounds are one gradient that joins edge to edge; "cover" cut the edges off on these tall slides */
-  '.u-carousel .u-carousel-item.u-image:has(.bg-wrap) { background-size: 100% 100% }',
-  /* the waiting slides are laid out already (only unseen): building 5000px of cards as a slide started made it stutter */
-  '.u-carousel .u-carousel-item:not(.u-active):not(.u-carousel-item-next):not(.u-carousel-item-prev):has(.bg-wrap) { display: block; position: absolute; top: 0; left: 0; visibility: hidden; transition: none }',
+  '.u-carousel .u-carousel-item.u-image.bg-slide { background-size: 100% 100% }',
+  /* the waiting slides are laid out AND painted already, parked beside the visible one: sliding only moves finished pictures */
+  '.u-carousel .u-carousel-item.bg-slide { will-change: transform }',
+  '.u-carousel .u-carousel-item.bg-slide:not(.u-active):not(.u-carousel-item-next):not(.u-carousel-item-prev) { display: block; position: absolute; top: 0; left: 0; transform: translate3d(100%, 0, 0); transition: none }',
+  '.u-carousel .u-carousel-item.bg-slide:not(.u-active):not(.u-carousel-item-next):not(.u-carousel-item-prev) .bg-deep { visibility: hidden }',
   /* and the incoming one jumps to the side before it slides in, so the two move side by side */
   '.u-carousel .u-carousel-item-next:not(.u-carousel-item-left), .u-carousel .u-carousel-item-prev:not(.u-carousel-item-right) { transition: none }',
   '@media (min-width: 992px) and (max-width: 1199px) { .u-carousel-item h1.bg-title { margin-top: 34px !important } }',   // that title\'s Nicepage margin there was -232px (it was never meant to show); 34px like "Andere Spiele"   // heading band: as much room below the big heading as above it (34px margin + font space above the letters)
@@ -229,17 +251,18 @@ css.textContent = [
   '.bg-rail { flex: none; width: ' + RAIL + 'px; display: none; flex-direction: column; gap: ' + GAP + 'px }',
   '.bg-wrap.bg-rails .bg-rail { display: flex }',
   '.bg-ad { display: block; width: ' + RAIL + 'px; height: 490px; box-sizing: border-box; border: 2px solid #b5b9bf; border-radius: 10px; overflow: hidden; background: #e0e5eb }',
-  '.bg-ad img { display: block; width: 100%; height: 100%; object-fit: cover }',
+  '.bg-ad img, .bg-ad video { display: block; width: 100%; height: 100%; object-fit: cover }',
   '.bg-ad-text { display: flex; align-items: center; justify-content: center; color: #555c66 !important; text-decoration: none !important; writing-mode: vertical-rl; line-height: 1.1; text-align: center; font-size: 20px }',
   '.bg-ad-text strong { font-size: 18px }',
   /* the newsletter form section: Kit moves the form into a slide-in, which left an empty pink strip above the footer */
   'section:has(> .u-sheet > .u-custom-html.u-hidden-lg.u-hidden-md.u-hidden-sm:only-child) { display: none }',
   '.bg-grid { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: ' + COL_GAP + 'px }',
   '.bg-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: ' + GAP + 'px }',
-  '.bg-card { position: relative; border-radius: 10px; background: #e0e5eb; color: #111 }',
+  '.bg-card { position: relative; contain: layout style; border-radius: 10px; background: #e0e5eb; color: #111 }',
   '.bg-pic { position: relative; display: block }',
   '.bg-pic img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px 10px 0 0; cursor: pointer; background: #cfd5dc }',
   '.bg-scratch { position: absolute; left: 10px; top: 10px; padding: 0 6px; border-radius: 5px; background: #ffcd35; color: #111; font: 16px/22.4px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 1px; pointer-events: none }',
+  '.bg-pic > .bm-heart { left: auto; right: 8px; top: 8px } @media (max-width: 575px) { .bg-pic > .bm-heart { right: 6px; top: 6px } }',   // blobi-plus.js
   '.bg-box { padding: 13px 17px 15px }',
   '.bg-head { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 11px; row-gap: 4px }',
   '.bg-card h4.bg-name { margin: 0; font: 20px/1.2 Arial, sans-serif; color: #111 }',
@@ -366,7 +389,14 @@ function ad(x) {
   var a = el('a', 'bg-ad' + (x.image ? '' : ' bg-ad-text'));
   a.href = x.link;
   if (external(x.link)) { a.target = '_blank'; a.rel = 'noopener sponsored'; }
-  if (x.image) { var i = el('img', '', a); picture(i, x.image); i.alt = T('Werbung'); i.loading = 'lazy'; i.decoding = 'async'; }
+  if (x.video) {                                   // moving ad: loaded and played only while it is on screen (moving())
+    var v = el('video', '', a);
+    v.muted = v.loop = v.playsInline = true; v.preload = 'none';
+    v.poster = abs('images/small/' + x.image.split('/').pop().replace(/\.[^.]+$/, '') + '.webp');
+    v.setAttribute('aria-label', T('Werbung'));
+    v.bgSrc = abs(x.video);
+  }
+  else if (x.image) { var i = el('img', '', a); picture(i, x.image); i.alt = T('Werbung'); i.loading = 'lazy'; i.decoding = 'async'; }
   else {
     var p = el('span', '', a);   // one flex child, so the br makes a second column
     el('span', '', p).textContent = T(x.text || T('Hier könnte Ihre Werbung stehen'));
@@ -411,11 +441,12 @@ function layout(w) {
   var left = Math.min(page.filter(isFresh).length, n >= 4 ? 2 : 1), gap = window.innerWidth < 576 ? 10 : GAP;
   // heights read once while all are in one column: reading them card by card gets slow with hundreds of games
   page.forEach(function (c) { cols[0].appendChild(c); });
-  var heights = page.map(function (c) { return c.offsetHeight; });
+  var heights = page.map(function (c) { return (c.bgH = c.offsetHeight); });
   page.forEach(function (c, k) {
     var best = 0, most = isFresh(c) ? left : n;
     for (var j = 1; j < most; j++) if (tall[j] < tall[best]) best = j;
     cols[best].appendChild(c);
+    c.classList.toggle('bg-deep', tall[best] > DEEP);
     tall[best] += heights[k] + gap;
   });
 }
@@ -480,7 +511,10 @@ function build(host, sec, opts) {
   // Featured row on top of this slide/tab's games (sections with "awards": false, like the apps, have no daily picks)
   var daily = sec.awards === false ? [] : featured(sec, games, opts.pop, opts.won);
   var cards = games.map(function (g, i) {
-    var c = card(g, sec, opts.first && (i < MAX_COLS || daily.indexOf(g) >= 0), tagsOf(g, opts.won), opts.phone);
+    var tags = tagsOf(g, opts.won), same = JSON.stringify([g, tags, SIZES[g.image], sec.button, isNew(g)]), old = opts.reuse && opts.reuse[same];
+    if (old) { old.bgGame = g; return old; }        // unchanged since the saved copy: keep the card with its picture and heart
+    var c = card(g, sec, opts.first && (i < MAX_COLS || daily.indexOf(g) >= 0), tags, opts.phone);
+    c.bgSame = same;
     c.bgCats = window.blobiCats.of(g.name, g.text, sec.title, g.link.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop().toLowerCase());
     var p = c.querySelector('p.bg-text'); if (p) p.title = p.textContent;   // cut to 2 lines in the Featured row
     return c;
@@ -499,7 +533,7 @@ function build(host, sec, opts) {
     w.cats.setAttribute('aria-label', T('Kategorien'));
     [{ id: '', label: 'Alle' }].concat(found).forEach(function (cat) {
       var b = el('button', '', w.cats);
-      b.type = 'button';
+      b.type = 'button'; b.bgCat = cat.id;
       b.textContent = T(cat.label);
       b.setAttribute('aria-pressed', cat.id ? 'false' : 'true');
       b.onclick = function () {
@@ -535,25 +569,78 @@ function unlock(e, stop) {                          // fixed heights from the ol
 }
 
 var allWraps = [], relayoutAll = function () {};   // for the app part at the end
-// the pictures of all slides are fetched and unpacked ahead (after the page is there), so sliding does not have to do it
+var idle = window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 200); };
+// the pictures of all slides and tabs are fetched and unpacked ahead (after the page is there), a few at a time, so switching does not have to do it
 function preload() {
   if ((navigator.connection || {}).saveData) return;
-  setTimeout(function () {
-    allWraps.forEach(function (w) {
-      if (!w.box.classList.contains('u-carousel-item')) return;
-      slice(w.wrap.querySelectorAll('.bg-rail img, .bg-featured img, .bg-grid img')).forEach(function (i) {
-        i.loading = 'eager';
-        if (i.decode) i.decode().catch(function () {});
-      });
-    });
-  }, 1000);
+  var pics = [];
+  allWraps.forEach(function (w) { pics = pics.concat(slice(w.wrap.querySelectorAll('.bg-rail img, .bg-featured img, .bg-grid img'))); });
+  pics = pics.filter(function (i) { return i.loading === 'lazy'; });
+  (function some() {
+    var now = pics.splice(0, 6);
+    if (!now.length) return;
+    Promise.all(now.map(function (i) {
+      i.loading = 'eager';
+      return Promise.race([i.decode ? i.decode().catch(function () {}) : 0, new Promise(function (ok) { setTimeout(ok, 3000); })]);
+    })).then(function () { idle(some); });
+  })();
+}
+// moving ads (videos): only the ones on screen play, and they hold still while the page scrolls or slides (weak computers cannot do both smoothly)
+var still = 0, onScreen = [], movies = window.IntersectionObserver && !matchMedia('(prefers-reduced-motion: reduce)').matches && new IntersectionObserver(function (list) {
+  list.forEach(function (e) {
+    onScreen = onScreen.filter(function (v) { return v !== e.target; });
+    if (e.isIntersecting) onScreen.push(e.target); else e.target.pause();
+  });
+  if (!still) play();
+});
+function play() {
+  still = 0;
+  onScreen.forEach(function (v) {
+    if (!v.src) v.src = v.bgSrc;
+    var p = v.play(); if (p) p.catch(function () {});
+  });
+}
+function hold(e) {
+  if (e.type === 'transitionstart' && !(e.target.classList && e.target.classList.contains('u-carousel-item'))) return;
+  if (!still) onScreen.forEach(function (v) { v.pause(); });
+  clearTimeout(still);
+  still = setTimeout(play, e.type === 'scroll' ? 250 : 800);
+}
+if (movies) { window.addEventListener('scroll', hold, { passive: true }); document.addEventListener('transitionstart', hold, true); }
+function moving() { if (movies) allWraps.forEach(function (w) { slice(w.wrap.querySelectorAll('video')).forEach(function (v) { movies.observe(v); }); }); }
+// the other pages of the site (header + footer links), with their styles and pictures, so they open at once
+function ahead() {
+  if ((navigator.connection || {}).saveData || !window.fetch || window.self !== window.top) return;
+  var seen = {}, got = {}, pages = [];
+  slice(document.querySelectorAll('header a[href], footer a[href], a.bl-ahead[href]')).forEach(function (a) {
+    var u = new URL(a.getAttribute('href'), location.href);
+    if (u.origin !== location.origin || u.pathname === location.pathname || /^\/(index\.html|home\.html)?$/i.test(u.pathname) || seen[u.pathname]) return;
+    seen[u.pathname] = 1; pages.push(u.origin + u.pathname);
+  });
+  function once(src, base) { try { src = new URL(src, base).href; } catch (e) { return ''; } if (got[src] || !/^http/.test(src)) return ''; got[src] = 1; return src; }
+  function pic(src, base) { src = once(src, base); if (src) { var i = new Image(); i.fetchPriority = 'low'; i.src = src; } }
+  function urls(css, base) { (css.match(/url\((?!["']?data:)[^)]+\.(?:png|jpe?g|webp|gif|svg)[^)]*\)/gi) || []).forEach(function (m) { pic(m.slice(4, -1).replace(/["']/g, ''), base); }); }
+  pages.slice(0, 6).reduce(function (p, page) {
+    return p.then(function () { return fetch(page, { priority: 'low' }); }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      slice(doc.querySelectorAll('img[src]')).forEach(function (i) { pic(i.getAttribute('src'), page); });
+      slice(doc.querySelectorAll('[style*="url("]')).forEach(function (e) { urls(e.getAttribute('style'), page); });
+      return Promise.all(slice(doc.querySelectorAll('link[rel="stylesheet"]')).map(function (l) {
+        var href = once(l.getAttribute('href'), page);
+        // only this page's own small styles are searched for pictures; nicepage.css is here already
+        return href && new URL(href).origin === location.origin && !/nicepage/.test(href) && fetch(href, { priority: 'low' }).then(function (r) { return r.text(); }).then(function (css) { urls(css, href); });
+      }));
+    }).catch(function () {});
+  }, Promise.resolve());
 }
 function render(data, pop) {
   var secs = data.sections, all = allWraps, wonPc = awards(secs, pop, false), wonPhone = awards(secs, pop, true);
   var later = { pc: [], phone: [] }, ro = null;   // slides/tabs waiting for their cards
+  var slots = [];                                 // every slide/tab, for a newer games list (swap)
   var carousel = slice(document.querySelectorAll('.u-carousel')).filter(hasGames)[0];
   if (carousel) slice(carousel.querySelectorAll('.u-carousel-item')).forEach(function (item, i) {
     if (!secs[i]) return;
+    item.classList.add('bg-slide');
     var sheet = item.querySelector('.u-sheet') || item;
     slice(sheet.children).forEach(function (c) {
       if (c.tagName !== 'H1' && !(c.matches('a[href^="#"]'))) c.remove();
@@ -562,7 +649,7 @@ function render(data, pop) {
     item.setAttribute('data-interval', SLIDE_MS);   // Nicepage slides on by itself; its own 5 s was too quick
     item.classList.remove('u-hidden-lg');           // also show the PC layout on small laptops (995-1199px)
     slice(item.querySelectorAll('h1.u-hidden-lg')).forEach(function (h) { h.classList.remove('u-hidden-lg'); h.classList.add('bg-title'); });   // the Apps title was hidden there: no title, and the arrows (placed beside it) jumped off the top
-    later.pc.push({ host: sheet, box: item, sec: secs[i], opts: { rails: true, first: i === 0, pop: pop, won: wonPc } });
+    later.pc.push({ i: i, host: sheet, box: item, sec: secs[i], opts: { rails: true, first: i === 0, pop: pop, won: wonPc } });
   });
   var tabs = slice(document.querySelectorAll('.u-tabs')).filter(hasGames)[0];
   if (tabs) {
@@ -574,13 +661,18 @@ function render(data, pop) {
       var host = pane.querySelector('.u-container-layout') || pane;
       host.textContent = '';
       unlock(host, section);
-      later.phone.push({ host: host, box: pane, sec: secs[i], opts: { phone: true, first: i === 0, pop: pop, won: wonPhone } });
+      later.phone.push({ i: i, host: host, box: pane, sec: secs[i], opts: { phone: true, first: i === 0, pop: pop, won: wonPhone } });
     });
   }
-  function buildLayout(key) {
-    later[key].splice(0).forEach(function (x) {
-      var w = build(x.host, x.sec, x.opts);
-      w.box = x.box; w.inner = x.host;
+  slots = later.pc.concat(later.phone);
+  function make(x) {
+    var w = x.w = build(x.host, x.sec, x.opts);
+    w.box = x.box; w.inner = x.host;
+    return w;
+  }
+  function buildLayout(key, first) {
+    later[key].splice(0, first ? 1 : 9).forEach(function (x) {
+      var w = make(x);
       all.push(w);
       if (ro) ro.observe(w.wrap);
       if (IN_APP) return;
@@ -591,15 +683,15 @@ function render(data, pop) {
       w.wrap.parentNode.insertBefore(p, w.wrap.nextSibling);
     });
   }
-  // build whatever this screen shows now; true if something was new
-  function buildShown() {
+  // build whatever this screen shows now (first: only the open slide/tab); true if something was new
+  function buildShown(first) {
     var shown = {
       pc: !!(carousel && (carousel.querySelector('.u-carousel-item.u-active') || carousel).getClientRects().length),
       phone: !!(tabs && tabs.getClientRects().length)
     };
     if (!shown.pc && !shown.phone && !all.length) shown.pc = shown.phone = true;
     var keys = ['pc', 'phone'].filter(function (k) { return shown[k] && later[k].length; });
-    keys.forEach(buildLayout);
+    keys.forEach(function (k) { buildLayout(k, first); });
     return keys.length > 0;
   }
   // the old tablet view was a copy of the site in an iframe; the grid covers tablets now
@@ -631,7 +723,18 @@ function render(data, pop) {
     });
   };
   if (carousel) {
-    carousel.addEventListener('transitionend', placeArrows);
+    // the parked slides cannot be reached with Tab or by a screen reader; done after a slide has ended, not while it moves
+    var settle = function () {
+      if (carousel.querySelector('.u-carousel-item-next, .u-carousel-item-prev')) return;
+      slice(carousel.querySelectorAll('.u-carousel-item')).forEach(function (item) {
+        var wait = !item.classList.contains('u-active');
+        if (item.inert !== wait) item.inert = wait;
+      });
+      placeArrows();
+    };
+    var soon = 0, watch = new MutationObserver(function () { clearTimeout(soon); soon = setTimeout(settle, 60); });
+    slice(carousel.querySelectorAll('.u-carousel-item')).forEach(function (item) { watch.observe(item, { attributes: true, attributeFilter: ['class'] }); });
+    settle();
     // as if the mouse went over it and left: restarts a timer that is already running with the new time
     ['mouseover', 'mouseout'].forEach(function (e) { carousel.dispatchEvent(new MouseEvent(e, { bubbles: true })); });
   }
@@ -656,8 +759,22 @@ function render(data, pop) {
     ws.forEach(function (w) { w.inner.style.minHeight = own ? '0' : max + 'px'; });
   };
   var relayout = relayoutAll = function () { all.forEach(layout); groups().forEach(even); placeArrows(); };
-  buildShown();
+  buildShown(true);
   relayout();
+  var ready = function () { window.dispatchEvent(new Event('blobicards')); };   // tells the hearts + search
+  // the other slides/tabs a moment later, once the first one is on the screen (at once if someone reaches for them)
+  var built = false, allBuilt, restDone = new Promise(function (ok) { allBuilt = ok; });
+  var rest = function (e) {                       // one per pause, so that no pause gets long
+    if (buildShown(!(e && e.type))) { built = true; relayout(); return idle(rest); }
+    [carousel, tabs].forEach(function (e) { if (e) e.removeEventListener('pointerdown', rest, true); });
+    if (built) ready();
+    built = false;
+    allBuilt();
+  };
+  [carousel, tabs].forEach(function (e) { if (e) e.addEventListener('pointerdown', rest, true); });
+  window.blobiGridAll = restDone;                 // the snow waits for it
+  requestAnimationFrame(function () { idle(rest); });
+  setTimeout(rest, 2000);                         // a hidden window gets no frames
   // only for a real change of size: a slide or tab that just shows again must not lay out everything mid-animation
   var resized = function (list) {
     var changed = false;
@@ -673,37 +790,86 @@ function render(data, pop) {
   window.addEventListener('resize', function () {
     if (!buildShown()) return;
     relayout();
-    window.dispatchEvent(new Event('blobicards'));
+    ready();
     preload();
+    moving();
   });
-  if (document.readyState === 'complete') preload(); else window.addEventListener('load', preload);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { all.forEach(function (w) { w.n = 0; }); relayout(); });
+  var extras = function () { restDone.then(function () { setTimeout(function () { idle(function () { preload(); moving(); idle(ahead); }); }, 300); }); };
+  if (document.readyState === 'complete') extras(); else window.addEventListener('load', extras);
+  // text got its real font: only if that made a card taller or smaller
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+    if (!all.some(function (w) { return slice(w.grid.querySelectorAll('.bg-card')).some(function (c) { return c.bgH && c.bgH !== c.offsetHeight; }); })) return;
+    all.forEach(function (w) { w.n = 0; }); relayout();
+  });
+
+  // A newer games list than the saved copy: exchange what changed. Cards that stay glide to their new place, new ones fade in.
+  swap = function (data, pop) {
+    var was = new Map(), wonPc = awards(data.sections, pop, false), wonPhone = awards(data.sections, pop, true), y = window.pageYOffset;
+    var near = function (r) { return r.width && r.bottom > -300 && r.top < innerHeight + 300 && r.right > 0 && r.left < innerWidth; };
+    all.forEach(function (w) { w.cards.forEach(function (c) { was.set(c, c.getBoundingClientRect()); }); });
+    slots.forEach(function (x) {
+      if (!data.sections[x.i]) return;
+      x.sec = data.sections[x.i]; x.opts.pop = pop; x.opts.won = x.opts.phone ? wonPhone : wonPc;
+      var old = x.w;
+      if (!old) return;                             // not built yet: comes with the new list
+      x.opts.reuse = {};
+      old.cards.forEach(function (c) { x.opts.reuse[c.bgSame] = c; });
+      var w = make(x);
+      x.opts.reuse = null;
+      old.wrap.parentNode.replaceChild(w.wrap, old.wrap);
+      all[all.indexOf(old)] = w;
+      if (ro) { ro.unobserve(old.wrap); ro.observe(w.wrap); }
+      w.shown = old.shown; w.offline = old.offline;
+      if (old.cat && w.cats) slice(w.cats.children).forEach(function (b) { if (b.bgCat === old.cat) { w.cat = old.cat; b.setAttribute('aria-pressed', 'true'); w.cats.firstChild.setAttribute('aria-pressed', 'false'); } });
+    });
+    relayout();
+    window.scrollTo({ top: y, behavior: 'instant' });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.body.animate) all.forEach(function (w) {
+      w.cards.forEach(function (c) {
+        var a = was.get(c), b = c.getBoundingClientRect(), time = { duration: 350, easing: 'ease' };
+        if (!near(b)) return;
+        if (!a) c.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], time);
+        else if (a.width && (a.left !== b.left || a.top !== b.top)) c.animate([{ transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px)' }, { transform: 'none' }], time);
+      });
+    });
+    ready();
+    if (document.readyState === 'complete') { preload(); moving(); }
+  };
 }
+var swap = function () {};
 
 // the loader in the page head may have started these already (blocked github.io: fetch again from this script's host)
 var SIZES = {}, ADDED = {};
 var addedReq = fetch(HOME + 'images/small/added.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })
-  .then(function (a) { ADDED = a || {}; }, function () {});
+  .catch(function () { return {}; });
 var sizesReq = (window.blobiSizesReq || Promise.reject()).catch(function () {
   return fetch(HOME + 'images/small/sizes.json').then(function (r) { return r.json(); });
-}).then(function (s) { SIZES = s || {}; }, function () {});
+}).catch(function () { return {}; });
 var dataReq = (window.blobiGamesReq || Promise.reject()).catch(function () {
   return fetch(HOME + 'games.json', { cache: 'no-cache' }).then(function (r) {
     if (!r.ok) throw new Error('games.json ' + r.status);
     return r.json();
   });
 });
-var domReady = new Promise(function (ok) {
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ok); else ok();
-});
 // click counts are optional: without them (no key yet, blocked, slow) the order of games.json is used
 var popReq = Promise.race([
   window.blobiPopularReq || fetch(POPULAR).then(function (r) { return r.json(); }).catch(function () { return null; }),
-  new Promise(function (ok) { setTimeout(ok, 1500, null); })   // the Worker answers from its cache in ~0.2 s
+  new Promise(function (ok) { setTimeout(ok, 800, null); })   // the Worker answers from its cache in ~0.2 s
 ]);
-var done = Promise.all([dataReq, domReady, popReq, sizesReq, addedReq]).then(function (r) { render(r[0], r[2]); })
+// Seen before: the cards of the last visit are there at once, and a newer list is exchanged in place when it has arrived.
+// Only new, changed or removed games do that; new click counts wait for the next visit, so the cards don't move about every time.
+var saved = window.blobiSaved('games'), fresh = Promise.all([dataReq, popReq, sizesReq, addedReq]);
+if (saved && !(saved[0] && saved[0].sections)) saved = null;
+function show(r) { SIZES = r[2] || {}; ADDED = r[3] || {}; }
+var done = Promise.all([saved || fresh, window.blobiParsed]).then(function (r) { show(r[0]); render(r[0][0], r[0][1]); })
   .catch(function (e) { if (window.console) console.warn('blobi-grid: keeping the old cards', e); })
   .then(function () { document.documentElement.classList.remove('bg-loading'); });
+Promise.all([fresh, done, window.blobiLangFresh]).then(function (x) {
+  var r = x[0], what = function (v) { return JSON.stringify([v[0], v[2], v[3]]); };
+  if (saved && !r[1]) r[1] = saved[1];              // click counts did not arrive: keep the last ones
+  window.blobiSaved('games', r);
+  if (saved && what(saved) !== what(r)) { show(r); swap(r[0], r[1]); }
+}).catch(function () {});
 // the loader in the page head may already have promised blobiGridReady to the search and the tour
 if (window.blobiGridDone) done.then(window.blobiGridDone); else window.blobiGridReady = done;
 
@@ -716,6 +882,13 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     var l = el('link', '', document.head); l.rel = x[0]; l.href = HOME + x[1];
   });
   navigator.serviceWorker.register(HOME + 'sw.js').catch(function () {});
+  // first visit: sw.js was not there yet, so keep this page and its files now; the next visit then needs no network to show
+  window.addEventListener('load', function () { setTimeout(function () { idle(function () {
+    if ((navigator.connection || {}).saveData) return;
+    var files = performance.getEntriesByType('resource').map(function (r) { return r.name; }).concat(location.origin + location.pathname)
+      .filter(function (u) { return u.indexOf(location.origin + '/') === 0 && !/\.(json|mp4)$|\/sw\.js/.test(u); });
+    caches.open('site').then(function (c) { files.forEach(function (u) { c.match(u).then(function (m) { return m || c.add(u); }).catch(function () {}); }); }).catch(function () {});
+  }); }, 1500); });
   var inApp = IN_APP;
   // Windows tray app (site-preload.js): other sites' games with "download" in games.json can be saved there by playing them once
   var APP = window.blobiApp;
@@ -818,12 +991,12 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   if (!sky.getContext) return;
   sky.setAttribute('aria-hidden', 'true');
   sky.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147480000';   // under the language switcher
-  var last = 0, time = 0, seen = 0, slide = null, slideX = 0, fall = null;
+  var last = 0, time = 0, seen = 0, fall = null;
 
   // The falling flakes. Runs in a background thread where the browser can, so that a busy page cannot make the snow stutter:
   // it must use nothing from outside this function.
   function snowfall(port) {
-    var canvas, ctx, DOT, STARS, CRUMB, flakes = [], crumbs = [], w = 0, h = 0, sharp = 1, last = 0, time = 0, scrolled = 0, swiped = 0;
+    var canvas, ctx, DOT, STARS, CRUMB, flakes = [], crumbs = [], w = 0, h = 0, sharp = 1, last = 0, time = 0, scrolled = 0, swiped = 0, glide = null;
     var share = 1, usual = 1 / 60, judge = 4;   // share: how many of the flakes this computer can take
     // each flake is drawn once here and then only copied; the lilac rim keeps white snow visible on the light pink pages
     function sprite(kind) {
@@ -859,7 +1032,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     function flake() {
       var z = Math.random(), near = z > .9;   // z: how close, so bigger, faster and more solid
       return {
-        x: Math.random() * w, y: Math.random() * h,
+        x: Math.random() * w, y: -30 - Math.random() * h, above: true,   // every flake starts over the screen and falls in, none just appears
         size: near ? 15 + Math.random() * 9 : 5 + z * 8,
         star: near ? STARS[Math.random() * 2 | 0] : null, fall: 22 + z * 48, sway: 6 + Math.random() * 18, phase: Math.random() * 7,
         deep: near ? 1 : .45 + z * .5,   // how much it moves with the page: far flakes less
@@ -880,7 +1053,19 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       amount();
     }
+    // how far a slide has moved after the part t of its time: CSS "ease" = cubic-bezier(.25, .1, .25, 1)
+    function ease(t) {
+      var a = 0, b = 1, m = t;
+      for (var i = 0; i < 14; i++) { if (.75 * m * (1 - m) * (1 - m) + .75 * m * m * (1 - m) + m * m * m < t) a = m; else b = m; m = (a + b) / 2; }
+      return .3 * m * (1 - m) * (1 - m) + 3 * m * m * (1 - m) + m * m * m;
+    }
     function frame(now) {
+      if (glide) {   // the carousel slides: the flakes go with it
+        if (!glide.start) glide.start = now;
+        var part = Math.min(1, (now - glide.start) / glide.ms), at = ease(part) * glide.by;
+        swiped += at - glide.at; glide.at = at;
+        if (part === 1) glide = null;
+      }
       var real = last ? (now - last) / 1000 : 0, dt = Math.max(0, Math.min(real, .05)); last = now; time += dt;
       if (real < .5) usual += (real - usual) * .02;
       if (time > judge && usual > 1 / 38 && share > .3) {   // this computer cannot keep up: fewer flakes, then look again
@@ -890,9 +1075,10 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       var wind = Math.sin(time * .13) * 14 + Math.sin(time * .37) * 8;       // slow gusts
       ctx.clearRect(0, 0, w, h);
       flakes.forEach(function (f) {
-        f.y += f.fall * dt - scrolled * f.deep;
+        f.y += f.fall * dt - (f.above ? 0 : scrolled * f.deep);
+        if (f.y >= -f.size) f.above = false;
         f.x += (wind * f.fall / 45 + Math.sin(time + f.phase) * f.sway) * dt + swiped * f.deep;
-        if (f.y > h + f.size || f.y < -f.size) {   // back in on the other side
+        if (!f.above && (f.y > h + f.size || f.y < -f.size)) {   // back in on the other side
           var span = h + f.size * 2;
           f.y = ((f.y + f.size) % span + span) % span - f.size;
           f.x = Math.random() * w;
@@ -928,7 +1114,8 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
         requestAnimationFrame(frame);
       }
       if (m.size) resize(m.size[0], m.size[1], m.size[2]);
-      scrolled += m.scrolled || 0; swiped += m.swiped || 0;
+      scrolled += m.scrolled || 0;
+      if (m.glide) glide = { by: m.glide, ms: m.ms, at: 0, start: 0 };
       if (m.flake && crumbs.length < 90) crumbs.push(m.flake);
       if (b) for (var i = 0; i < b.count && crumbs.length < 90; i++) {
         var a = Math.random() * 6.283, s = b.push * (.25 + Math.random()), from = Math.random() * b.r * .8;
@@ -971,7 +1158,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
   var HARD = .002;   // how far a ball gives way (in radii) for each px the hand rubs along it: packed snow is hard
   var foot, stage, pile, pctx, strip, sharp = 1, wide = 0, snow = [], goal = [], under = [], balls = [], doomed = [], heaps = [], flakes = [];
   var held = null, grab = null, skin = null, light = [];
-  var raf = 0, timer = 0, rained = 0, lacking = false, footSeen = false;
+  var raf = 0, timer = 0, rained = 0, lacking = false, footSeen = false, bare = false;
   var from = 1e9, to = -1e9, outline = false;   // the stretch of the strip (px) that has to be drawn again
 
   function wake() { if (!raf) raf = requestAnimationFrame(frame); }
@@ -986,7 +1173,7 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
       var x = i * COL;   // a thin layer with a few soft mounds
       goal[i] = 7 + mound(x, .17 * W, 45, 20) + mound(x, .17 * W + 60, 22, 9) +
         mound(x, .68 * W, 110, 8) + mound(x, .93 * W, 40, 16);
-      snow[i] = old.length ? old[Math.round(i * (old.length - 1) / (n - 1))] : goal[i];
+      snow[i] = old.length ? old[Math.round(i * (old.length - 1) / (n - 1))] : bare ? 0 : goal[i];
       under[i] = 11 + 4 * Math.sin(x * .021) + 3 * Math.sin(x * .057 + 1) + 2 * Math.sin(x * .11);   // the soft edge hanging over the footer
     }
     wide = W;
@@ -2183,17 +2370,6 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     if (doomed.length || heaps.length || balls.some(function (b) { return b.awake || b.dirty || b.goal; })) wake();
     if (!raf && outline) drawStrip();
   }
-  // the flakes move along with the carousel: looked up only while a slide is moving
-  var sliding = 0;
-  function follow() {
-    var now = document.querySelector('.u-carousel-item.u-active');
-    if (now) {
-      var x = now.getBoundingClientRect().left;
-      if (now === slide && x !== slideX) fall({ swiped: x - slideX });
-      slide = now; slideX = x;
-    }
-    if (performance.now() < sliding) requestAnimationFrame(follow);
-  }
   function build() {
     skin = lumps(); light = [shading(), footlight()];
     stage = document.createElement('div'); pile = document.createElement('canvas'); strip = document.createElement('div'); pctx = pile.getContext('2d');
@@ -2204,6 +2380,10 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     stage.appendChild(strip); stage.appendChild(pile);
     if (getComputedStyle(foot).position === 'static') foot.style.position = 'relative';
     foot.appendChild(stage);
+    // footer on the screen already (short pages): no snow on it yet, it piles up once the first flakes are down there
+    var top = foot.getBoundingClientRect().top;
+    bare = top < innerHeight;
+    if (bare) setTimeout(snowing, Math.max(0, top) / 70 * 1000);
     new ResizeObserver(function () {
       var W = Math.round(foot.getBoundingClientRect().width);
       if (W && W !== wide) shape(W);
@@ -2238,10 +2418,11 @@ if (location.origin === new URL(HOME).origin && 'serviceWorker' in navigator && 
     }, { passive: true });
     document.addEventListener('transitionstart', function (e) {
       if (!e.target.classList || !e.target.classList.contains('u-carousel-item')) return;
-      var idle = performance.now() >= sliding;
-      sliding = performance.now() + 1000;
-      if (idle) { slide = null; follow(); }
+      if (e.propertyName !== 'transform' || !e.target.classList.contains('u-active')) return;   // the outgoing one
+      fall({ glide: (e.target.classList.contains('u-carousel-item-left') ? -1 : 1) * e.target.clientWidth, ms: (parseFloat(getComputedStyle(e.target).transitionDuration) || .6) * 1000 });
     }, true);
   }
-  if (document.readyState !== 'loading') start(); else document.addEventListener('DOMContentLoaded', start);   // the footer has to be there
+  // after the page is loaded and the cards are there, so the snow does not slow them down
+  var loaded = new Promise(function (ok) { if (document.readyState === 'complete') ok(); else window.addEventListener('load', ok); });
+  Promise.all([window.blobiGridReady, Promise.race([loaded, new Promise(function (ok) { setTimeout(ok, 4000); })]), window.blobiParsed]).then(function () { return window.blobiGridAll; }).then(function () { setTimeout(start, 300); });
 })();

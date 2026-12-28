@@ -137,3 +137,10 @@ once and saves them in `lang/en.json` and `lang/uk.json` (Actions tab: a run nam
 - Languages: the first part of js/blobi-grid.js (runs before the cards; dictionary lang/<code>.json, made by tools/translate.py via MyMemory,
   workflow .github/workflows/translate.yml). Texts made by the scripts must be written as T('German text') so the tool finds them.
   blobi-plus.js reads the German text back (window.blobiDe), so the search categories work in every language.
+
+## Speed (2026-12-28)
+
+- Returning visitors see the copy saved in their browser at once. New games are then exchanged in place; other changes (pages, styles, scripts) show on their next visit.
+- After changing `nicepage.css`, `nicepage.js` or a page by hand, run `python tools/fast.py`: it writes `nicepage.fast.css`, the small file the pages really load. `tools/from_nicepage.py` does this by itself.
+- Moving ads: put a small MP4 next to the GIF and add `"video": "images/name.mp4"` to the ad in `games.json`. Make the MP4 with
+  `ffmpeg -i images/name.gif -vf format=yuv420p -c:v libx264 -crf 26 -preset veryslow -an -movflags +faststart images/name.mp4`

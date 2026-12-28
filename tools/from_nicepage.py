@@ -14,8 +14,10 @@
 #   - the logo's alt text "Blobigames Logo"; Nicepage's empty "u-backlink" strip is left out
 #   - Nicepage's demo blog/ and products/ pages are not copied (untick "Include Blog Posts" and
 #     "Include E-Commerce Products" when exporting, then they are not even made)
+#   - the fast version of the pages (tools/fast.py): nicepage.fast.css, fonts/, no iframe copy of the site
 #   - files Nicepage does not make (games.json, js/, tools/, robots.txt, sitemap.xml, ...) are never touched; nothing is deleted
 import hashlib, json, os, re, subprocess, sys
+import fast   # tools/fast.py: small CSS, own fonts, scripts that do not hold the page up
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + os.sep
 SITE = 'https://blobigames.github.io/'
@@ -148,6 +150,7 @@ def main():
             for f in files:
                 rel = os.path.relpath(os.path.join(root, f), src).replace(os.sep, '/')
                 out[rel] = ('copy', os.path.join(root, f))
+    out = fast.everything(out)
     skipped = sorted(set(os.listdir(src)) - set(p.split('/')[0] for p in out) - {'images'})
 
     changed = []

@@ -16,7 +16,7 @@ def small_path(src):
     return 'images/small/' + os.path.splitext(os.path.basename(src))[0] + '.webp'
 
 
-def make(src, width):
+def make(src, width, still=False):
     dst = small_path(src)
     if not os.path.exists(src) or (os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src)):
         return False
@@ -24,6 +24,8 @@ def make(src, width):
     scale = min(1, width / im.width)
     size = (max(1, round(im.width * scale)), max(1, round(im.height * scale)))
     frames = [f.convert('RGBA').resize(size, Image.LANCZOS) for f in ImageSequence.Iterator(im)]
+    if still:             # the ad has a "video" in games.json: only its first picture, shown until the video plays
+        frames = frames[:1]
     if len(frames) > 1:   # animated GIF ad stays animated
         durs = [f.info.get('duration', 100) for f in ImageSequence.Iterator(Image.open(src))]
         frames[0].save(dst, 'WEBP', save_all=True, append_images=frames[1:], duration=durs, loop=0, quality=40, method=4, minimize_size=True)
@@ -63,7 +65,8 @@ if __name__ == '__main__':
             if a.get('image'):
                 jobs.setdefault(a['image'], AD_W)
     assert len({small_path(p) for p in jobs}) == len(jobs), 'two pictures with the same name in different folders'
-    n = sum(make(p, w) for p, w in jobs.items())
+    movies = {a['image'] for s in data['sections'] for a in s.get('adsLeft', []) + s.get('adsRight', []) if a.get('video')}
+    n = sum(make(p, w, p in movies) for p, w in jobs.items())
     sizes = {p: size(p) for p in sorted(jobs) if os.path.exists(p)}
     with open('images/small/sizes.json', 'w', encoding='utf-8', newline='\n') as f:
         json.dump(sizes, f, separators=(',', ':'))

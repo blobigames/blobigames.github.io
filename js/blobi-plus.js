@@ -788,9 +788,12 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
       hearts.push(b);
       img.bmHeart = b;
       img.parentNode.insertBefore(b, img.nextSibling);
+      if (img.closest('.bg-pic')) { b.classList.add('bm-placed'); return; }   // cards of blobi-grid.js: its CSS puts the heart in the corner, nothing to measure
       place(img);
       if (ro) ro.observe(img);
     });
+    imgs = imgs.filter(function (img) { return !img.closest('.bg-pic'); });
+    if (!imgs.length) return;
     function placeAll() { imgs.forEach(place); }
     window.addEventListener('resize', placeAll);
     window.addEventListener('load', placeAll);
@@ -826,7 +829,7 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
   });
 
   api.onReady(build);
-  window.addEventListener('blobicards', function () { api.onReady(build); });
+  window.addEventListener('blobicards', function () { setTimeout(function () { api.onReady(build); }); });   // after the search has read the new cards
 })();
 
 
