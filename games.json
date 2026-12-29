@@ -108,7 +108,8 @@
         {"name":"Blobi Love Tester","link":"https://blobigames.short.gy/blobi-love-tester","image":"images/blobi-love-tester.png","text":"Passen zwei Namen zusammen?"},
         {"name":"Blobsapp","link":"https://blobigames.short.gy/blobsapp","image":"images/blobsapp.png","text":"WhatsApp in Blobfisch-Form"},
         {"name":"Bloogle","link":"https://blobigames.short.gy/bloogle","image":"images/bloogle.jpg","text":"Suchmaschine ohne Werbung und KI-Müll"},
-        {"name":"Blobi Weather","link":"https://blobigames.short.gy/blobi-weather","image":"images/blobi-weather.png","text":"Wetter auf der Weltkarte, mit 7-Tage-Vorhersage und Tipps vom Blobfisch."}
+        {"name":"Blobi Weather","link":"https://blobigames.short.gy/blobi-weather","image":"images/blobi-weather.png","text":"Wetter auf der Weltkarte, mit 7-Tage-Vorhersage und Tipps vom Blobfisch."},
+        {"name":"Blobdle","link":"https://blobigames.short.gy/blobdle","image":"images/blobdle.png","text":"Wordle in Blobfisch-Form: Errate das Wort in 6 Versuchen"}
       ]
     }
   ]
