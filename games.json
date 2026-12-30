@@ -40,6 +40,7 @@
       ],
       "games": [
         {"name":"Scary Maze","link":"https://blobigames.short.gy/scary-maze","image":"images/scary-maze.jpg","text":"Führe den Punkt durch das Labyrinth, ohne die Wände zu berühren. Starke Nerven nötig!","phone":false},
+        {"name":"Kingdom Rush","link":"https://blobigames.short.gy/kingdom-rush","image":"images/kingdom-rush.jpg","text":"Platziere Türme entlang der Wege und verteidige dein Königreich gegen Monsterwellen.","phone":false},
         {"name":"Melon Sandbox","link":"https://blobigames.short.gy/melon-sandbox","image":"images/melon-playground.jpg","text":"Du experimentierst mit Figuren und Objekten.","format":"16:10","phone":true},
         {"name":"Ragdoll Hit","link":"https://blobigames.short.gy/ragdoll-hit","image":"images/ragdoll-hit.jpg","text":"Steuere eine wackelige Puppe und kämpfe dich durch verschiedene Arenen."},
         {"name":"Drift Boss","link":"https://blobigames.short.gy/drift-boss","image":"images/drift-boss.jpg","text":"Drifte rechtzeitig um enge Kurven auf einer schwebenden Strecke und falle nicht hinunter.","format":"16:10"},
