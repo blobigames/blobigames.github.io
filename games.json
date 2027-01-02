@@ -70,6 +70,7 @@
         {"name":"Fortzone Battle Royale","link":"https://blobigames.short.gy/fz","image":"images/fortzone-battle-royale.jpg","text":"Battle Royale mit Bauen und Schiessen – allein oder im Team!"},
         {"name":"Battle Starr","link":"https://blobigames.short.gy/bs","image":"images/battle-starr.jpg","text":"Sammle Kämpfer, verbessere sie und tritt in Kämpfen an!","download":true},
         {"name":"Murder Mystery","link":"https://blobigames.short.gy/mm","image":"images/murder-mystery.jpg","text":"Finde den Mörder, bevor er dich erwischt!"},
+        {"name":"Rooftop Snipers","link":"https://blobigames.short.gy/rooftop-snipers","image":"images/rooftop-snipers.jpg","text":"Springe und schiesse auf dem Dach, um deinen Gegner mit gezielten Treffern in die Tiefe zu stossen.","phone":false},
         {"name":"Dress to Impress","link":"https://blobigames.short.gy/dti","image":"images/dress-to-impress.jpg","text":"Style dein Outfit zum Thema und überzeuge die Jury!"},
         {"name":"Farm Town","link":"https://blobigames.short.gy/ft","image":"images/farm-town.jpg","text":"Baue Pflanzen an, ernte und erweitere deinen Bauernhof!","download":true},
         {"name":"Rocket Soccer","link":"https://blobigames.short.gy/rs","image":"images/rocket-soccer.jpg","text":"Fussball mit Autos! Schiesse möglichst viele Tore.","phone":false,"download":true},
