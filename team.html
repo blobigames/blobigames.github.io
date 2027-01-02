@@ -318,46 +318,52 @@ if (window.self !== window.top) {
       </div></header>
     <section class="u-align-center u-clearfix u-container-align-center u-section-1" id="block-5"><div class="custom-expanded u-clearfix u-custom-html"><style class="blobi-team-css">
 /* Team page (github.io + Nicepage). Edit here, then: python tools/team_insert.py [--github]
-   The team grid is the Nicepage design; only narrow screens change it. */
+   Wide screens are the Nicepage design; only narrower screens change it. */
 .u-custom-html:has(>.blobi-team-css){height:0!important;min-height:0!important;margin:0!important}
 
-/* phones and tablets: 2 columns. --c = size of one circle */
+/* small laptops: Nicepage's side padding cut the circles and texts off */
+@media (min-width:992px) and (max-width:1199px){
+  section:has(.blobi-team-css) .u-list-item>.u-container-layout{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-left:0!important;padding-right:0!important}
+  section:has(.blobi-team-css) .u-list-item .u-container-layout::before{display:none}
+  section:has(.blobi-team-css) .u-group{width:100%!important;margin:24px 0 0!important}
+  section:has(.blobi-team-css) .u-image-circle{flex:none;width:205px!important;height:205px!important;margin:0!important}
+  section:has(.blobi-team-css) .u-title{position:relative;display:flex;flex:none;align-items:center;justify-content:center;width:100%;height:205px;margin:-205px 0 0!important;line-height:1!important}
+  #block-6 .u-rotation-parent,#block-7 .u-rotation-parent{margin-right:0!important}
+}
+
+/* tablets: 2 columns of the team. --c = size of one circle */
 @media (max-width:991px){
-  section:has(.blobi-team-css){--c:min(229px,calc((100vw - 52px)/2));min-height:0!important;padding-bottom:16px}
-  section:has(.blobi-team-css) h2{margin:24px 12px 16px!important}
+  section:has(.blobi-team-css){--c:229px;min-height:0!important;padding-bottom:16px}
+  section:has(.blobi-team-css) h2{margin:32px 12px 28px!important}
   section:has(.blobi-team-css)>.u-shape-rectangle{display:none}
   section:has(.blobi-team-css) .u-list{position:relative;width:auto!important;margin:0!important;padding:0 14px}
   section:has(.blobi-team-css) .u-list::before{content:""!important;display:block!important;position:absolute;left:0;right:0;width:auto!important;top:calc(var(--c) + 4px);height:200px;background:#ffc8d2}
   section:has(.blobi-team-css) .u-repeater{position:relative;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-columns:auto!important;grid-template-rows:none!important;min-height:0!important}
-  section:has(.blobi-team-css) .u-list-item>.u-container-layout{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:0!important;padding:0 0 20px!important}
+  section:has(.blobi-team-css) .u-list-item>.u-container-layout{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:0!important;padding:0 0 44px!important}
   section:has(.blobi-team-css) .u-list-item .u-container-layout::before{display:none}
   section:has(.blobi-team-css) .u-image-circle{flex:none;width:var(--c)!important;height:var(--c)!important;min-height:0!important;margin:0!important}
   section:has(.blobi-team-css) .u-title{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:var(--c);height:var(--c);margin:calc(-1 * var(--c)) 0 0!important;line-height:1!important}
-  section:has(.blobi-team-css) .u-group{width:100%!important;min-height:0!important;height:auto!important;margin:10px 0 0!important}
-  section:has(.blobi-team-css) .u-group>.u-container-layout{padding:0 4px!important;min-height:0!important}
+  section:has(.blobi-team-css) .u-group{width:100%!important;min-height:0!important;height:auto!important;margin:16px 0 0!important}
+  section:has(.blobi-team-css) .u-group>.u-container-layout{padding:0 12px!important;min-height:0!important}
   section:has(.blobi-team-css) h4,section:has(.blobi-team-css) h5{text-align:center;overflow-wrap:anywhere}
-  section:has(.blobi-team-css) h5{margin:4px 0 0!important}
+  section:has(.blobi-team-css) h5{margin:6px 0 0!important}
 }
+
+/* phones: one person per row */
 @media (max-width:575px){
-  section:has(.blobi-team-css) h4{font-size:1.5rem!important}
-  section:has(.blobi-team-css) h5{font-size:.9rem!important}
+  section:has(.blobi-team-css) .u-repeater{grid-template-columns:minmax(0,1fr)!important}
 }
 
-/* credits: plain centred text, no boxes */
-section#block-6{padding:8px 0 24px}
-section#block-7{padding:0 0 28px}
-section#block-6,section#block-7{min-height:0!important}
-#block-6>.u-sheet,#block-7>.u-sheet{box-sizing:border-box;width:100%!important;max-width:1140px;min-height:0!important;margin:0 auto!important;padding:0 12px}
-#block-6 :is(.u-layout-wrap,.u-layout,.u-layout-row,.u-layout-cell,.u-container-layout),#block-7 :is(.u-layout-wrap,.u-layout,.u-layout-row,.u-layout-cell,.u-container-layout){display:block!important;width:100%!important;max-width:none!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important}
-#block-6 .u-container-layout::before,#block-7 .u-container-layout::before,#block-6 .u-rotation-parent,#block-7 .u-rotation-parent{display:none!important}
-#block-6 p,#block-7 p{display:block!important;width:auto!important;margin:0!important;color:#111;text-align:center;font-size:1.1rem!important;line-height:1.5;overflow-wrap:anywhere}
-#block-6 a{color:#111!important;text-decoration:underline!important}
-#block-6 .u-layout-cell:first-child p,#block-7 .u-layout-cell:first-child p{margin-bottom:8px!important;font-size:1.6rem!important;font-weight:700}
-#block-7 .u-layout-cell:last-child>.u-container-layout{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px}
-
+/* phones, credits: the same label, line and list, stacked so that the line runs beside the whole list */
 @media (max-width:767px){
-  #block-7 .u-layout-cell:last-child>.u-container-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #block-7 .u-layout-cell:last-child p{font-size:.95rem!important}
+  section#block-6,section#block-7{min-height:0!important}
+  #block-6>.u-sheet,#block-7>.u-sheet{min-height:0!important;padding:18px 0}
+  #block-6 .u-layout-cell,#block-6 .u-container-layout,#block-7 .u-layout-cell,#block-7 .u-container-layout{min-height:0!important;padding:0!important}
+  #block-6 .u-rotation-parent,#block-7 .u-rotation-parent,#block-6 .u-container-layout::before,#block-7 .u-container-layout::before{display:none!important}
+  #block-6 p,#block-7 p{margin:0!important;line-height:1.5;overflow-wrap:anywhere}
+  #block-6 .u-layout-cell:first-child p,#block-7 .u-layout-cell:first-child p{margin:0 0 14px 8px!important}
+  #block-6 .u-layout-cell:last-child>.u-container-layout,#block-7 .u-layout-cell:last-child>.u-container-layout{margin:0 0 0 10px!important;padding:0 0 0 16px!important;border-left:3px solid #404040}
+  #block-6 .u-layout-cell:last-child p+p,#block-7 .u-layout-cell:last-child p+p{margin-top:10px!important}
 }
 </style></div>
       <h2 class="u-align-center u-text u-text-1">DAS&nbsp;<b>team</b>
