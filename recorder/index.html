@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'none': the browser itself guarantees that no recording leaves the device -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob:; media-src blob:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Blobi-Melder</title>
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root { color-scheme: dark; --bg: #0c1d2c; --card: #14293b; --line: #2b465c; --text: #eaf3f8; --dim: #a3bccd; --coral: #ff7f6e; --foam: #8fe3d4; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+header img { width: 44px; height: 44px; border-radius: 12px; }
+h1 { font-size: 24px; line-height: 1.15; margin: 0; }
+h2 { font-size: 17px; margin: 26px 0 10px; }
+header p, .hint { margin: 0; color: var(--dim); font-size: 14px; }
+button, .file { font: inherit; font-weight: 600; color: var(--text); background: #20394e; border: 1px solid var(--line); border-radius: 10px; padding: 9px 15px; cursor: pointer; display: inline-block; }
+button:hover, .file:hover { background: #2a4860; }
+button:disabled { opacity: .45; cursor: default; }
+button.main { background: var(--coral); border-color: var(--coral); color: #2a0c07; }
+button.main:hover { background: #ff9585; }
+button[aria-pressed=true] { background: var(--foam); border-color: var(--foam); color: #06261f; }
+:focus-visible, .file:focus-within { outline: 3px solid var(--foam); outline-offset: 2px; }
+#slot { background: var(--card); border: 1px solid var(--line); border-radius: 16px; min-height: 118px; }
+#panel { padding: 18px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#source { margin: 0 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#timer { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#timer::before { content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 9px; border-radius: 50%; background: var(--coral); }
+label.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--foam); }
+#away { padding: 46px 18px; text-align: center; color: var(--dim); }
+#msg { min-height: 24px; margin: 12px 0 0; color: var(--foam); }
+#msg.bad { color: #ffb3a7; }
+#drop { border: 2px dashed var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+#drop.over { border-color: var(--foam); background: var(--card); }
+.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#list { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 8px; margin: 0; }
+#list button { padding: 8px 12px; white-space: nowrap; flex: none; }
+#edit { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+#edit .row { margin-bottom: 12px; }
+#edit .end { margin-left: auto; }
+canvas, video { display: block; max-width: 100%; max-height: 68vh; margin: 0 auto; border-radius: 8px; background: #000; }
+canvas { touch-action: none; cursor: crosshair; }
+#trim { display: grid; grid-template-columns: auto 1fr 64px; gap: 8px 12px; align-items: center; margin-top: 14px; }
+#trim input { width: 100%; accent-color: var(--foam); }
+#trim output { font-variant-numeric: tabular-nums; text-align: right; }
+body.pip { background: var(--card); overflow: hidden; }
+body.pip #panel { padding: 12px 14px; }
+@media (max-width: 560px) { #edit .end { margin-left: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="">
+    <div>
+      <h1>Blobi-Melder</h1>
+      <p>Bildschirmfotos und kurze Videos. Alles bleibt auf diesem Gerät.</p>
+    </div>
+  </header>
+
+  <div id="slot">
+    <div id="away" hidden>Die Steuerung ist gerade im kleinen Fenster.</div>
+    <div id="panel">
+      <div id="off">
+        <div class="row"><button class="main" id="share">Bildschirm freigeben</button></div>
+        <p class="hint" style="margin-top:12px">Wähle einen Tab, ein Fenster oder den ganzen Bildschirm. Für Ton den Schalter im Auswahlfenster einschalten.</p>
+      </div>
+      <div id="on" hidden>
+        <p class="hint" id="source"></p>
+        <div class="row">
+          <span id="timer" role="timer" hidden>0:00</span>
+          <button class="main" id="rec">Video starten</button>
+          <button id="shot">Bildschirmfoto</button>
+          <label class="check"><input type="checkbox" id="mic"> Mikrofon</label>
+          <button id="detach">Kleines Fenster</button>
+          <button id="unshare">Beenden</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p id="msg" role="status"></p>
+
+  <div id="drop">
+    <span class="hint">Eigenes Bild oder Video hierher ziehen oder mit Strg+V einfügen.<br>Falls die Freigabe gesperrt ist: Win+Shift+S, am Chromebook Strg+Shift+Fensterübersicht.</span>
+    <label class="file">Datei öffnen<input type="file" id="file" accept="image/*,video/*" multiple></label>
+  </div>
+
+  <section id="work" hidden>
+    <h2>Aufnahmen</h2>
+    <div id="list"></div>
+    <div id="edit">
+      <div class="row" id="tools">
+        <button data-tool="arrow" aria-pressed="true">Pfeil</button>
+        <button data-tool="box" aria-pressed="false">Rahmen</button>
+        <button data-tool="pixel" aria-pressed="false">Verpixeln</button>
+        <button data-tool="black" aria-pressed="false">Schwärzen</button>
+        <button data-tool="crop" aria-pressed="false">Zuschneiden</button>
+        <button id="undo">Rückgängig</button>
+      </div>
+      <canvas id="canvas" hidden></canvas>
+      <video id="video" controls playsinline hidden></video>
+      <div id="trim">
+        <label for="from">Anfang</label><input type="range" id="from" min="0" step="0.1"><output id="fromOut"></output>
+        <label for="to">Ende</label><input type="range" id="to" min="0" step="0.1"><output id="toOut"></output>
+      </div>
+      <div class="row" style="margin:14px 0 0">
+        <button class="main" id="copy">Kopieren</button>
+        <button id="save">Speichern</button>
+        <span class="hint" id="info"></span>
+        <button class="end" id="remove">Löschen</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+'use strict';
+const found = {};   // kept, because the panel can live in the small window's own document
+const $ = id => found[id] || (found[id] = document.getElementById(id));
+for (const e of document.querySelectorAll('[id]')) $(e.id);
+const MAX_SECONDS = 120;
+// Nothing is encoded while idle; the shared stream only ticks slowly so a screenshot is fresh and at full resolution.
+const IDLE = { frameRate: { max: 5 } };
+const RECORD = { width: { max: 1280 }, height: { max: 720 }, frameRate: { max: 30 } };
+// MP4 / H.264 first: the graphics chip encodes it, and every chat app plays it.
+const TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4;codecs=avc1.42E028,opus', 'video/webm;codecs=h264,opus', 'video/webm;codecs=vp8,opus'];
+
+let stream = null, rec = null, micStream = null, audioCtx = null, tick = 0, startedAt = 0, pip = null, busy = false;
+const items = [];
+let cur = null, tool = 'arrow';
+
+function say(text, bad) { $('msg').textContent = text; $('msg').classList.toggle('bad', !!bad); }
+const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+// ---------- capture ----------
+function panel() {
+  $('off').hidden = !!stream; $('on').hidden = !stream;
+  $('timer').hidden = !rec;
+  $('rec').textContent = rec ? 'Stopp' : 'Video starten';
+  $('unshare').hidden = !!rec;
+  $('detach').hidden = !window.documentPictureInPicture || !!pip;
+  $('rec').disabled = $('shot').disabled = busy;
+}
+
+async function share() {
+  try {
+    const opts = { video: { frameRate: { max: 30 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      systemAudio: 'include', windowAudio: 'window', selfBrowserSurface: 'exclude', surfaceSwitching: 'include' };
+    if (window.CaptureController) { opts.controller = new CaptureController(); opts.controller.setFocusBehavior('no-focus-change'); }
+    stream = await navigator.mediaDevices.getDisplayMedia(opts);
+  } catch (e) {
+    return say(e.name === 'NotAllowedError' ? 'Keine Freigabe. Abgebrochen oder auf diesem Gerät gesperrt: dann unten eine eigene Datei öffnen.' : 'Freigabe geht nicht: ' + e.message, true);
+  }
+  const v = stream.getVideoTracks()[0];
+  v.addEventListener('ended', unshare);
+  await v.applyConstraints(IDLE).catch(() => {});
+  const kind = { browser: 'Tab', window: 'Fenster', monitor: 'Ganzer Bildschirm' }[v.getSettings().displaySurface] || 'Freigabe';
+  $('source').textContent = kind + ' ist freigegeben, ' + (stream.getAudioTracks().length ? 'mit Ton.' : 'ohne Ton.');
+  say(''); panel();
+}
+
+function unshare() {
+  if (!stream) return;
+  if (rec) stopRecording();
+  for (const t of stream.getTracks()) t.stop();
+  stream = null;
+  if (pip) pip.close();
+  panel();
+}
+
+function frame() {
+  const late = new Promise((_, no) => setTimeout(no, 4000, new Error('kein Bild erhalten (Fenster minimiert?)')));
+  return Promise.race([new ImageCapture(stream.getVideoTracks()[0]).grabFrame(), late]);
+}
+
+async function screenshot() {
+  busy = true; panel();
+  try {
+    addImage(await frame(), 'Foto');
+    say('Bildschirmfoto gemacht.');
+  } catch (e) { say('Bildschirmfoto geht nicht: ' + e.message, true); }
+  busy = false; panel();
+}
+
+async function startRecording() {
+  busy = true; panel();
+  const video = stream.getVideoTracks()[0];
+  const sound = stream.getAudioTracks();
+  let note = '';
+  if ($('mic').checked) {
+    try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+    catch (e) { note = ' Ohne Mikrofon: kein Zugriff.'; $('mic').checked = false; }
+  }
+  try {
+    await video.applyConstraints(RECORD);
+    for (let n = 0; n < 20; n++) {            // old full-size pictures may still arrive, and a size change stops the encoder
+      const f = await frame(), ok = f.width <= RECORD.width.max && f.height <= RECORD.height.max;
+      f.close();
+      if (ok) break;
+    }
+    let audio = sound;
+    if (micStream) {                          // mixing costs CPU, so only with the microphone on; its voice filters stay off for the same reason
+      audioCtx = new AudioContext({ sampleRate: 48000 });   // AAC refuses the 96 kHz some sound devices run at
+      const out = audioCtx.createMediaStreamDestination();
+      for (const t of [...sound, ...micStream.getAudioTracks()]) audioCtx.createMediaStreamSource(new MediaStream([t])).connect(out);
+      audio = out.stream.getAudioTracks();
+    }
+    const mimeType = TYPES.find(t => MediaRecorder.isTypeSupported(t));
+    const r = new MediaRecorder(new MediaStream([video, ...audio]), { mimeType, videoBitsPerSecond: 1200000, audioBitsPerSecond: 96000,
+      videoKeyFrameIntervalDuration: 1000 }); // a key frame per second lets the trim cut without encoding again
+    const chunks = [];
+    r.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    let problem = '';
+    r.onerror = e => { problem = e.error ? e.error.message : 'Fehler im Browser'; };
+    r.onstop = () => {
+      const full = performance.now() - startedAt >= MAX_SECONDS * 1000;
+      cleanup();
+      if (chunks.length) addVideo(new Blob(chunks, { type: r.mimeType.split(';')[0] }), 'Video');
+      if (problem || !chunks.length) say(problem ? 'Aufnahme beendet: ' + problem : 'Zu kurz, kein Video entstanden.', true);
+      else say(full ? 'Nach 2 Minuten automatisch gestoppt.' : 'Video fertig.');
+    };
+    r.start();
+    rec = r; startedAt = performance.now();
+    $('timer').textContent = '0:00';
+    tick = setInterval(() => {
+      const s = (performance.now() - startedAt) / 1000;
+      $('timer').textContent = clock(s);
+      if (s >= MAX_SECONDS) stopRecording();
+    }, 1000);
+    say('Aufnahme läuft.' + note, !!note);
+  } catch (e) { cleanup(); say('Aufnahme geht nicht: ' + e.message, true); }
+  busy = false; panel();
+}
+
+function stopRecording() { if (rec && rec.state !== 'inactive') rec.stop(); }
+
+function cleanup() {
+  clearInterval(tick); rec = null;
+  if (micStream) for (const t of micStream.getTracks()) t.stop();
+  if (audioCtx) audioCtx.close();
+  micStream = audioCtx = null;
+  if (stream) stream.getVideoTracks()[0].applyConstraints({ width: {}, height: {}, ...IDLE }).catch(() => {});
+  panel();
+}
+
+// The same panel element moves into an always-on-top window and back.
+async function detach() {
+  try { pip = await documentPictureInPicture.requestWindow({ width: 430, height: 150 }); }
+  catch (e) { return say('Kleines Fenster geht nicht: ' + e.message, true); }
+  pip.document.title = 'Blobi-Melder';
+  pip.document.documentElement.lang = 'de';
+  pip.document.head.append(document.querySelector('style').cloneNode(true));
+  pip.document.body.className = 'pip';
+  pip.document.body.append($('panel'));
+  $('away').hidden = false;
+  pip.addEventListener('pagehide', () => { pip = null; $('away').hidden = true; $('slot').append($('panel')); panel(); });
+  panel();
+}
+
+// ---------- recordings ----------
+function stamp() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `blobi-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
+}
+function add(item, kind) {
+  item.name = stamp(); item.saved = false;
+  item.label = kind + ' ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  items.unshift(item); open(item);
+}
+function addImage(bitmap, kind) { add({ base: bitmap, ops: [] }, kind); }
+function addVideo(blob, kind) { add({ blob, from: 0, to: null }, kind); }
+
+async function addFiles(files) {
+  for (const f of files) {
+    try {
+      if (f.type.startsWith('image/')) addImage(await createImageBitmap(f), 'Bild');
+      else if (f.type.startsWith('video/')) addVideo(f, 'Video');
+      else say('Nur Bilder und Videos gehen hier.', true);
+    } catch (e) { say('Diese Datei lässt sich nicht öffnen.', true); }
+  }
+}
+
+function open(item) {
+  cur = item;
+  const v = $('video');
+  if (v.src) { URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); }
+  $('work').hidden = !items.length;
+  $('list').replaceChildren(...items.map(i => {
+    const b = document.createElement('button');
+    b.textContent = i.label; b.setAttribute('aria-pressed', i === cur);
+    b.onclick = () => open(i);
+    return b;
+  }));
+  if (!item) return;
+  const image = !!item.base;
+  $('tools').hidden = $('canvas').hidden = $('copy').hidden = !image;
+  $('video').hidden = $('trim').hidden = image;
+  $('save').classList.toggle('main', !image);
+  if (image) draw();
+  else {
+    $('info').textContent = size(item.blob.size) + '. Videos speichern und dann in den Chat ziehen.';
+    v.src = URL.createObjectURL(item.blob);
+  }
+}
+const size = n => (n / 1e6).toLocaleString('de-CH', { maximumFractionDigits: 1 }) + ' MB';
+
+function remove() {
+  if (!cur.saved && !confirm('Diese Aufnahme löschen? Sie ist noch nicht gespeichert.')) return;
+  items.splice(items.indexOf(cur), 1);
+  open(items[0] || null);
+}
+
+// ---------- screenshot editor ----------
+const canvas = $('canvas'), ctx = canvas.getContext('2d');
+let done = null, drag = null, queued = false;   // done = picture with all finished steps
+
+function sheet(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+function apply(c, op) {
+  const g = c.getContext('2d');
+  const x = Math.round(Math.min(op.x0, op.x1)), y = Math.round(Math.min(op.y0, op.y1));
+  const w = Math.round(Math.abs(op.x1 - op.x0)), h = Math.round(Math.abs(op.y1 - op.y0));
+  const line = Math.max(3, c.width / 320);
+  g.strokeStyle = g.fillStyle = '#ff3b2f'; g.lineWidth = line; g.lineJoin = g.lineCap = 'round';
+  if (op.tool === 'arrow') {
+    const a = Math.atan2(op.y1 - op.y0, op.x1 - op.x0), head = line * 5;
+    const bx = op.x1 - Math.cos(a) * head * .8, by = op.y1 - Math.sin(a) * head * .8;
+    g.beginPath(); g.moveTo(op.x0, op.y0); g.lineTo(bx, by); g.stroke();
+    g.beginPath(); g.moveTo(op.x1, op.y1);
+    for (const s of [-.45, .45]) g.lineTo(op.x1 - Math.cos(a + s) * head, op.y1 - Math.sin(a + s) * head);
+    g.fill();
+  } else if (op.tool === 'box') g.strokeRect(x, y, w, h);
+  else if (op.tool === 'black') { g.fillStyle = '#000'; g.fillRect(x, y, w, h); }
+  else if (op.tool === 'pixel') {             // real blocks in the picture, so it cannot be undone after sharing
+    const b = Math.max(12, Math.round(c.width / 80));
+    const s = sheet(Math.max(1, Math.round(w / b)), Math.max(1, Math.round(h / b))), sg = s.getContext('2d');
+    sg.imageSmoothingQuality = 'high';
+    sg.drawImage(c, x, y, w, h, 0, 0, s.width, s.height);
+    g.imageSmoothingEnabled = false; g.drawImage(s, x, y, w, h); g.imageSmoothingEnabled = true;
+  } else if (op.tool === 'crop') {
+    const n = sheet(w, h); n.getContext('2d').drawImage(c, x, y, w, h, 0, 0, w, h); return n;
+  }
+  return c;
+}
+
+function draw() {
+  done = sheet(cur.base.width, cur.base.height);
+  done.getContext('2d').drawImage(cur.base, 0, 0);
+  for (const op of cur.ops) done = apply(done, op);
+  canvas.width = done.width; canvas.height = done.height;
+  ctx.drawImage(done, 0, 0);
+  $('undo').disabled = !cur.ops.length;
+  $('info').textContent = done.width + ' × ' + done.height;
+}
+
+function preview() {
+  queued = false;
+  if (!drag) return;
+  ctx.drawImage(done, 0, 0);
+  if (drag.tool !== 'crop') return void apply(canvas, drag);
+  const x = Math.min(drag.x0, drag.x1), y = Math.min(drag.y0, drag.y1), w = Math.abs(drag.x1 - drag.x0), h = Math.abs(drag.y1 - drag.y0);
+  ctx.fillStyle = '#0009'; ctx.beginPath(); ctx.rect(0, 0, canvas.width, canvas.height); ctx.rect(x, y, w, h); ctx.fill('evenodd');
+}
+function at(e) {
+  const r = canvas.getBoundingClientRect(), clamp = (v, m) => Math.max(0, Math.min(m, v));
+  return [clamp((e.clientX - r.left) * canvas.width / r.width, canvas.width), clamp((e.clientY - r.top) * canvas.height / r.height, canvas.height)];
+}
+canvas.onpointerdown = e => { if (e.button) return; canvas.setPointerCapture(e.pointerId); const [x, y] = at(e); drag = { tool, x0: x, y0: y, x1: x, y1: y }; };
+canvas.onpointermove = e => { if (!drag) return; [drag.x1, drag.y1] = at(e); if (!queued) { queued = true; requestAnimationFrame(preview); } };
+canvas.onpointercancel = () => { drag = null; draw(); };
+canvas.onpointerup = () => {
+  const d = drag; drag = null;
+  if (!d) return;
+  const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
+  if (d.tool === 'arrow' ? w + h > 8 : w > 4 && h > 4) { cur.ops.push(d); cur.saved = false; }
+  draw();
+};
+function undo() { if (cur && cur.base && cur.ops.pop()) { cur.saved = false; draw(); } }
+
+const png = () => new Promise((ok, no) => canvas.toBlob(b => b ? ok(b) : no(new Error('PNG')), 'image/png'));
+async function copy() {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]);
+    cur.saved = true; say('Bild kopiert. Mit Strg+V einfügen.');
+  } catch (e) { say('Kopieren geht nicht: ' + e.message, true); }
+}
+
+// ---------- video trim ----------
+$('video').onloadedmetadata = async () => {
+  const v = $('video');
+  if (v.duration === Infinity) {              // recorder files carry no length; seeking to the end makes the browser find it
+    await new Promise(ok => { v.ondurationchange = () => { if (v.duration !== Infinity) { v.ondurationchange = null; ok(); } }; v.currentTime = 1e9; });
+    v.currentTime = 0;
+  }
+  if (!cur || !cur.blob) return;
+  cur.length = v.duration;
+  if (cur.to === null) cur.to = v.duration;
+  $('from').max = $('to').max = v.duration;
+  $('from').value = cur.from; $('to').value = cur.to; marks();
+};
+function marks() { $('fromOut').textContent = clock(cur.from); $('toOut').textContent = clock(cur.to); }
+function slide(e) {
+  const t = +e.target.value, GAP = Math.min(1, cur.length);
+  if (e.target.id === 'from') cur.from = Math.min(t, cur.to - GAP); else cur.to = Math.max(t, cur.from + GAP);
+  cur.from = Math.max(0, cur.from); cur.to = Math.min(cur.length, cur.to);
+  e.target.value = cur[e.target.id]; cur.saved = false; marks();
+  $('video').currentTime = cur[e.target.id];
+}
+
+// Rewrites the file as a normal MP4 (length, seeking), cut to the marks. Copies the encoded data, encodes again only for foreign files.
+async function finish(item) {
+  const M = await import('./mediabunny.min.mjs');
+  const input = new M.Input({ source: new M.BlobSource(item.blob), formats: M.ALL_FORMATS });
+  const webm = item.blob.type === 'video/webm';
+  const output = new M.Output({ format: webm ? new M.WebMOutputFormat() : new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+  const trim = {};
+  if (item.from > 0.05) {
+    const key = await new M.EncodedPacketSink(await input.getPrimaryVideoTrack()).getKeyPacket(item.from);
+    trim.start = key && item.from - key.timestamp < 1.2 ? key.timestamp : item.from;
+  }
+  if (item.to < item.length - 0.05) trim.end = item.to;
+  const conv = await M.Conversion.init({ input, output, trim });
+  if (!conv.isValid) throw new Error('Format nicht unterstützt');
+  await conv.execute();
+  return new Blob([output.target.buffer], { type: webm ? 'video/webm' : 'video/mp4' });
+}
+
+async function save() {
+  const item = cur;
+  $('save').disabled = true;
+  try {
+    let blob, note = '';
+    if (item.base) blob = await png();
+    else {
+      try { blob = await finish(item); }
+      catch (e) { console.warn(e); blob = item.blob; note = ' Schneiden ging nicht, das ganze Video wurde gespeichert.'; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = item.name + ({ 'image/png': '.png', 'video/webm': '.webm' }[blob.type] || '.mp4');
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    item.saved = true; say('Gespeichert: ' + a.download + ' (' + size(blob.size) + ').' + note, !!note);
+  } catch (e) { say('Speichern geht nicht: ' + e.message, true); }
+  $('save').disabled = false;
+}
+
+// ---------- wiring ----------
+$('share').onclick = share;
+$('unshare').onclick = unshare;
+$('shot').onclick = screenshot;
+$('rec').onclick = () => rec ? stopRecording() : startRecording();
+$('detach').onclick = detach;
+$('copy').onclick = copy; $('save').onclick = save; $('remove').onclick = remove; $('undo').onclick = undo;
+$('from').oninput = $('to').oninput = slide;
+for (const b of document.querySelectorAll('[data-tool]')) b.onclick = () => {
+  tool = b.dataset.tool;
+  for (const o of document.querySelectorAll('[data-tool]')) o.setAttribute('aria-pressed', o === b);
+};
+$('file').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+addEventListener('paste', e => { if (e.clipboardData.files.length) addFiles([...e.clipboardData.files]); });
+addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); addFiles([...e.dataTransfer.files]); });
+addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || !cur || !cur.base) return;
+  if (e.key === 'c' && !String(getSelection())) { e.preventDefault(); copy(); }
+  if (e.key === 'z') { e.preventDefault(); undo(); }
+});
+addEventListener('beforeunload', e => { if (rec || items.some(i => !i.saved)) e.preventDefault(); });
+if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.ImageCapture || !window.MediaRecorder) {
+  $('share').disabled = true;
+  say('Aufnehmen geht nur in Chrome oder Edge am Computer. Eigene Dateien kannst du hier trotzdem bearbeiten.', true);
+}
+panel();
+</script>
+</body>
+</html>
