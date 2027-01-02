@@ -172,7 +172,7 @@ window.blobiGridStarted = true;
 
 var me = document.currentScript;   // games.json and the pictures live next to this script's js/ folder
 var HOME = me && me.src ? new URL('../', me.src).href : 'https://blobigames.github.io/';
-var GAP = 20, COL_GAP = 19, RAIL = 174, RAIL_GAP = 13, MIN_COL = 230, COL = 260, MAX_COLS = 8, PAGE = 30, SLIDE_MS = 15000, DEEP = 1200;   // DEEP: cards of a waiting slide further down than this (px) are not painted ahead
+var GAP = 20, COL_GAP = 19, RAIL = 174, RAIL_GAP = 13, MIN_COL = 230, COL = 260, MAX_COLS = 8, PAGE = 30, SLIDE_MS = 15000, DEEP = 1200, FILL_GAP = 400;   // DEEP: cards of a waiting slide further down than this (px) are not painted ahead
 var POPULAR = 'https://blobigames-games.blobigames.workers.dev/popular.json';
 var GAME_LINK = /blobigames\.short\.gy\/|blob-chat\.html|blobgpt\.vercel\.app/i;
 // inside the app: installed from app.html (phone/PC browser) or the Windows tray app (blobigames-app, adds BlobigamesApp/ to its user agent)
@@ -427,11 +427,8 @@ function layout(w) {
   }
   var rest = list.filter(function (c) { return picks.indexOf(c) < 0; });
   var page = w.offline ? rest : rest.slice(0, w.shown);
-  w.cards.forEach(function (c) { if (picks.indexOf(c) < 0 && page.indexOf(c) < 0) w.store.appendChild(c); });
   w.featured.hidden = !picks.length;
   picks.forEach(function (c) { w.row.appendChild(c); });
-  w.more.hidden = page.length >= rest.length;
-  w.more.textContent = T('Mehr anzeigen ({n})').replace('{n}', rest.length - page.length);
   if (w.cats) w.cats.hidden = !!w.offline;
   var cols = [], tall = [];
   w.grid.textContent = '';
@@ -440,15 +437,24 @@ function layout(w) {
   var isFresh = function (c) { return isNew(c.bgGame); };
   var left = Math.min(page.filter(isFresh).length, n >= 4 ? 2 : 1), gap = window.innerWidth < 576 ? 10 : GAP;
   // heights read once while all are in one column: reading them card by card gets slow with hundreds of games
-  page.forEach(function (c) { cols[0].appendChild(c); });
-  var heights = page.map(function (c) { return (c.bgH = c.offsetHeight); });
-  page.forEach(function (c, k) {
+  // "fill": older games behind "show more", pulled up while the columns are more than a card apart (many NEU games)
+  var fill = rest.slice(page.length).filter(function (c) { return !isFresh(c); }), both = page.concat(fill);
+  both.forEach(function (c) { cols[0].appendChild(c); });
+  var heights = both.map(function (c) { return (c.bgH = c.offsetHeight); }), shown = 0;
+  both.forEach(function (c, k) {
+    if (k >= page.length && Math.max.apply(null, tall) - Math.min.apply(null, tall) < FILL_GAP) return;
+    shown++;
     var best = 0, most = isFresh(c) ? left : n;
     for (var j = 1; j < most; j++) if (tall[j] < tall[best]) best = j;
     cols[best].appendChild(c);
     c.classList.toggle('bg-deep', tall[best] > DEEP);
     tall[best] += heights[k] + gap;
   });
+  var on = page.concat(fill.slice(0, shown - page.length));
+  w.cards.forEach(function (c) { if (picks.indexOf(c) < 0 && on.indexOf(c) < 0) w.store.appendChild(c); });
+  w.extra = shown - page.length;
+  w.more.hidden = shown >= rest.length;
+  w.more.textContent = T('Mehr anzeigen ({n})').replace('{n}', rest.length - shown);
 }
 
 // ---- order + automatic tags from the click counts
@@ -553,7 +559,7 @@ function build(host, sec, opts) {
   w.more = el('button', 'bg-more', main);
   w.more.type = 'button';
   w.more.hidden = true;
-  w.more.onclick = function () { w.shown += PAGE; redraw(w); };
+  w.more.onclick = function () { w.shown += PAGE + (w.extra || 0); redraw(w); };
   w.store = el('div', 'bg-store', main);
   host.appendChild(wrap);
   return w;
