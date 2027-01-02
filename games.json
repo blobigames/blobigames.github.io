@@ -40,6 +40,7 @@
       ],
       "games": [
         {"name":"Scary Maze","link":"https://blobigames.short.gy/scary-maze","image":"images/scary-maze.jpg","text":"Führe den Punkt durch das Labyrinth, ohne die Wände zu berühren. Starke Nerven nötig!","phone":false},
+        {"name":"2v2.io","link":"https://blobigames.short.gy/2v2-io","image":"images/2v2-io.jpg","text":"Baue Schutzwaenue und kaempfe im Team gegen andere.","phone":false},
         {"name":"Johnny Trigger","link":"https://blobigames.short.gy/johnny-trigger","image":"images/johnny-trigger.jpg","text":"Schalte boese Gauner waehrend einer waghalsigen Drehung aus."},
         {"name":"Kingdom Rush","link":"https://blobigames.short.gy/kingdom-rush","image":"images/kingdom-rush.jpg","text":"Platziere Türme entlang der Wege und verteidige dein Königreich gegen Monsterwellen."},
         {"name":"Melon Sandbox","link":"https://blobigames.short.gy/melon-sandbox","image":"images/melon-playground.jpg","text":"Du experimentierst mit Figuren und Objekten.","format":"16:10","phone":true},
