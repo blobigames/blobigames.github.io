@@ -23,7 +23,8 @@
         {"name":"Blobi Road","link":"https://blobigames.short.gy/blobi-road","image":"images/blobi-road.png","text":"Hüpfe mit Pfeiltasten oder Klicken über Strassen, Gleise und Lavaflüsse. Weiche Autos und Züge aus, sammle Münzen und mache einen Highscore!","format":"4:3","scratch":true,"offline":"https://robotik0.github.io/blobi-road/"},
         {"name":"Blobfisch Ninja","link":"https://blobigames.short.gy/blobfisch-ninja","image":"images/blobfisch-ninja.png","text":"Zerschneide fliegende Blobfische mit der Maus – triff keine Bombe, sonst ist das Spiel vorbei!","scratch":true,"offline":"https://robotik0.github.io/blobfisch-ninja/"},
         {"name":"Blobfisch Defence","link":"https://blobigames.short.gy/blobfisch-defence","image":"images/blobfisch-defence.png","text":"Platziere deine Blobfische auf dem Gitter und verteidige dich gegen ankommende Feindwellen!","scratch":true,"offline":"https://robotik0.github.io/blobfisch-defence/"},
-        {"name":"Blobfisch Magnat","link":"https://blobigames.short.gy/blobfisch-magnat","image":"images/blobfisch-magnat.png","text":"Steuere eine Blobfischfabrik, produziere und verbessere deine Aquarien und Blobfische!","scratch":true,"offline":"https://robotik0.github.io/blobfisch-magnat/"}
+        {"name":"Blobfisch Magnat","link":"https://blobigames.short.gy/blobfisch-magnat","image":"images/blobfisch-magnat.png","text":"Steuere eine Blobfischfabrik, produziere und verbessere deine Aquarien und Blobfische!","scratch":true,"offline":"https://robotik0.github.io/blobfisch-magnat/"},
+        {"name":"Blobcraft 26.2","link":"https://blobigames.short.gy/blobcraft","image":"images/blobcraft-26-2.png","text":"Spiele Minecraft 26.2 online!","download":true}
       ]
     },
     {
@@ -73,7 +74,6 @@
         {"name":"Dress to Impress","link":"https://blobigames.short.gy/dti","image":"images/dress-to-impress.jpg","text":"Style dein Outfit zum Thema und überzeuge die Jury!"},
         {"name":"Farm Town","link":"https://blobigames.short.gy/ft","image":"images/farm-town.jpg","text":"Baue Pflanzen an, ernte und erweitere deinen Bauernhof!","download":true},
         {"name":"Rocket Soccer","link":"https://blobigames.short.gy/rs","image":"images/rocket-soccer.jpg","text":"Fussball mit Autos! Schiesse möglichst viele Tore.","phone":false,"download":true},
-        {"name":"Blobcraft 26.2","link":"https://blobigames.short.gy/blobcraft","image":"images/blobcraft-26-2.png","text":"Spiele Minecraft 26.2 online!","download":true},
         {"name":"Drive Quest","link":"https://blobigames.short.gy/dq","image":"images/drive-quest.webp","text":"Erkunde eine detailreiche 3D-Welt und fahre über Autobahnen, durch Städte, Häfen und versteckte Zonen.","phone":false,"download":true},
         {"name":"Soccer Real","link":"https://blobigames.short.gy/sr","image":"images/soccer-real.png","text":"Spiele Fussball und schiesse möglichst viele Tore!","download":true},
         {"name":"Basketball Real","link":"https://blobigames.short.gy/br","image":"images/basketball-real.jpg","text":"Wirf den Ball in den Korb und erziele möglichst viele Punkte!","download":true},
