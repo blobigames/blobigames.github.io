@@ -328,7 +328,6 @@ if (window.self !== window.top) {
   section:has(.blobi-team-css) .u-group{width:100%!important;margin:24px 0 0!important}
   section:has(.blobi-team-css) .u-image-circle{flex:none;width:205px!important;height:205px!important;margin:0!important}
   section:has(.blobi-team-css) .u-title{position:relative;display:flex;flex:none;align-items:center;justify-content:center;width:100%;height:205px;margin:-205px 0 0!important;line-height:1!important}
-  #block-6 .u-rotation-parent,#block-7 .u-rotation-parent{margin-right:0!important}
 }
 
 /* tablets: 2 columns of the team. --c = size of one circle */
@@ -352,6 +351,17 @@ if (window.self !== window.top) {
 /* phones: one person per row */
 @media (max-width:575px){
   section:has(.blobi-team-css) .u-repeater{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* credits on wider screens: the line is drawn on the list itself, so it is as long as the list and the label cannot run into it */
+@media (min-width:768px){
+  #block-6 .u-layout-cell:first-child,#block-7 .u-layout-cell:first-child{flex:0 0 32%!important;min-width:0!important;max-width:32%!important;min-height:0!important}
+  #block-6 .u-layout-cell:last-child,#block-7 .u-layout-cell:last-child{flex:0 0 68%!important;min-width:0!important;max-width:68%!important;min-height:0!important}
+  #block-6 .u-rotation-parent,#block-7 .u-rotation-parent{display:none!important}
+  #block-6 .u-layout-cell:first-child p,#block-7 .u-layout-cell:first-child p{padding-right:16px}
+  #block-6 .u-layout-cell:last-child>.u-container-layout,#block-7 .u-layout-cell:last-child>.u-container-layout{min-height:0!important;padding:0 0 0 20px!important;border-left:3px solid #404040}
+  #block-6 .u-layout-cell,#block-7 .u-layout-cell{padding-top:10px}
+  #block-7 .u-layout-cell:last-child p{margin:0!important}   /* Nicepage's side margins broke "Big Boy" onto two lines */
 }
 
 /* phones, credits: the same label, line and list, stacked so that the line runs beside the whole list */
@@ -416,7 +426,7 @@ if (window.self !== window.top) {
                   <h4 class="u-custom-font u-font-oswald u-text u-text-12">
                     "Schöggi"
                   </h4>
-                  <h5 class="u-custom-font u-text u-text-font u-text-palette-2-base u-text-13">Ideen​,&nbsp;Sponsorship-Manager, Tester</h5>
+                  <h5 class="u-custom-font u-text u-text-font u-text-palette-2-base u-text-13">Ideen, Sponsorship-Manager</h5>
                 </div>
               </div>
             </div>
@@ -428,7 +438,7 @@ if (window.self !== window.top) {
               <div class="custom-expanded u-container-style u-group u-group-5">
                 <div class="u-container-layout u-container-layout-10">
                   <h4 class="u-custom-font u-font-oswald u-text u-text-15">"Lil' Stepii" </h4>
-                  <h5 class="u-custom-font u-text u-text-font u-text-palette-2-base u-text-16">Senior Tester, ​Ton Designer​, Head of Horror, Vermarkter</h5>
+                  <h5 class="u-custom-font u-text u-text-font u-text-palette-2-base u-text-16">Senior Tester, Vermarkter</h5>
                 </div>
               </div>
             </div>
@@ -452,7 +462,7 @@ if (window.self !== window.top) {
               <div class="custom-expanded u-container-style u-group u-group-7">
                 <div class="u-container-layout u-container-layout-14">
                   <h4 class="u-custom-font u-font-oswald u-text u-text-21">"Nathi" </h4>
-                  <h5 class="u-custom-font u-text u-text-font u-text-palette-2-base u-text-22">Vermarkter​, Ideen, Tester</h5>
+                  <h5 class="u-custom-font u-text u-text-font u-text-palette-2-base u-text-22">Ideen, Tester</h5>
                 </div>
               </div>
             </div>
