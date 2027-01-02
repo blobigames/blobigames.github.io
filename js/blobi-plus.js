@@ -927,4 +927,12 @@ style.textContent = "  /* BLOBIGAMES SUCHE - places itself in the header, reads 
   later(FIRST);
 })();
 
+// the year in the footer follows the clock
+function year() {
+  [].forEach.call(document.querySelectorAll('footer a'), function (a) {
+    if (/20\d\d Blobigames/.test(a.textContent)) a.textContent = a.textContent.replace(/20\d\d/, new Date().getFullYear());
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', year); else year();
+
 })();
